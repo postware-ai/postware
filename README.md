@@ -20,7 +20,7 @@ Paste this into any AI assistant. It connects itself if it can, or walks you thr
 Set up Postware here. If you can, create a Postware cloud workspace, connect it and install its skill, asking me only for my email. If you can't, walk me through it. Follow https://postware.ai/docs/start.md
 ```
 
-Free tier included. No card needed.
+Free to start. No card needed.
 
 ## What's in this repo
 

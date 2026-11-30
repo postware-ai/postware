@@ -303,18 +303,22 @@ To revoke, update `status` to `{"category": "revoked"}`. Do not delete the Share
 
 ## Cloud
 
-| | Free | Pro |
+There is one price: **$0.001 for each successful call**, which is $1 for a thousand. A call that fails is free. There is no monthly fee and no charge per seat. Every request to a workspace is a call, over MCP or the API, and a batch of up to 500 operations is one call.
+
+| | Without a card | With a card |
 |---|---|---|
-| Price | $0, no card | $5 a month or $50 a year |
+| Calls | 500 a month, free | $0.001 each |
 | Workspaces | 1 | Unlimited |
-| Storage, pooled across the account | 500 MB | 10 GB, then $0.12 per GB a month |
-| Egress, pooled across the account | 5 GB a month | 10 GB a month, then $0.14 per GB |
+| Storage, pooled across the account | 500 MB | 50 GB |
+| Egress, pooled across the account | 5 GB a month | 50 GB a month |
 | Backups | 7 days | 30 days, with point-in-time restore |
-| API rate | 300 a minute | 1,200 a minute |
+| API rate, for each workspace | 300 a minute | 1,200 a minute |
 
-Both plans have every pack and model, unlimited records, end users and fields, no charge per seat, and a full export at any time. Pro has a spend cap, $10 a month by default.
+Every account has every pack and model, unlimited records, end users and fields, and a full export at any time. An account with a card is charged once a month, has a spend cap of $10 a month until the person changes it, and pays nothing for a month under $0.50.
 
-**When an account runs out** the API answers `plan_limit`. Out of storage: reads still work, writes do not. Out of egress or at the spend cap: requests are refused. Sign-in and exports always work. Tell the person; do not try to work around it.
+**Calls cost money, so use few.** Write many records with `post_record_batch`, filter with one query in place of many reads, and do not poll.
+
+**When an account runs out** the API answers `plan_limit`. Out of free calls, out of egress or at the spend cap: requests are refused. Out of storage: reads still work, writes do not. Sign-in and exports always work. Tell the person; do not try to work around it.
 
 **Unclaimed workspaces** are ones an agent created with no account. They last 72 hours, then answer `workspace_expired` and are deleted.
 
@@ -486,7 +490,7 @@ Then write `{"ext": {"acme": {"territory": "EMEA"}}}` and filter on `{"ext.acme.
 5. **Send the revision you read** on every update. On `conflict`, read again.
 6. **Dry-run imports and bulk changes**, and read the result before the real run.
 7. **Page through the whole list.** Never report a total while `next_cursor` is set.
-8. **Never choose a paid plan or enter payment details.** Plans are the person's decision, on the dashboard.
+8. **Never enter payment details.** Paying is the person's decision, on the dashboard.
 9. **Accepting the terms and approving the claim are the person's.** Only they can do it.
 10. **Ask first** before deleting, publishing, sharing publicly, inviting anyone or emailing anyone.
 11. **Tell the truth about what happened.** Recording a Message does not send it, and marking an Invoice paid does not move money.
