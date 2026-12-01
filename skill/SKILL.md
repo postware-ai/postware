@@ -303,11 +303,11 @@ To revoke, update `status` to `{"category": "revoked"}`. Do not delete the Share
 
 ## Cloud
 
-There is one price: **$0.001 for each successful call**, which is $1 for a thousand. A call that fails is free. There is no monthly fee and no charge per seat. Every request to a workspace is a call, over MCP or the API, and a batch of up to 500 operations is one call.
+Every workspace's first 500 calls each month are free. After that there is one price: **$0.001 for each successful call**, which is $1 for a thousand. A call that fails is free. There is no monthly fee and no charge per seat. Every request to a workspace is a call, over MCP or the API, and a batch of up to 500 operations is one call.
 
 | | Without a card | With a card |
 |---|---|---|
-| Calls | 500 a month, free | $0.001 each |
+| Calls | 500 a month free, then they stop | 500 a month free in each workspace, then $0.001 each |
 | Workspaces | 1 | Unlimited |
 | Storage, pooled across the account | 500 MB | 50 GB |
 | Egress, pooled across the account | 5 GB a month | 50 GB a month |
