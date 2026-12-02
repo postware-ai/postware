@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.6.0). Do not edit.
+// Generated from the compiled standard (version 0.7.0). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -96,7 +96,7 @@ export interface Participant {
   /** email address, phone number or handle, as the channel writes it */
   address?: string;
   name?: string;
-  ref?: Ref<"person" | "member">;
+  ref?: Ref<"person" | "user" | "member">;
   /** events: required, optional or resource (iCalendar ROLE and CUTYPE) */
   role?: string;
   /** events: the participation status (iCalendar PARTSTAT) */
@@ -241,11 +241,12 @@ export type AudienceWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
-/** One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent. */
+/** One Person's or User's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent. */
 export interface AudienceMember extends Envelope {
   audience: Ref<"audience">;
+  /** who is in the audience: a Person, or a User of the product */
+  contact: Ref<"person" | "user">;
   joined_at?: string;
-  person: Ref<"person">;
 }
 
 export type AudienceMemberInput = Omit<AudienceMember, EnvelopeKey> & InputEnvelope;
@@ -254,10 +255,10 @@ export type AudienceMemberWherePath =
   | "audience"
   | "audience.id"
   | "audience.model"
+  | "contact"
+  | "contact.id"
+  | "contact.model"
   | "joined_at"
-  | "person"
-  | "person.id"
-  | "person.model"
   | "id"
   | "owner"
   | "tags"
@@ -467,11 +468,12 @@ export interface Consent extends Envelope {
   campaign?: Ref<"campaign">;
   /** the same values as Message.channel; WhatsApp is chat, with the number in address */
   channel: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "push" | "other";
+  /** whose permission this is: a Person, or a User of the product */
+  contact: Ref<"person" | "user">;
   /** how the current status was given */
   method?: "form" | "import" | "api" | "manual" | "automation" | "integration" | "preference_page" | "message_link" | "other";
   opted_in_at?: string;
   opted_out_at?: string;
-  person: Ref<"person">;
   /** why the status is unsubscribed or suppressed */
   reason?: "user_request" | "hard_bounce" | "complaint" | "invalid_address" | "admin" | "other";
   /** subscribed = may be sent to; pending = asked to confirm and has not yet; unsubscribed = opted out; suppressed = must not be sent to for the reason given */
@@ -489,12 +491,12 @@ export type ConsentWherePath =
   | "campaign.id"
   | "campaign.model"
   | "channel"
+  | "contact"
+  | "contact.id"
+  | "contact.model"
   | "method"
   | "opted_in_at"
   | "opted_out_at"
-  | "person"
-  | "person.id"
-  | "person.model"
   | "reason"
   | "status"
   | "status.category"
@@ -710,10 +712,11 @@ export type DocumentWherePath =
 
 /** One Person's run through one Sequence: when they entered, where it stands, and when and how it ended. */
 export interface Enrollment extends Envelope {
+  /** who is going through the sequence: a Person, or a User of the product */
+  contact: Ref<"person" | "user">;
   enrolled_at: string;
   /** set when status leaves active and paused */
   finished_at?: string;
-  person: Ref<"person">;
   sequence: Ref<"sequence">;
   status: Status<"active" | "paused" | "finished" | "exited" | "failed">;
 }
@@ -721,11 +724,11 @@ export interface Enrollment extends Envelope {
 export type EnrollmentInput = Omit<Enrollment, EnvelopeKey> & InputEnvelope;
 
 export type EnrollmentWherePath =
+  | "contact"
+  | "contact.id"
+  | "contact.model"
   | "enrolled_at"
   | "finished_at"
-  | "person"
-  | "person.id"
-  | "person.model"
   | "sequence"
   | "sequence.id"
   | "sequence.model"
@@ -2340,8 +2343,8 @@ export interface Ticket extends Envelope {
   description?: string;
   due_at?: string;
   priority?: "urgent" | "high" | "normal" | "low";
-  /** often the product's own end user */
-  requester: Ref<"person">;
+  /** who asked and who you reply to: a User of the product, or a Person */
+  requester: Ref<"person" | "user">;
   /** first time status became solved or closed */
   resolved_at?: string;
   status: Status<"new" | "open" | "pending" | "on_hold" | "solved" | "closed">;

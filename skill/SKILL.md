@@ -91,8 +91,8 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | `order`, `journal_entry` | `identifiers`, then `number` |
 | `account` | `identifiers`, then `code` |
 | `stock_level` | `identifiers`, then `product` + `location` |
-| `audience_member` | `identifiers`, then `audience` + `person` |
-| `consent` | `identifiers`, then `person` + `channel` + `audience` |
+| `audience_member` | `identifiers`, then `audience` + `contact` |
+| `consent` | `identifiers`, then `contact` + `channel` + `audience` |
 | `deal`, `payment`, `subscription`, `ticket`, `task`, `project`, `event`, `note`, `message`, `file`, `campaign`, `enrollment`, `expense`, `bank_transaction`, `fulfillment`, `order_return` | `identifiers` only |
 
 **A missing value never matches.** An Organization with no domain identifier, a Document with no `locale`, an Invoice with no `number`, or a Consent with no `audience` will not be recognised, and upsert creates a new record every time. Always set `locale` on Documents. For models that match on `identifiers` only, query first (open Deals for that Organization, open Tickets from that requester, Tasks by title) unless you have an outside id to put in `identifiers`.
@@ -174,11 +174,11 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | Goods sent back | `order_return` | The goods only. The money is a refund Payment |
 | How many are in stock | `stock_level` | One per Product per `location`. Never a count on the Product |
 | A size or colour of a product | `product` | One Product per sku, with `ext.catalog.parent` and `options` |
-| A mailing list, segment or topic | `audience` | Who is in it is `audience_member` records. Never a tag on each Person |
-| An unsubscribe, bounce or opt-in | `consent` | Per Person and channel, for everything or one Audience. Being in an Audience is not permission |
+| A mailing list, segment or topic | `audience` | Who is in it is `audience_member` records, each with a `contact` that is a Person or a User. Never a tag |
+| An unsubscribe, bounce or opt-in | `consent` | Per `contact` (a Person or a User) and channel, for everything or one Audience. Being in an Audience is not permission |
 | A newsletter or one send | `campaign` | This server sends nothing. Copy the sender's totals into `stats`. `channel` takes the same values as a Message's |
 | Each recipient's copy of a send | `message` with `about: [campaign]` | Opens and clicks are `ext.marketing.opened_at` and `clicked_at` |
-| A drip or outbound cadence | `sequence` | Each Person going through it is an `enrollment` |
+| A drip or outbound cadence | `sequence` | Each `contact` going through it, a Person or a User, is an `enrollment` |
 | Where a contact came from | `ext.crm.source`, `ext.crm.source_detail` | On `person`. The detail is `{medium, campaign, referrer}`, first touch only |
 | The chart of accounts | `account` | `classification` is one of five. Never store a balance |
 | A ledger posting | `journal_entry` | Lines have an `account`, a `side` and a positive `amount`. Create as draft, then post. The ledger is these and nothing else: post one entry `about` each Invoice, Payment or Expense, and never add documents and entries together |
@@ -186,7 +186,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | A receipt or a supplier's PDF | `file` with `about` | About the Expense or the Invoice |
 | A line on a bank statement | `bank_transaction` | Import it, never edit it. Put what explains it in `matched` |
 | Which account an invoice line is booked to | `invoice.lines[].account` | |
-| A support request | `ticket` | `requester` is a Person, who you reply to. `customer` is the Customer the request is for, when there is one |
+| A support request | `ticket` | `requester` is who you reply to: a User of the product, or a Person. `customer` is the Customer the request is for, when there is one |
 | An email, chat, SMS or call record | `message` | Link it with `about` and `thread_key` |
 | A ticket's conversation | `message` with `about: [ticket]` | |
 | An internal comment | `note` with `about` and `author` | `visibility: internal`; `shared` is visible to end users |

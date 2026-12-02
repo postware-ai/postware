@@ -3,16 +3,17 @@ name: audience_member
 title: Audience member
 version: 1
 group: marketing
-description: "One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent."
+description: "One Person's or User's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent."
 agent_context: |
-  One record per Person per Audience; upsert by (audience, person) so a second add changes nothing. Removing someone
+  One record per contact per Audience, where the contact is a Person or a User of the product; upsert by
+  (audience, contact) so a second add changes nothing. Removing someone
   from an Audience is deleting this record. An opt-out is not a removal: write a Consent with status unsubscribed
   and leave the membership, so the opt-out survives a re-import of the list. The one mistake: treating membership
   as permission; query Consent before a send.
 identity:
   - [identifiers]
-  - [audience, person]
+  - [audience, contact]
 fields:
   audience:  { type: ref, to: [audience], required: true }
-  person:    { type: ref, to: [person], required: true }
+  contact:   { type: ref, to: [person, user], required: true, description: "who is in the audience: a Person, or a User of the product" }
   joined_at: { type: datetime, index: true }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:postware:marketing:audience_member",
   "title": "Audience member",
-  "description": "One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.",
+  "description": "One Person's or User's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.",
   "type": "object",
   "properties": {
     "id": {
@@ -84,11 +84,13 @@
         "audience"
       ]
     },
-    "person": {
+    "contact": {
       "$ref": "#/$defs/Ref",
       "x-to": [
-        "person"
-      ]
+        "person",
+        "user"
+      ],
+      "description": "who is in the audience: a Person, or a User of the product"
     },
     "joined_at": {
       "type": "string",
@@ -105,7 +107,7 @@
     "created_by",
     "updated_by",
     "audience",
-    "person"
+    "contact"
   ],
   "additionalProperties": false,
   "x-model": {
@@ -118,13 +120,13 @@
       ],
       [
         "audience",
-        "person"
+        "contact"
       ]
     ],
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "One record per Person per Audience; upsert by (audience, person) so a second add changes nothing. Removing someone\nfrom an Audience is deleting this record. An opt-out is not a removal: write a Consent with status unsubscribed\nand leave the membership, so the opt-out survives a re-import of the list. The one mistake: treating membership\nas permission; query Consent before a send."
+    "agent_context": "One record per contact per Audience, where the contact is a Person or a User of the product; upsert by\n(audience, contact) so a second add changes nothing. Removing someone\nfrom an Audience is deleting this record. An opt-out is not a removal: write a Consent with status unsubscribed\nand leave the membership, so the opt-out survives a re-import of the list. The one mistake: treating membership\nas permission; query Consent before a send."
   },
   "$defs": {
     "Ref": {

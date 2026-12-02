@@ -22,7 +22,7 @@
       "pack": "marketing",
       "version": 1,
       "urn": "urn:postware:marketing:audience_member",
-      "description": "One Person's place in one Audience, with the time they joined."
+      "description": "One Person's or User's place in one Audience, with the time they joined."
     },
     {
       "name": "bank_transaction",
@@ -453,5 +453,5 @@
       ]
     }
   ],
-  "version": "0.6.0"
+  "version": "0.7.0"
 }

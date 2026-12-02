@@ -210,38 +210,38 @@
 
 - name: the same person joins an audience once
   model: audience_member
-  a: { audience: { model: audience, $fixture: aud-product-updates }, person: { model: person, $fixture: person-mei } }
-  b: { audience: { model: audience, $fixture: aud-product-updates }, person: { model: person, $fixture: person-mei }, joined_at: "2026-11-02T08:15:00Z" }
+  a: { audience: { model: audience, $fixture: aud-product-updates }, contact: { model: person, $fixture: person-mei } }
+  b: { audience: { model: audience, $fixture: aud-product-updates }, contact: { model: person, $fixture: person-mei }, joined_at: "2026-11-02T08:15:00Z" }
   merge: true
 
 - name: the same person in two audiences is two memberships
   model: audience_member
-  a: { audience: { model: audience, $fixture: aud-product-updates }, person: { model: person, $fixture: person-mei } }
-  b: { audience: { model: audience, $fixture: aud-trial-users }, person: { model: person, $fixture: person-mei } }
+  a: { audience: { model: audience, $fixture: aud-product-updates }, contact: { model: person, $fixture: person-mei } }
+  b: { audience: { model: audience, $fixture: aud-trial-users }, contact: { model: person, $fixture: person-mei } }
   merge: false
 
 - name: a consent for one audience on one channel is one record
   model: consent
-  a: { person: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
-  b: { person: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: unsubscribed }, reason: user_request }
+  a: { contact: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
+  b: { contact: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: unsubscribed }, reason: user_request }
   merge: true
 
 - name: email and sms consents for the same audience are separate
   model: consent
-  a: { person: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
-  b: { person: { model: person, $fixture: person-mei }, channel: sms, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
+  a: { contact: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
+  b: { contact: { model: person, $fixture: person-mei }, channel: sms, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
   merge: false
 
 - name: a consent with no audience is matched only by identifier
   model: consent
-  a: { person: { model: person, $fixture: person-mei }, channel: push, status: { category: subscribed } }
-  b: { person: { model: person, $fixture: person-mei }, channel: push, status: { category: unsubscribed } }
+  a: { contact: { model: person, $fixture: person-mei }, channel: push, status: { category: subscribed } }
+  b: { contact: { model: person, $fixture: person-mei }, channel: push, status: { category: unsubscribed } }
   merge: false
 
 - name: two runs through the same sequence are two enrollments
   model: enrollment
-  a: { sequence: { model: sequence, $fixture: seq-welcome }, person: { model: person, $fixture: person-mei }, enrolled_at: "2026-06-01T08:00:00Z", status: { category: finished } }
-  b: { sequence: { model: sequence, $fixture: seq-welcome }, person: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z" }
+  a: { sequence: { model: sequence, $fixture: seq-welcome }, contact: { model: person, $fixture: person-mei }, enrolled_at: "2026-06-01T08:00:00Z", status: { category: finished } }
+  b: { sequence: { model: sequence, $fixture: seq-welcome }, contact: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z" }
   merge: false
 
 # ---------------------------------------------------------------- accounting

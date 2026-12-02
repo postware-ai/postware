@@ -365,6 +365,7 @@
           "$ref": "#/$defs/Ref",
           "x-to": [
             "person",
+            "user",
             "member"
           ]
         },

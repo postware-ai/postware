@@ -236,6 +236,22 @@
   record: { $fixture: ticket-rafael-login }
   allowed: true
 
+- name: end user reads the ticket it raised as a user of the product
+  pack: support
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: read
+  model: ticket
+  record: { $fixture: ticket-ada-as-user }
+  allowed: true
+
+- name: end user does not read a ticket raised by someone else's user
+  pack: support
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: ticket
+  record: { $fixture: ticket-ada-as-user }
+  allowed: false
+
 - name: end user does not read another requester's ticket
   pack: support
   principal: { kind: end_user, person: { $fixture: person-ada } }

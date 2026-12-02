@@ -13,7 +13,21 @@
       "kind": "end_user"
     },
     "where": {
-      "requester": "@principal.person"
+      "or": [
+        {
+          "requester": "@principal.person"
+        },
+        {
+          "requester": {
+            "in": {
+              "model": "user",
+              "where": {
+                "person": "@principal.person"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   {
@@ -33,7 +47,21 @@
         "any": {
           "model": "ticket",
           "where": {
-            "requester": "@principal.person"
+            "or": [
+              {
+                "requester": "@principal.person"
+              },
+              {
+                "requester": {
+                  "in": {
+                    "model": "user",
+                    "where": {
+                      "person": "@principal.person"
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -61,7 +89,21 @@
             "any": {
               "model": "ticket",
               "where": {
-                "requester": "@principal.person"
+                "or": [
+                  {
+                    "requester": "@principal.person"
+                  },
+                  {
+                    "requester": {
+                      "in": {
+                        "model": "user",
+                        "where": {
+                          "person": "@principal.person"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -91,7 +133,21 @@
             "any": {
               "model": "ticket",
               "where": {
-                "requester": "@principal.person"
+                "or": [
+                  {
+                    "requester": "@principal.person"
+                  },
+                  {
+                    "requester": {
+                      "in": {
+                        "model": "user",
+                        "where": {
+                          "person": "@principal.person"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }

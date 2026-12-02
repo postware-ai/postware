@@ -9,15 +9,15 @@ agent_context: |
   sends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the
   Person was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the
   evidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an
-  opt-out. Before creating one, query for the same person, channel and audience: only an audience-scoped Consent
+  opt-out. Before creating one, query for the same contact, channel and audience: only an audience-scoped Consent
   is matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins.
 identity:
   - [identifiers]
-  - [person, channel, audience]
+  - [contact, channel, audience]
 status:
   categories: [subscribed, unsubscribed, pending, suppressed]
 fields:
-  person:       { type: ref, to: [person], required: true }
+  contact:      { type: ref, to: [person, user], required: true, description: "whose permission this is: a Person, or a User of the product" }
   channel:      { type: enum, values: [email, chat, sms, phone, web, social, api, push, other], required: true, default: email, description: "the same values as Message.channel; WhatsApp is chat, with the number in address" }
   address:      { type: string, description: "the email address or phone number the consent covers, as given; absent means every address of the Person on this channel" }
   audience:     { type: ref, to: [audience], description: "the scope; absent means every send on this channel" }

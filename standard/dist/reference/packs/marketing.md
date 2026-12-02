@@ -2,14 +2,14 @@
 
 Audiences and who is in them, consent to be contacted, campaigns, and sequences with the people going through them.
 
-Packs are versioned with the standard, currently 0.6.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.7.0. Each model below has its own version.
 
 ## Models
 
 | Model | Version | Description |
 |---|---|---|
 | [Audience](../models/audience) | v1 | A named group of People that Campaigns are sent to: a list, a segment, or a topic people can opt in to or out of. |
-| [Audience member](../models/audience_member) | v1 | One Person's place in one Audience, with the time they joined. |
+| [Audience member](../models/audience_member) | v1 | One Person's or User's place in one Audience, with the time they joined. |
 | [Campaign](../models/campaign) | v1 | One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. |
 | [Consent](../models/consent) | v1 | Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. |
 | [Enrollment](../models/enrollment) | v1 | One Person's run through one Sequence: when they entered, where it stands, and when and how it ended. |

@@ -146,13 +146,13 @@
 # ---------------------------------------------------------------- marketing, accounting, orders
 - name: a consent is subscribed, unsubscribed, pending or suppressed
   model: consent
-  record: { person: { model: person, $fixture: person-mei }, channel: email, status: { category: bounced } }
+  record: { contact: { model: person, $fixture: person-mei }, channel: email, status: { category: bounced } }
   valid: false
   error: { code: invalid_status_category, path: status.category }
 
 - name: a hard bounce is a suppressed consent with the source's own label
   model: consent
-  record: { person: { model: person, $fixture: person-mei }, channel: email, status: { category: suppressed, state: "Cleaned" }, reason: hard_bounce }
+  record: { contact: { model: person, $fixture: person-mei }, channel: email, status: { category: suppressed, state: "Cleaned" }, reason: hard_bounce }
   valid: true
 
 - name: a campaign that went out is sent, not delivered
@@ -163,7 +163,7 @@
 
 - name: an enrollment that stopped on a reply is exited
   model: enrollment
-  record: { sequence: { model: sequence, $fixture: seq-welcome }, person: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z", status: { category: exited, state: "Replied" } }
+  record: { sequence: { model: sequence, $fixture: seq-welcome }, contact: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z", status: { category: exited, state: "Replied" } }
   valid: true
 
 - name: a journal entry is draft, posted or void

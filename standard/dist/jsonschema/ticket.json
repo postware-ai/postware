@@ -90,9 +90,10 @@
     "requester": {
       "$ref": "#/$defs/Ref",
       "x-to": [
-        "person"
+        "person",
+        "user"
       ],
-      "description": "often the product's own end user"
+      "description": "who asked and who you reply to: a User of the product, or a Person"
     },
     "customer": {
       "$ref": "#/$defs/Ref",
@@ -211,7 +212,7 @@
         "name": "ticket.closed"
       }
     ],
-    "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is a Person, often an end user of the\nproduct, and is who you reply to; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved."
+    "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is who asked and who you\nreply to: a User when they have an account in the product, otherwise a Person; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved."
   },
   "$defs": {
     "Ref": {

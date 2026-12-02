@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.6.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.7.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## The envelope, on every record
 
@@ -41,7 +41,7 @@ Reusable shapes that sit inside a field, such as a Money amount or an Address. T
 | `Scope` | `{model: string, ids?: string[], where?: }` |
 | `Grantee` | `{kind: enum(link\|email\|workspace\|public), value?: string}` |
 | `SEO` | `{title?: string, description?: string, canonical_url?: string, no_index?: bool}` |
-| `Participant` | `{ref?: Ref<Person \| Member>, name?: string, address?: string, role?: string, status?: enum(accepted\|declined\|tentative\|needs_action)}`; A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it. |
+| `Participant` | `{ref?: Ref<Person \| User \| Member>, name?: string, address?: string, role?: string, status?: enum(accepted\|declined\|tentative\|needs_action)}`; A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it. |
 
 ## Account
 
@@ -74,14 +74,14 @@ A named group of People that Campaigns are sent to: a list, a segment, or a topi
 
 ## Audience member
 
-`pack:Marketing` `urn:postware:marketing:audience_member`, identity: `identifiers` or `audience + person`
+`pack:Marketing` `urn:postware:marketing:audience_member`, identity: `identifiers` or `audience + contact`
 
-One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.
+One Person's or User's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `audience` | Ref<Audience> | yes |  |
-| `person` | Ref<Person> | yes |  |
+| `contact` | Ref<Person \| User> | yes | who is in the audience: a Person, or a User of the product |
 | `joined_at` | datetime | no |  |
 
 ## Bank transaction
@@ -149,13 +149,13 @@ A set of Documents published together: a site, a blog, a docs tree, a changelog 
 
 ## Consent
 
-`pack:Marketing` `urn:postware:marketing:consent`, identity: `identifiers` or `person + channel + audience`; status categories: `subscribed`, `unsubscribed`, `pending`, `suppressed`
+`pack:Marketing` `urn:postware:marketing:consent`, identity: `identifiers` or `contact + channel + audience`; status categories: `subscribed`, `unsubscribed`, `pending`, `suppressed`
 
 Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. An unsubscribe, a hard bounce and a spam complaint are all Consents.
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
-| `person` | Ref<Person> | yes |  |
+| `contact` | Ref<Person \| User> | yes | whose permission this is: a Person, or a User of the product |
 | `channel` | enum(email\|chat\|sms\|phone\|web\|social\|api\|push\|other) | yes | the same values as Message.channel; WhatsApp is chat, with the number in address; default `email` |
 | `address` | string | no | the email address or phone number the consent covers, as given; absent means every address of the Person on this channel |
 | `audience` | Ref<Audience> | no | the scope; absent means every send on this channel |
@@ -243,7 +243,7 @@ One Person's run through one Sequence: when they entered, where it stands, and w
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `sequence` | Ref<Sequence> | yes |  |
-| `person` | Ref<Person> | yes |  |
+| `contact` | Ref<Person \| User> | yes | who is going through the sequence: a Person, or a User of the product |
 | `status` | Status(active\|paused\|finished\|exited\|failed) | yes | default `map[category:active]` |
 | `enrolled_at` | datetime | yes |  |
 | `finished_at` | datetime | no | set when status leaves active and paused |
@@ -785,7 +785,7 @@ A request for help from a Person, owned by the team until it is solved. The conv
 |---|---|---|---|
 | `subject` | string | yes |  |
 | `description` | text | no | the request as written; importers copy the first inbound message when the source has no description |
-| `requester` | Ref<Person> | yes | often the product's own end user |
+| `requester` | Ref<Person \| User> | yes | who asked and who you reply to: a User of the product, or a Person |
 | `customer` | Ref<Customer> | no | the Customer the request is for, when the requester is one or works at one |
 | `assignee` | Ref<Member> | no |  |
 | `team` | Ref<Team> | no |  |

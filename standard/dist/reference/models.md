@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.6.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.7.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## Models
 
@@ -8,7 +8,7 @@ Standard 0.6.0. Every model has its own page and its own version. `Req` marks re
 |---|---|---|---|
 | [Account](models/account) | [Accounting](packs/accounting) | v1 | One line of the chart of accounts: a bank account, receivables, sales, rent, and so on, in one of the five classes of bookkeeping. |
 | [Audience](models/audience) | [Marketing](packs/marketing) | v1 | A named group of People that Campaigns are sent to: a list, a segment, or a topic people can opt in to or out of. |
-| [Audience member](models/audience_member) | [Marketing](packs/marketing) | v1 | One Person's place in one Audience, with the time they joined. |
+| [Audience member](models/audience_member) | [Marketing](packs/marketing) | v1 | One Person's or User's place in one Audience, with the time they joined. |
 | [Bank transaction](models/bank_transaction) | [Accounting](packs/accounting) | v1 | One line of a bank or card statement, as the bank reported it: the date, the amount, which way the money moved, and what the bank called it. |
 | [Campaign](models/campaign) | [Marketing](packs/marketing) | v1 | One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. |
 | [Collection](models/collection) | [Content](packs/content) | v1 | A set of Documents published together: a site, a blog, a docs tree, a changelog or a help centre, with a slug and a public flag that publishes its published Documents. |
@@ -89,7 +89,7 @@ Reusable shapes that sit inside a field, such as a Money amount or an Address. T
 | `Scope` | `{model: string, ids?: string[], where?: }` |
 | `Grantee` | `{kind: enum(link\|email\|workspace\|public), value?: string}` |
 | `SEO` | `{title?: string, description?: string, canonical_url?: string, no_index?: bool}` |
-| `Participant` | `{ref?: Ref<Person \| Member>, name?: string, address?: string, role?: string, status?: enum(accepted\|declined\|tentative\|needs_action)}`; A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it. |
+| `Participant` | `{ref?: Ref<Person \| User \| Member>, name?: string, address?: string, role?: string, status?: enum(accepted\|declined\|tentative\|needs_action)}`; A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it. |
 
 ## Contributed extensions
 

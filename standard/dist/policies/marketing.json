@@ -19,7 +19,21 @@
       "kind": "end_user"
     },
     "where": {
-      "person": "@principal.person"
+      "or": [
+        {
+          "contact": "@principal.person"
+        },
+        {
+          "contact": {
+            "in": {
+              "model": "user",
+              "where": {
+                "person": "@principal.person"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 ]

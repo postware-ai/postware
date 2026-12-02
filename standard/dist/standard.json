@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "types": [
     {
       "name": "Identifier",
@@ -310,6 +310,7 @@
           "type": "ref",
           "to": [
             "person",
+            "user",
             "member"
           ]
         },
@@ -2183,15 +2184,15 @@
       "title": "Audience member",
       "version": 1,
       "group": "marketing",
-      "description": "One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.",
-      "agent_context": "One record per Person per Audience; upsert by (audience, person) so a second add changes nothing. Removing someone\nfrom an Audience is deleting this record. An opt-out is not a removal: write a Consent with status unsubscribed\nand leave the membership, so the opt-out survives a re-import of the list. The one mistake: treating membership\nas permission; query Consent before a send.",
+      "description": "One Person's or User's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.",
+      "agent_context": "One record per contact per Audience, where the contact is a Person or a User of the product; upsert by\n(audience, contact) so a second add changes nothing. Removing someone\nfrom an Audience is deleting this record. An opt-out is not a removal: write a Consent with status unsubscribed\nand leave the membership, so the opt-out survives a re-import of the list. The one mistake: treating membership\nas permission; query Consent before a send.",
       "identity": [
         [
           "identifiers"
         ],
         [
           "audience",
-          "person"
+          "contact"
         ]
       ],
       "fields": [
@@ -2204,12 +2205,14 @@
           ]
         },
         {
-          "name": "person",
+          "name": "contact",
           "type": "ref",
           "required": true,
           "to": [
-            "person"
-          ]
+            "person",
+            "user"
+          ],
+          "description": "who is in the audience: a Person, or a User of the product"
         },
         {
           "name": "joined_at",
@@ -2444,13 +2447,13 @@
       "version": 1,
       "group": "marketing",
       "description": "Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. An unsubscribe, a hard bounce and a spam complaint are all Consents.",
-      "agent_context": "One Consent per Person per channel per scope. No audience means every send on that channel; an audience means\nsends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the\nPerson was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the\nevidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an\nopt-out. Before creating one, query for the same person, channel and audience: only an audience-scoped Consent\nis matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins.",
+      "agent_context": "One Consent per Person per channel per scope. No audience means every send on that channel; an audience means\nsends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the\nPerson was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the\nevidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an\nopt-out. Before creating one, query for the same contact, channel and audience: only an audience-scoped Consent\nis matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins.",
       "identity": [
         [
           "identifiers"
         ],
         [
-          "person",
+          "contact",
           "channel",
           "audience"
         ]
@@ -2463,12 +2466,14 @@
       ],
       "fields": [
         {
-          "name": "person",
+          "name": "contact",
           "type": "ref",
           "required": true,
           "to": [
-            "person"
-          ]
+            "person",
+            "user"
+          ],
+          "description": "whose permission this is: a Person, or a User of the product"
         },
         {
           "name": "channel",
@@ -2579,7 +2584,7 @@
       "version": 1,
       "group": "marketing",
       "description": "One Person's run through one Sequence: when they entered, where it stands, and when and how it ended.",
-      "agent_context": "One Enrollment per run. A Person can go through the same Sequence again later, which is a new Enrollment, so\nthese are matched by identifier only: query for an active Enrollment of the same person and sequence before\ncreating one. finished means every step ran; exited means it stopped early (a reply, an opt-out, a manual\nremoval); failed means it could not continue (a bounce). Check the Person's Consent before enrolling them. The\none mistake: leaving an Enrollment active after the Person replied or opted out; set exited and finished_at.",
+      "agent_context": "One Enrollment per run. A Person can go through the same Sequence again later, which is a new Enrollment, so\nthese are matched by identifier only: query for an active Enrollment of the same contact and sequence before\ncreating one. finished means every step ran; exited means it stopped early (a reply, an opt-out, a manual\nremoval); failed means it could not continue (a bounce). Check the Person's Consent before enrolling them. The\none mistake: leaving an Enrollment active after the Person replied or opted out; set exited and finished_at.",
       "identity": [
         [
           "identifiers"
@@ -2602,12 +2607,14 @@
           ]
         },
         {
-          "name": "person",
+          "name": "contact",
           "type": "ref",
           "required": true,
           "to": [
-            "person"
-          ]
+            "person",
+            "user"
+          ],
+          "description": "who is going through the sequence: a Person, or a User of the product"
         },
         {
           "name": "status",
@@ -4312,7 +4319,7 @@
       "version": 1,
       "group": "support",
       "description": "A request for help from a Person, owned by the team until it is solved. The conversation is Messages about it; internal notes are Notes about it.",
-      "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is a Person, often an end user of the\nproduct, and is who you reply to; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved.",
+      "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is who asked and who you\nreply to: a User when they have an account in the product, otherwise a Person; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved.",
       "identity": [
         [
           "identifiers"
@@ -4342,9 +4349,10 @@
           "type": "ref",
           "required": true,
           "to": [
-            "person"
+            "person",
+            "user"
           ],
-          "description": "often the product's own end user"
+          "description": "who asked and who you reply to: a User of the product, or a Person"
         },
         {
           "name": "customer",
@@ -5451,7 +5459,21 @@
           "kind": "end_user"
         },
         "where": {
-          "person": "@principal.person"
+          "or": [
+            {
+              "contact": "@principal.person"
+            },
+            {
+              "contact": {
+                "in": {
+                  "model": "user",
+                  "where": {
+                    "person": "@principal.person"
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     ],
@@ -5564,7 +5586,21 @@
           "kind": "end_user"
         },
         "where": {
-          "requester": "@principal.person"
+          "or": [
+            {
+              "requester": "@principal.person"
+            },
+            {
+              "requester": {
+                "in": {
+                  "model": "user",
+                  "where": {
+                    "person": "@principal.person"
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       {
@@ -5584,7 +5620,21 @@
             "any": {
               "model": "ticket",
               "where": {
-                "requester": "@principal.person"
+                "or": [
+                  {
+                    "requester": "@principal.person"
+                  },
+                  {
+                    "requester": {
+                      "in": {
+                        "model": "user",
+                        "where": {
+                          "person": "@principal.person"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -5612,7 +5662,21 @@
                 "any": {
                   "model": "ticket",
                   "where": {
-                    "requester": "@principal.person"
+                    "or": [
+                      {
+                        "requester": "@principal.person"
+                      },
+                      {
+                        "requester": {
+                          "in": {
+                            "model": "user",
+                            "where": {
+                              "person": "@principal.person"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -5642,7 +5706,21 @@
                 "any": {
                   "model": "ticket",
                   "where": {
-                    "requester": "@principal.person"
+                    "or": [
+                      {
+                        "requester": "@principal.person"
+                      },
+                      {
+                        "requester": {
+                          "in": {
+                            "model": "user",
+                            "where": {
+                              "person": "@principal.person"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   }
                 }
               }

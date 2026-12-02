@@ -84,11 +84,13 @@
         "sequence"
       ]
     },
-    "person": {
+    "contact": {
       "$ref": "#/$defs/Ref",
       "x-to": [
-        "person"
-      ]
+        "person",
+        "user"
+      ],
+      "description": "who is going through the sequence: a Person, or a User of the product"
     },
     "status": {
       "$ref": "#/$defs/Status",
@@ -123,7 +125,7 @@
     "created_by",
     "updated_by",
     "sequence",
-    "person",
+    "contact",
     "status",
     "enrolled_at"
   ],
@@ -157,7 +159,7 @@
         "name": "enrollment.exited"
       }
     ],
-    "agent_context": "One Enrollment per run. A Person can go through the same Sequence again later, which is a new Enrollment, so\nthese are matched by identifier only: query for an active Enrollment of the same person and sequence before\ncreating one. finished means every step ran; exited means it stopped early (a reply, an opt-out, a manual\nremoval); failed means it could not continue (a bounce). Check the Person's Consent before enrolling them. The\none mistake: leaving an Enrollment active after the Person replied or opted out; set exited and finished_at."
+    "agent_context": "One Enrollment per run. A Person can go through the same Sequence again later, which is a new Enrollment, so\nthese are matched by identifier only: query for an active Enrollment of the same contact and sequence before\ncreating one. finished means every step ran; exited means it stopped early (a reply, an opt-out, a manual\nremoval); failed means it could not continue (a bounce). Check the Person's Consent before enrolling them. The\none mistake: leaving an Enrollment active after the Person replied or opted out; set exited and finished_at."
   },
   "$defs": {
     "Ref": {

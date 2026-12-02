@@ -78,11 +78,13 @@
       "description": "soft delete",
       "readOnly": true
     },
-    "person": {
+    "contact": {
       "$ref": "#/$defs/Ref",
       "x-to": [
-        "person"
-      ]
+        "person",
+        "user"
+      ],
+      "description": "whose permission this is: a Person, or a User of the product"
     },
     "channel": {
       "type": "string",
@@ -174,7 +176,7 @@
     "updated_at",
     "created_by",
     "updated_by",
-    "person",
+    "contact",
     "channel",
     "status"
   ],
@@ -188,7 +190,7 @@
         "identifiers"
       ],
       [
-        "person",
+        "contact",
         "channel",
         "audience"
       ]
@@ -217,7 +219,7 @@
         "name": "consent.suppressed"
       }
     ],
-    "agent_context": "One Consent per Person per channel per scope. No audience means every send on that channel; an audience means\nsends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the\nPerson was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the\nevidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an\nopt-out. Before creating one, query for the same person, channel and audience: only an audience-scoped Consent\nis matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins."
+    "agent_context": "One Consent per Person per channel per scope. No audience means every send on that channel; an audience means\nsends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the\nPerson was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the\nevidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an\nopt-out. Before creating one, query for the same contact, channel and audience: only an audience-scoped Consent\nis matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins."
   },
   "$defs": {
     "Ref": {

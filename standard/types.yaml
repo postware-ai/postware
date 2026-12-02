@@ -73,7 +73,7 @@ SEO:
 Participant:
   description: A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it.
   fields:
-    ref:     { type: ref, to: [person, member] }
+    ref:     { type: ref, to: [person, user, member] }
     name:    { type: string }
     address: { type: string, description: "email address, phone number or handle, as the channel writes it" }
     role:    { type: string, description: "events: required, optional or resource (iCalendar ROLE and CUTYPE)" }

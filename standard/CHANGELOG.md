@@ -2,6 +2,17 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.7.0 - 2026-12-02
+
+Support and marketing no longer need a Person. A team that keeps Users and nothing else about people can raise Tickets for them, put them in Audiences and record their Consent.
+
+### Changed
+
+- `ticket.requester` is a Person or a User.
+- `consent.person`, `audience_member.person` and `enrollment.person` are now `contact`, a Person or a User. The identity rules follow: `(contact, channel, audience)` for a Consent and `(audience, contact)` for an AudienceMember.
+- A Message's or an Event's participant (`from`, `to` and the rest) may be a User.
+- The support and marketing policies let an end user reach the Tickets and Consents of a User linked to its Person, as well as its own.
+
 ## 0.6.0 - 2026-12-02
 
 ### Added
@@ -15,7 +26,7 @@ Every change to `standard/`, by standard version. Each model carries its own maj
 ### Not done
 
 - Belonging to several accounts with a role in each is one `customer` link and one list of `roles` for now; there is no membership record.
-- A Ticket's requester and a Consent's, AudienceMember's and Enrollment's person are still a Person, so those models cannot yet be used with Users alone.
+- A Ticket's requester and a Consent's, AudienceMember's and Enrollment's person are still a Person, so those models cannot yet be used with Users alone. (Changed in 0.7.0.)
 
 ## 0.5.0 - 2026-12-02
 

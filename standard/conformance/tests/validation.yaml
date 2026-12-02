@@ -367,26 +367,26 @@
 
 - name: a member needs its audience
   model: audience_member
-  record: { person: { model: person, $fixture: person-mei } }
+  record: { contact: { model: person, $fixture: person-mei } }
   valid: false
   error: { code: required, path: audience }
 
 - name: a consent needs a status
   model: consent
-  record: { person: { model: person, $fixture: person-mei }, channel: email }
+  record: { contact: { model: person, $fixture: person-mei }, channel: email }
   valid: false
   error: { code: required, path: status }
 
 - name: a consent channel is one of the standard's
   model: consent
-  record: { person: { model: person, $fixture: person-mei }, channel: fax, status: { category: subscribed } }
+  record: { contact: { model: person, $fixture: person-mei }, channel: fax, status: { category: subscribed } }
   valid: false
   error: { code: invalid_enum, path: channel }
 
 - name: a global opt-out with its evidence is valid
   model: consent
   record:
-    person: { model: person, $fixture: person-mei }
+    contact: { model: person, $fixture: person-mei }
     channel: email
     status: { category: unsubscribed }
     reason: user_request
@@ -413,13 +413,13 @@
 
 - name: an enrollment says when it began
   model: enrollment
-  record: { sequence: { model: sequence, $fixture: seq-welcome }, person: { model: person, $fixture: person-mei } }
+  record: { sequence: { model: sequence, $fixture: seq-welcome }, contact: { model: person, $fixture: person-mei } }
   valid: false
   error: { code: required, path: enrolled_at }
 
 - name: an enrollment cannot point at a campaign
   model: enrollment
-  record: { sequence: { model: campaign, $fixture: camp-welcome-1 }, person: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z" }
+  record: { sequence: { model: campaign, $fixture: camp-welcome-1 }, contact: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z" }
   valid: false
   error: { code: ref_model_not_allowed, path: sequence }
 
@@ -1060,3 +1060,46 @@
   record: { username: "quaywalker", password: "hunter2" }
   valid: false
   error: { code: unknown_field, path: password }
+
+# ---------------------------------------------------------------- a user in place of a person
+- name: a ticket's requester is a user of the product
+  model: ticket
+  record:
+    subject: "Cannot export my data"
+    requester: { model: user, $fixture: user-solo }
+  valid: true
+
+- name: a ticket's requester is still not an organization
+  model: ticket
+  record:
+    subject: "Cannot export my data"
+    requester: { model: organization, $fixture: org-kelpline }
+  valid: false
+  error: { code: ref_model_not_allowed, path: requester }
+
+- name: a user gives consent with no person behind them
+  model: consent
+  record:
+    contact: { model: user, $fixture: user-solo }
+    channel: email
+    status: { category: subscribed }
+  valid: true
+
+- name: a consent says whose it is in contact, not person
+  model: consent
+  record:
+    person: { model: person, $fixture: person-ada }
+    channel: email
+    status: { category: subscribed }
+  valid: false
+  error: { code: unknown_field, path: person }
+
+- name: a message can be from a user
+  model: message
+  record:
+    channel: chat
+    direction: inbound
+    from: { ref: { model: user, $fixture: user-solo }, name: "tidewatcher" }
+    body: "Where is the export button?"
+    sent_at: "2026-11-06T10:00:00Z"
+  valid: true

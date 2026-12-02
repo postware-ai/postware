@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "description": "One workspace holds standard records; every route is scoped by /w/{ws}. Authorization: Bearer \u003ctoken\u003e on everything under /v1."
   },
   "servers": [
@@ -29603,7 +29603,7 @@
       },
       "Audience member": {
         "title": "Audience member",
-        "description": "One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.",
+        "description": "One Person's or User's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.",
         "type": "object",
         "properties": {
           "id": {
@@ -29685,11 +29685,13 @@
               "audience"
             ]
           },
-          "person": {
+          "contact": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
-              "person"
-            ]
+              "person",
+              "user"
+            ],
+            "description": "who is in the audience: a Person, or a User of the product"
           },
           "joined_at": {
             "type": "string",
@@ -29706,7 +29708,7 @@
           "created_by",
           "updated_by",
           "audience",
-          "person"
+          "contact"
         ],
         "additionalProperties": false,
         "x-model": {
@@ -29719,13 +29721,13 @@
             ],
             [
               "audience",
-              "person"
+              "contact"
             ]
           ],
           "status_categories": [],
           "sensitivity": {},
           "events": null,
-          "agent_context": "One record per Person per Audience; upsert by (audience, person) so a second add changes nothing. Removing someone\nfrom an Audience is deleting this record. An opt-out is not a removal: write a Consent with status unsubscribed\nand leave the membership, so the opt-out survives a re-import of the list. The one mistake: treating membership\nas permission; query Consent before a send."
+          "agent_context": "One record per contact per Audience, where the contact is a Person or a User of the product; upsert by\n(audience, contact) so a second add changes nothing. Removing someone\nfrom an Audience is deleting this record. An opt-out is not a removal: write a Consent with status unsubscribed\nand leave the membership, so the opt-out survives a re-import of the list. The one mistake: treating membership\nas permission; query Consent before a send."
         }
       },
       "Campaign": {
@@ -30106,11 +30108,13 @@
             "description": "soft delete",
             "readOnly": true
           },
-          "person": {
+          "contact": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
-              "person"
-            ]
+              "person",
+              "user"
+            ],
+            "description": "whose permission this is: a Person, or a User of the product"
           },
           "channel": {
             "type": "string",
@@ -30202,7 +30206,7 @@
           "updated_at",
           "created_by",
           "updated_by",
-          "person",
+          "contact",
           "channel",
           "status"
         ],
@@ -30216,7 +30220,7 @@
               "identifiers"
             ],
             [
-              "person",
+              "contact",
               "channel",
               "audience"
             ]
@@ -30245,7 +30249,7 @@
               "name": "consent.suppressed"
             }
           ],
-          "agent_context": "One Consent per Person per channel per scope. No audience means every send on that channel; an audience means\nsends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the\nPerson was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the\nevidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an\nopt-out. Before creating one, query for the same person, channel and audience: only an audience-scoped Consent\nis matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins."
+          "agent_context": "One Consent per Person per channel per scope. No audience means every send on that channel; an audience means\nsends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the\nPerson was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the\nevidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an\nopt-out. Before creating one, query for the same contact, channel and audience: only an audience-scoped Consent\nis matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins."
         }
       },
       "Enrollment": {
@@ -30332,11 +30336,13 @@
               "sequence"
             ]
           },
-          "person": {
+          "contact": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
-              "person"
-            ]
+              "person",
+              "user"
+            ],
+            "description": "who is going through the sequence: a Person, or a User of the product"
           },
           "status": {
             "$ref": "#/components/schemas/Status",
@@ -30371,7 +30377,7 @@
           "created_by",
           "updated_by",
           "sequence",
-          "person",
+          "contact",
           "status",
           "enrolled_at"
         ],
@@ -30405,7 +30411,7 @@
               "name": "enrollment.exited"
             }
           ],
-          "agent_context": "One Enrollment per run. A Person can go through the same Sequence again later, which is a new Enrollment, so\nthese are matched by identifier only: query for an active Enrollment of the same person and sequence before\ncreating one. finished means every step ran; exited means it stopped early (a reply, an opt-out, a manual\nremoval); failed means it could not continue (a bounce). Check the Person's Consent before enrolling them. The\none mistake: leaving an Enrollment active after the Person replied or opted out; set exited and finished_at."
+          "agent_context": "One Enrollment per run. A Person can go through the same Sequence again later, which is a new Enrollment, so\nthese are matched by identifier only: query for an active Enrollment of the same contact and sequence before\ncreating one. finished means every step ran; exited means it stopped early (a reply, an opt-out, a manual\nremoval); failed means it could not continue (a bounce). Check the Person's Consent before enrolling them. The\none mistake: leaving an Enrollment active after the Person replied or opted out; set exited and finished_at."
         }
       },
       "Sequence": {
@@ -33362,9 +33368,10 @@
           "requester": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
-              "person"
+              "person",
+              "user"
             ],
-            "description": "often the product's own end user"
+            "description": "who asked and who you reply to: a User of the product, or a Person"
           },
           "customer": {
             "$ref": "#/components/schemas/Ref",
@@ -33483,7 +33490,7 @@
               "name": "ticket.closed"
             }
           ],
-          "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is a Person, often an end user of the\nproduct, and is who you reply to; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved."
+          "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is who asked and who you\nreply to: a User when they have an account in the product, otherwise a Person; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved."
         }
       },
       "Collection": {
@@ -34267,6 +34274,7 @@
             "$ref": "#/components/schemas/Ref",
             "x-to": [
               "person",
+              "user",
               "member"
             ]
           },

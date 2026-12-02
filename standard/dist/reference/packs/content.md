@@ -2,7 +2,7 @@
 
 Collections and Documents for a site, docs, a blog, a changelog or a help centre.
 
-Packs are versioned with the standard, currently 0.6.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.7.0. Each model below has its own version.
 
 ## Models
 

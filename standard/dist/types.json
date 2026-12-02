@@ -257,6 +257,7 @@
         "type": "ref",
         "to": [
           "person",
+          "user",
           "member"
         ]
       },
