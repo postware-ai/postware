@@ -22,7 +22,7 @@ There is no SQL and no client library to install. MCP tools and HTTP are the onl
 
 ## Connect
 
-**Use the MCP tools first.** Their names start with `post_`; some clients show a longer name such as `mcp__postware__post_record_query`. The connection already lives in the assistant's connector or MCP settings, through the person's sign-in or a key saved there. You do not need a `.env` file, a URL or a key, and you should not ask for one. If the tools are missing, ask the person to turn the Postware connector on or restart the assistant. To connect an assistant for the first time, follow https://postware.ai/docs/start.md: the endpoint is `https://api.postware.ai/w/WORKSPACE/mcp` (Streamable HTTP, with OAuth sign-in or `Authorization: Bearer KEY`).
+**Use the MCP tools first.** Their names start with `post_`; some clients show a longer name such as `mcp__postware__post_record_query`. The connection already lives in the assistant's connector or MCP settings, through the person's sign-in or a key saved there. You do not need a `.env` file, a URL or a key, and you should not ask for one. If the tools are missing, ask the person to turn the Postware connector on or restart the assistant. To connect an assistant for the first time, follow https://postware.ai/docs/start.md: the endpoint is `https://api.postware.ai/mcp` for every workspace (Streamable HTTP, with OAuth sign-in or `Authorization: Bearer KEY`; the sign-in or the key says which workspace).
 
 **Use HTTP only when the tools are not available**, or for what has no tool (marked below). HTTP needs two values from the project's environment, or a key the person creates on the dashboard's **API keys** page:
 
