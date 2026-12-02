@@ -57,6 +57,14 @@
       "description": "Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out."
     },
     {
+      "name": "customer",
+      "title": "Customer",
+      "pack": "core",
+      "version": 1,
+      "urn": "urn:postware:core:customer",
+      "description": "Someone you sell to: one Person or one Organization, with the terms you sell to them on."
+    },
+    {
       "name": "deal",
       "title": "Deal",
       "pack": "crm",
@@ -333,8 +341,9 @@
     {
       "name": "core",
       "label": "Core",
-      "description": "The everyday records of a company: people, organizations, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.",
+      "description": "The everyday records of a company: people, organizations, customers, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.",
       "models": [
+        "customer",
         "event",
         "file",
         "message",
@@ -435,5 +444,5 @@
       ]
     }
   ],
-  "version": "0.2.1"
+  "version": "0.3.0"
 }

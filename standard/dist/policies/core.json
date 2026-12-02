@@ -76,5 +76,30 @@
         }
       ]
     }
+  },
+  {
+    "actions": [
+      "read"
+    ],
+    "applies_to": "customer",
+    "enabled": true,
+    "fields": null,
+    "name": "end user reads own customer record",
+    "origin": "pack",
+    "principal": {
+      "kind": "end_user"
+    },
+    "where": {
+      "or": [
+        {
+          "person": "@principal.person"
+        },
+        {
+          "organization": {
+            "in": "@principal.affiliated_organizations"
+          }
+        }
+      ]
+    }
   }
 ]

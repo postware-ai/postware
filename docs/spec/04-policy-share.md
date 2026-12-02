@@ -20,8 +20,9 @@ Stored as `r_policy` rows (model `policy`), shipped by packs as defaults, editab
   "principal": { "kind": "end_user" },               // role | end_user | share | public  (named `principal`, the Cedar and OpenFGA word; `subject` is the Identity field)
   "applies_to": "invoice",                           // or "*" (named applies_to because `model` is the envelope field)
   "actions": ["read"],
-  "where": { "or": [ { "counterparty": "@principal.person" },
-                     { "counterparty.model": "organization", "counterparty": { "in": "@principal.affiliated_organizations" } } ] },
+  "where": { "customer": { "in": { "model": "customer", "where": { "or": [
+                 { "person": "@principal.person" },
+                 { "organization": { "in": "@principal.affiliated_organizations" } } ] } } } },
   "fields": null,                                    // optional allow-list
   "enabled": true, "origin": "pack" }
 ```
@@ -44,8 +45,8 @@ Admin-only models: `workspace`, `member`, `identity`, `policy`, `share`, `import
 
 ## 4. Pack defaults (compiled into `standard/dist/policies/<pack>.json`)
 
-- core: end user reads and updates its own Person (`id = @principal.person`), fields except `affiliations`; reads Notes authored by itself; creates Notes about its own Person, authored by itself (`comment`; packs that grant more reads add their own comment policies).
-- billing: end user reads Invoices, Subscriptions and Payments where `counterparty = @principal.person` or `counterparty in @principal.affiliated_organizations`.
+- core: end user reads and updates its own Person (`id = @principal.person`), fields except `affiliations`; reads Notes authored by itself; creates Notes about its own Person, authored by itself (`comment`; packs that grant more reads add their own comment policies); reads the Customer whose `person` is its own Person or whose `organization` is one it is affiliated with.
+- billing: end user reads Invoices, Subscriptions and Payments whose `customer` is its own Customer (the one for `@principal.person` or for an Organization in `@principal.affiliated_organizations`), and those where it or such an Organization is the `supplier`.
 - support: end user reads and creates Tickets where `requester = @principal.person`; reads Messages and Notes with `about` containing one of those Tickets; creates Messages about them.
 - content: public reads Documents where `status.category = published` and `published_at <= @now` in Collections with `public = true` (a pack policy, the same shape a public Share compiles to; the server sets `published_at` on the first transition to published when the writer did not; scheduling is a future `published_at`, not a status, which is how WordPress `future` and Ghost `scheduled` behave).
 - crm: no end-user policies.

@@ -165,8 +165,7 @@
           "customer": {
             "$ref": "#/$defs/Ref",
             "x-to": [
-              "organization",
-              "person"
+              "customer"
             ],
             "description": "who the cost is charged on to"
           },

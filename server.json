@@ -3,7 +3,7 @@
   "name": "io.github.postware-ai/postware",
   "title": "Postware",
   "description": "Business data for AI agents: CRM, billing, support, and content in private workspaces.",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "websiteUrl": "https://postware.ai",
   "repository": {
     "url": "https://github.com/postware-ai/postware",

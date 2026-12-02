@@ -6,20 +6,23 @@ group: billing
 description: "A statement of money owed for goods or services: receivable when we issued it, payable when we received it (a bill). Lines with amounts and taxes, totals, a status from draft to paid, and the payments applied to it."
 agent_context: |
   Create with status draft; number may be empty until the invoice leaves draft, then it is required and unique per
-  workspace for receivable invoices and per counterparty for payable ones. subtotal is the sum of lines.amount,
+  workspace for receivable invoices and per supplier for payable ones. An invoice you send names a Customer in
+  customer; a bill you receive has direction payable and names the Organization or Person in supplier. Never both. subtotal is the sum of lines.amount,
   total is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is
   total minus amount_paid (zero on a void invoice); overdue and partially paid are queries, not statuses. The one mistake: status paid
   without a Payment; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid.
 identity:
   - [identifiers]
-  - [direction, counterparty, number]
+  - [customer, number]
+  - [supplier, number]
 status:
   categories: [draft, open, paid, void, uncollectible]
 fields:
-  number:         { type: string, index: true, description: "required once status is not draft; unique per workspace when receivable, per counterparty when payable" }
+  number:         { type: string, index: true, description: "required once status is not draft; unique per workspace when receivable, per supplier when payable" }
   direction:      { type: enum, values: [receivable, payable], required: true, default: receivable, description: a bill is a payable Invoice }
-  counterparty:   { type: ref, to: [organization, person], required: true }
-  bill_to:        { type: Address, description: "the billing address as printed; defaults from the counterparty" }
+  customer:       { type: ref, to: [customer], description: "who owes it; required on a receivable, absent on a payable" }
+  supplier:       { type: ref, to: [organization, person], description: "who is owed; required on a payable, absent on a receivable" }
+  bill_to:        { type: Address, description: "the billing address as printed; defaults from the addresses of the customer's Person or Organization" }
   status:         { type: Status, required: true, default: { category: draft } }
   issued_at:      { type: date, required: true }
   due_at:         { type: date, index: true, description: due_at or terms is given when amount_due is above zero }

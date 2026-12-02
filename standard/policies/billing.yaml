@@ -1,8 +1,12 @@
 # Default policies of the billing pack. See policies/core.yaml for the shape and the rules.
 #
-# An end user reads the Invoices, Subscriptions and Payments where it is the counterparty, or where
-# the counterparty is an Organization it is affiliated with (@principal.affiliated_organizations is the
-# list of organization ids from the Person's affiliations[]). Nothing is writable by end users.
+# An end user reads the Invoices, Subscriptions and Payments of the Customer that is its own Person or
+# an Organization it is affiliated with (@principal.affiliated_organizations is the list of
+# organization ids from the Person's affiliations[]), and those where it or such an Organization is
+# the supplier. Nothing is writable by end users.
+#
+# The Scope operand ("customer in { model: customer, where: ... }") is docs/spec/02-query.md: the
+# reference must point at a record matching the scope.
 #
 # Source: docs/spec/04-policy-share.md section 4 (billing) and the example in section 2.
 
@@ -12,8 +16,15 @@
   actions: [read]
   where:
     or:
-      - { counterparty: "@principal.person" }
-      - { "counterparty.model": organization, counterparty: { in: "@principal.affiliated_organizations" } }
+      - customer:
+          in:
+            model: customer
+            where:
+              or:
+                - { person: "@principal.person" }
+                - { organization: { in: "@principal.affiliated_organizations" } }
+      - { supplier: "@principal.person" }
+      - { "supplier.model": organization, supplier: { in: "@principal.affiliated_organizations" } }
   fields: null
   enabled: true
   origin: pack
@@ -24,8 +35,15 @@
   actions: [read]
   where:
     or:
-      - { counterparty: "@principal.person" }
-      - { "counterparty.model": organization, counterparty: { in: "@principal.affiliated_organizations" } }
+      - customer:
+          in:
+            model: customer
+            where:
+              or:
+                - { person: "@principal.person" }
+                - { organization: { in: "@principal.affiliated_organizations" } }
+      - { supplier: "@principal.person" }
+      - { "supplier.model": organization, supplier: { in: "@principal.affiliated_organizations" } }
   fields: null
   enabled: true
   origin: pack
@@ -36,8 +54,15 @@
   actions: [read]
   where:
     or:
-      - { counterparty: "@principal.person" }
-      - { "counterparty.model": organization, counterparty: { in: "@principal.affiliated_organizations" } }
+      - customer:
+          in:
+            model: customer
+            where:
+              or:
+                - { person: "@principal.person" }
+                - { organization: { in: "@principal.affiliated_organizations" } }
+      - { supplier: "@principal.person" }
+      - { "supplier.model": organization, supplier: { in: "@principal.affiliated_organizations" } }
   fields: null
   enabled: true
   origin: pack

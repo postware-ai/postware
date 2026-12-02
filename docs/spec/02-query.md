@@ -31,7 +31,7 @@ A condition object. Keys are field paths or the logical operators `and`, `or`, `
 { "identifiers": { "system": "stripe:customer", "value": "cus_123" } }
 { "ext.hubspot.lifecycle_stage": "lead" }
 { "emails.value": "jane@example.com" }                 // any element of a value-type list
-{ "counterparty": { "eq": "@principal.person" } }      // variables, only inside policies and shares
+{ "requester": { "eq": "@principal.person" } }         // variables, only inside policies and shares
 ```
 
 Operators: `eq` (default), `ne`, `lt`, `lte`, `gt`, `gte`, `in` (array), `nin`, `contains` (substring, case-insensitive, strings only), `starts_with`, `ends_with`, `is_null` (true/false), `exists` (true/false; for `ext.*` keys), `any`, `all`, `none` (arrays of scalars or ref ids), `between` (`[a, b]`, inclusive).

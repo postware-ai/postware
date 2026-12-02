@@ -14,13 +14,32 @@
     "where": {
       "or": [
         {
-          "counterparty": "@principal.person"
+          "customer": {
+            "in": {
+              "model": "customer",
+              "where": {
+                "or": [
+                  {
+                    "person": "@principal.person"
+                  },
+                  {
+                    "organization": {
+                      "in": "@principal.affiliated_organizations"
+                    }
+                  }
+                ]
+              }
+            }
+          }
         },
         {
-          "counterparty": {
+          "supplier": "@principal.person"
+        },
+        {
+          "supplier": {
             "in": "@principal.affiliated_organizations"
           },
-          "counterparty.model": "organization"
+          "supplier.model": "organization"
         }
       ]
     }
@@ -40,13 +59,32 @@
     "where": {
       "or": [
         {
-          "counterparty": "@principal.person"
+          "customer": {
+            "in": {
+              "model": "customer",
+              "where": {
+                "or": [
+                  {
+                    "person": "@principal.person"
+                  },
+                  {
+                    "organization": {
+                      "in": "@principal.affiliated_organizations"
+                    }
+                  }
+                ]
+              }
+            }
+          }
         },
         {
-          "counterparty": {
+          "supplier": "@principal.person"
+        },
+        {
+          "supplier": {
             "in": "@principal.affiliated_organizations"
           },
-          "counterparty.model": "organization"
+          "supplier.model": "organization"
         }
       ]
     }
@@ -66,13 +104,32 @@
     "where": {
       "or": [
         {
-          "counterparty": "@principal.person"
+          "customer": {
+            "in": {
+              "model": "customer",
+              "where": {
+                "or": [
+                  {
+                    "person": "@principal.person"
+                  },
+                  {
+                    "organization": {
+                      "in": "@principal.affiliated_organizations"
+                    }
+                  }
+                ]
+              }
+            }
+          }
         },
         {
-          "counterparty": {
+          "supplier": "@principal.person"
+        },
+        {
+          "supplier": {
             "in": "@principal.affiliated_organizations"
           },
-          "counterparty.model": "organization"
+          "supplier.model": "organization"
         }
       ]
     }

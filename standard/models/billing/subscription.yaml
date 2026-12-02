@@ -5,7 +5,8 @@ version: 1
 group: billing
 description: A recurring agreement to bill (receivable) or be billed (payable) for Prices, period after period. Each period's charge is an Invoice that points back at it.
 agent_context: |
-  Subscription is the recurring relationship; each period's charge is an Invoice that references it. status pending
+  Subscription is the recurring relationship; each period's charge is an Invoice that references it. One you sell
+  names the Customer in customer; one you pay for has direction payable and names the vendor in supplier. status pending
   means it exists but has not started, so current_period and started_at are absent; cancel_at set means it will
   not renew; ended_at is when it stopped. Dedupe by identifier (the billing provider's subscription id). The one
   mistake: cancelled without ended_at and cancel_at; the dates are what the status means.
@@ -15,7 +16,8 @@ status:
   categories: [pending, trialing, active, past_due, paused, cancelled]
 fields:
   direction:      { type: enum, values: [receivable, payable], required: true, default: receivable, description: "receivable = our customer; payable = a vendor we pay" }
-  counterparty:   { type: ref, to: [organization, person], required: true }
+  customer:       { type: ref, to: [customer], description: "who subscribes; required on a receivable, absent on a payable" }
+  supplier:       { type: ref, to: [organization, person], description: "the vendor; required on a payable, absent on a receivable" }
   items:
     type: object
     list: true

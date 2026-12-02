@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.2.1). Do not edit.
+// Generated from the compiled standard (version 0.3.0). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -510,6 +510,47 @@ export type ConsentWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
+/** Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it. */
+export interface Customer extends Envelope {
+  /** ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise */
+  currency?: string;
+  /** your own customer or account number */
+  number?: string;
+  /** the company, when the customer is a company; exactly one of organization and person is set */
+  organization?: Ref<"organization">;
+  /** the individual, when the customer is a person */
+  person?: Ref<"person">;
+  /** true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer */
+  tax_exempt?: boolean;
+  /** payment terms as text, e.g. Net 30; the default for their Invoices */
+  terms?: string;
+}
+
+export type CustomerInput = Omit<Customer, EnvelopeKey> & InputEnvelope;
+
+export type CustomerWherePath =
+  | "currency"
+  | "number"
+  | "organization"
+  | "organization.id"
+  | "organization.model"
+  | "person"
+  | "person.id"
+  | "person.model"
+  | "tax_exempt"
+  | "terms"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
 /** A potential sale to an Organization or a Person, tracked through a Pipeline, with an amount, a probability and an expected close. Won or lost is the status category. */
 export interface Deal extends Envelope {
   amount?: Money;
@@ -741,7 +782,7 @@ export interface Expense extends Envelope {
   /** who made the purchase */
   incurred_by?: Ref<"person" | "member">;
   kind: "expense" | "refund";
-  lines: ({ account?: Ref<"account">; amount: Money; billable?: boolean; customer?: Ref<"organization" | "person">; description?: string; project?: Ref<"project">; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; })[];
+  lines: { account?: Ref<"account">; amount: Money; billable?: boolean; customer?: Ref<"customer">; description?: string; project?: Ref<"project">; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; }[];
   /** the bank */
   paid_from?: Ref<"account">;
   /** the receipt or slip number */
@@ -987,11 +1028,12 @@ export interface Invoice extends Envelope {
   amount_due: Money;
   /** maintained from applied Payments */
   amount_paid: Money;
-  /** the billing address as printed; defaults from the counterparty */
+  /** the billing address as printed; defaults from the addresses of the customer's Person or Organization */
   bill_to?: Address;
-  counterparty: Ref<"organization" | "person">;
   /** ISO 4217; every Money on the invoice uses it */
   currency: string;
+  /** who owes it; required on a receivable, absent on a payable */
+  customer?: Ref<"customer">;
   /** a bill is a payable Invoice */
   direction: "receivable" | "payable";
   /** document-level discount */
@@ -1002,7 +1044,7 @@ export interface Invoice extends Envelope {
   lines: { account?: Ref<"account">; amount: Money; description: string; discount?: Money; period?: Period; price?: Ref<"price">; product?: Ref<"product">; quantity: string; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; unit?: string; unit_price: Money; }[];
   /** a customer-facing note printed on the invoice */
   memo?: string;
-  /** required once status is not draft; unique per workspace when receivable, per counterparty when payable */
+  /** required once status is not draft; unique per workspace when receivable, per supplier when payable */
   number?: string;
   paid_at?: string;
   /** the buyer's PO or reference */
@@ -1011,6 +1053,8 @@ export interface Invoice extends Envelope {
   subscription?: Ref<"subscription">;
   /** the sum of lines.amount */
   subtotal: Money;
+  /** who is owed; required on a payable, absent on a receivable */
+  supplier?: Ref<"organization" | "person">;
   tax_inclusive: boolean;
   tax_total: Money;
   /** payment terms as text, e.g. Net 30 */
@@ -1041,10 +1085,10 @@ export type InvoiceWherePath =
   | "bill_to.postal_code"
   | "bill_to.primary"
   | "bill_to.region"
-  | "counterparty"
-  | "counterparty.id"
-  | "counterparty.model"
   | "currency"
+  | "customer"
+  | "customer.id"
+  | "customer.model"
   | "direction"
   | "discount_total"
   | "discount_total.amount"
@@ -1095,6 +1139,9 @@ export type InvoiceWherePath =
   | "subtotal"
   | "subtotal.amount"
   | "subtotal.currency"
+  | "supplier"
+  | "supplier.id"
+  | "supplier.model"
   | "tax_inclusive"
   | "tax_total"
   | "tax_total.amount"
@@ -1342,12 +1389,12 @@ export type NoteWherePath =
 export interface Order extends Envelope {
   /** the Invoice raised for it, the Deal it came from */
   about?: Ref[];
-  /** the billing address as given; defaults from the customer */
+  /** the billing address as given; defaults from the addresses of the customer's Person or Organization */
   bill_to?: Address;
   /** ISO 4217; every Money on the order uses it */
   currency: string;
   /** the buyer; absent only when nobody is known, as in a walk-in sale */
-  customer?: Ref<"person" | "organization">;
+  customer?: Ref<"customer">;
   discount_codes?: string[];
   /** order-level discount */
   discount_total?: Money;
@@ -1494,7 +1541,7 @@ export type OrderReturnWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
-/** A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Deals, Invoices, affiliations and tags, never on the Organization. */
+/** A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Customers, Deals, Invoices, affiliations and tags, never on the Organization. */
 export interface Organization extends Envelope {
   /** kind billing, shipping, mailing, work or other */
   addresses?: Address[];
@@ -1559,7 +1606,8 @@ export interface Payment extends Envelope {
   account?: Ref<"account">;
   amount: Money;
   applied?: { amount: Money; invoice: Ref<"invoice">; }[];
-  counterparty: Ref<"organization" | "person">;
+  /** who paid, or was refunded; required on a receivable, absent on a payable */
+  customer?: Ref<"customer">;
   direction: "receivable" | "payable";
   kind: "payment" | "refund";
   method?: "card" | "bank_transfer" | "direct_debit" | "cash" | "check" | "wallet" | "other";
@@ -1568,6 +1616,8 @@ export interface Payment extends Envelope {
   reference?: string;
   refund_of?: Ref<"payment">;
   status: Status<"pending" | "succeeded" | "failed" | "cancelled">;
+  /** who was paid, or refunded us; required on a payable, absent on a receivable */
+  supplier?: Ref<"organization" | "person">;
 }
 
 export type PaymentInput = Omit<Payment, EnvelopeKey> & InputEnvelope;
@@ -1589,9 +1639,9 @@ export type PaymentWherePath =
   | "applied.invoice"
   | "applied.invoice.id"
   | "applied.invoice.model"
-  | "counterparty"
-  | "counterparty.id"
-  | "counterparty.model"
+  | "customer"
+  | "customer.id"
+  | "customer.model"
   | "direction"
   | "kind"
   | "method"
@@ -1603,6 +1653,9 @@ export type PaymentWherePath =
   | "status"
   | "status.category"
   | "status.state"
+  | "supplier"
+  | "supplier.id"
+  | "supplier.model"
   | "id"
   | "owner"
   | "tags"
@@ -1997,9 +2050,10 @@ export type StockLevelWherePath =
 export interface Subscription extends Envelope {
   /** scheduled end; when set the subscription does not renew */
   cancel_at?: string;
-  counterparty: Ref<"organization" | "person">;
   /** the period being billed now; absent while pending */
   current_period?: Period;
+  /** who subscribes; required on a receivable, absent on a payable */
+  customer?: Ref<"customer">;
   /** receivable = our customer; payable = a vendor we pay */
   direction: "receivable" | "payable";
   ended_at?: string;
@@ -2008,6 +2062,8 @@ export interface Subscription extends Envelope {
   reference?: string;
   started_at?: string;
   status: Status<"pending" | "trialing" | "active" | "past_due" | "paused" | "cancelled">;
+  /** the vendor; required on a payable, absent on a receivable */
+  supplier?: Ref<"organization" | "person">;
   trial_end?: string;
 }
 
@@ -2015,12 +2071,12 @@ export type SubscriptionInput = Omit<Subscription, EnvelopeKey> & InputEnvelope;
 
 export type SubscriptionWherePath =
   | "cancel_at"
-  | "counterparty"
-  | "counterparty.id"
-  | "counterparty.model"
   | "current_period"
   | "current_period.end"
   | "current_period.start"
+  | "customer"
+  | "customer.id"
+  | "customer.model"
   | "direction"
   | "ended_at"
   | "items"
@@ -2033,6 +2089,9 @@ export type SubscriptionWherePath =
   | "status"
   | "status.category"
   | "status.state"
+  | "supplier"
+  | "supplier.id"
+  | "supplier.model"
   | "trial_end"
   | "id"
   | "owner"
@@ -2194,10 +2253,11 @@ export interface Ticket extends Envelope {
   about?: Ref[];
   assignee?: Ref<"member">;
   channel?: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "other";
+  /** the Customer the request is for, when the requester is one or works at one */
+  customer?: Ref<"customer">;
   /** the request as written; importers copy the first inbound message when the source has no description */
   description?: string;
   due_at?: string;
-  organization?: Ref<"organization">;
   priority?: "urgent" | "high" | "normal" | "low";
   /** often the product's own end user */
   requester: Ref<"person">;
@@ -2218,11 +2278,11 @@ export type TicketWherePath =
   | "assignee.id"
   | "assignee.model"
   | "channel"
+  | "customer"
+  | "customer.id"
+  | "customer.model"
   | "description"
   | "due_at"
-  | "organization"
-  | "organization.id"
-  | "organization.model"
   | "priority"
   | "requester"
   | "requester.id"
@@ -2314,6 +2374,7 @@ export interface ModelMap {
   campaign: { record: Campaign; input: CampaignInput; where: CampaignWherePath };
   collection: { record: Collection; input: CollectionInput; where: CollectionWherePath };
   consent: { record: Consent; input: ConsentInput; where: ConsentWherePath };
+  customer: { record: Customer; input: CustomerInput; where: CustomerWherePath };
   deal: { record: Deal; input: DealInput; where: DealWherePath };
   document: { record: Document; input: DocumentInput; where: DocumentWherePath };
   enrollment: { record: Enrollment; input: EnrollmentInput; where: EnrollmentWherePath };
@@ -2358,6 +2419,7 @@ export const modelNames = [
   "campaign",
   "collection",
   "consent",
+  "customer",
   "deal",
   "document",
   "enrollment",

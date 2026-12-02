@@ -2,6 +2,25 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.3.0 - 2026-12-02
+
+A Customer model, and every record that names who you sell to now points at it. Before this an Order named a Person or an Organization in `customer`, an Invoice named one in `counterparty`, and a Ticket named an Organization in `organization`: three names and two shapes for one idea. The standard is before 1.0 and nothing depends on it yet, so the models change in place and stay at `@1`.
+
+### Added
+
+- `customer`, in core: someone you sell to. It points at exactly one Organization or one Person and holds what is true of the account and not of the party: `number`, `currency`, `terms`, `tax_exempt`, and another system's customer id in `identifiers`. It has no name, email or address of its own; those stay on the Person or Organization. One party has one Customer: the identity rules are `[organization]`, `[person]`, `[number]` and `[identifiers]`.
+- A default policy: an end user reads the Customer that is its own Person or an Organization it is affiliated with.
+- The CSV mapping takes a second link, `customer@customer.organization@organization.name`: the cell names an Organization, and the reference is to the Customer for it. Both are created when missing.
+
+### Changed
+
+- `invoice`, `payment`, `subscription`: `counterparty` is gone. A receivable names a Customer in `customer`; a payable names an Organization or a Person in `supplier`. Exactly one is set, and it has to agree with `direction`. An Invoice's identity rule `(direction, counterparty, number)` is now `(customer, number)` and `(supplier, number)`.
+- `order.customer` is a Customer. For a guest who gave an email, upsert the Person, then the Customer for that Person.
+- `ticket.organization` is `ticket.customer`, a Customer. `requester` is still the Person you reply to.
+- `expense.lines[].customer`, who a cost is charged on to, is a Customer.
+- The billing and orders policies follow the Customer to its Person or Organization.
+- `deal` still points at an Organization and the people involved: a prospect is not a Customer until the Deal is won or the first Order or Invoice is raised. The relationship "customer" is no longer a tag on the Organization.
+
 ## 0.2.1 - 2026-12-02
 
 Corrections to the packs added in 0.2.0, made the same day and before anything depended on them, so they are changes to the models as published and not new majors. Each removes a second way of saying something the standard already had one way to say.

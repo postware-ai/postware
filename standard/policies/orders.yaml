@@ -1,8 +1,8 @@
 # Default policies of the orders pack. See policies/core.yaml for the shape and the rules.
 #
-# An end user reads the Orders it is the customer of, or whose customer is an Organization it is
+# An end user reads the Orders of the Customer that is its own Person or an Organization it is
 # affiliated with (@principal.affiliated_organizations is the list of organization ids from the
-# Person's affiliations[]), and the Fulfillments and Returns of those Orders, so a shop's customer can
+# Person's affiliations[]), and the Fulfillments and Returns of its own Person's Orders, so a shop's customer can
 # see what they bought and where it is. Nothing is writable by end users, and StockLevels are the
 # team's.
 #
@@ -14,9 +14,13 @@
   applies_to: order
   actions: [read]
   where:
-    or:
-      - { customer: "@principal.person" }
-      - { "customer.model": organization, customer: { in: "@principal.affiliated_organizations" } }
+    customer:
+      in:
+        model: customer
+        where:
+          or:
+            - { person: "@principal.person" }
+            - { organization: { in: "@principal.affiliated_organizations" } }
   fields: null
   enabled: true
   origin: pack
@@ -27,7 +31,7 @@
   actions: [read]
   where:
     order:
-      in: { model: order, where: { customer: "@principal.person" } }
+      in: { model: order, where: { customer: { in: { model: customer, where: { person: "@principal.person" } } } } }
   fields: null
   enabled: true
   origin: pack
@@ -38,7 +42,7 @@
   actions: [read]
   where:
     order:
-      in: { model: order, where: { customer: "@principal.person" } }
+      in: { model: order, where: { customer: { in: { model: customer, where: { person: "@principal.person" } } } } }
   fields: null
   enabled: true
   origin: pack

@@ -87,12 +87,20 @@
       "description": "receivable = our customer; payable = a vendor we pay",
       "default": "receivable"
     },
-    "counterparty": {
+    "customer": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "customer"
+      ],
+      "description": "who subscribes; required on a receivable, absent on a payable"
+    },
+    "supplier": {
       "$ref": "#/$defs/Ref",
       "x-to": [
         "organization",
         "person"
-      ]
+      ],
+      "description": "the vendor; required on a payable, absent on a receivable"
     },
     "items": {
       "type": "array",
@@ -166,7 +174,6 @@
     "created_by",
     "updated_by",
     "direction",
-    "counterparty",
     "items",
     "status"
   ],
@@ -206,7 +213,7 @@
         "name": "subscription.past_due"
       }
     ],
-    "agent_context": "Subscription is the recurring relationship; each period's charge is an Invoice that references it. status pending\nmeans it exists but has not started, so current_period and started_at are absent; cancel_at set means it will\nnot renew; ended_at is when it stopped. Dedupe by identifier (the billing provider's subscription id). The one\nmistake: cancelled without ended_at and cancel_at; the dates are what the status means."
+    "agent_context": "Subscription is the recurring relationship; each period's charge is an Invoice that references it. One you sell\nnames the Customer in customer; one you pay for has direction payable and names the vendor in supplier. status pending\nmeans it exists but has not started, so current_period and started_at are absent; cancel_at set means it will\nnot renew; ended_at is when it stopped. Dedupe by identifier (the billing provider's subscription id). The one\nmistake: cancelled without ended_at and cancel_at; the dates are what the status means."
   },
   "$defs": {
     "Ref": {

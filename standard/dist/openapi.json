@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "description": "One workspace holds standard records; every route is scoped by /w/{ws}. Authorization: Bearer \u003ctoken\u003e on everything under /v1."
   },
   "servers": [
@@ -3993,6 +3993,577 @@
         "summary": "Revisions of a Workspace from the audit log",
         "tags": [
           "Workspace"
+        ],
+        "responses": {
+          "200": {
+            "description": "audit entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditEntry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer": {
+      "get": {
+        "operationId": "list_customer",
+        "summary": "List Customer records",
+        "tags": [
+          "Customer"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "page size, default 50, max 500",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "keyset cursor from next_cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated paths, - prefix for descending",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated ref fields to include",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated top-level fields to return",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "JSON-encoded where object",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "a page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Customer"
+                      }
+                    },
+                    "included": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "create_customer",
+        "summary": "Create a Customer",
+        "tags": [
+          "Customer"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "honoured for 24 hours",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Customer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/query": {
+      "post": {
+        "operationId": "query_customer",
+        "summary": "Query Customer records",
+        "tags": [
+          "Customer"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "a page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Customer"
+                      }
+                    },
+                    "included": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/upsert": {
+      "post": {
+        "operationId": "upsert_customer",
+        "summary": "Create or update a Customer by identity rules",
+        "tags": [
+          "Customer"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Customer"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "match": {
+                        "description": "\"identity\" (default) or {identifiers: [...]}"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "record id (ULID)",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_customer",
+        "summary": "Get a Customer",
+        "tags": [
+          "Customer"
+        ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated ref fields to include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "update_customer",
+        "summary": "Update a Customer",
+        "tags": [
+          "Customer"
+        ],
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "the revision read; required unless ?force=true",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "description": "admins only",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Customer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_customer",
+        "summary": "Delete a Customer (soft)",
+        "tags": [
+          "Customer"
+        ],
+        "parameters": [
+          {
+            "name": "hard",
+            "in": "query",
+            "required": false,
+            "description": "hard delete, admins only; default soft (deleted_at is set)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "deleted": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/{id}/history": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "record id (ULID)",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "history_customer",
+        "summary": "Revisions of a Customer from the audit log",
+        "tags": [
+          "Customer"
         ],
         "responses": {
           "200": {
@@ -25953,6 +26524,154 @@
           "agent_context": "Workspace is the tenant. You never create one; provisioning does, and a workspace holds exactly one of these\nrecords. Read it for the installed packs and the sign-in settings. Dedupe by slug. The one mistake: updating auth\nwithout reading it first; the object is replaced whole on update."
         }
       },
+      "Customer": {
+        "title": "Customer",
+        "description": "Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "ULID; generated when absent"
+          },
+          "model": {
+            "type": "string",
+            "description": "name@version",
+            "readOnly": true
+          },
+          "workspace": {
+            "type": "string",
+            "description": "the Workspace record id",
+            "readOnly": true
+          },
+          "revision": {
+            "type": "integer",
+            "description": "optimistic concurrency with If-Match",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Principal",
+            "description": "{kind: member|person|share|system, id}",
+            "readOnly": true
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Principal",
+            "description": "{kind, id}",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "string",
+            "description": "Member id, the accountable operator"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            },
+            "description": "Identifier[]: the crosswalk"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+            },
+            "description": "tag slugs, `namespace:slug` form"
+          },
+          "ext": {
+            "type": "object",
+            "description": "declared extensions only"
+          },
+          "source": {
+            "type": "object",
+            "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "soft delete",
+            "readOnly": true
+          },
+          "organization": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "organization"
+            ],
+            "description": "the company, when the customer is a company; exactly one of organization and person is set"
+          },
+          "person": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "person"
+            ],
+            "description": "the individual, when the customer is a person"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "your own customer or account number"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise"
+          },
+          "terms": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "payment terms as text, e.g. Net 30; the default for their Invoices"
+          },
+          "tax_exempt": {
+            "type": "boolean",
+            "description": "true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer"
+          }
+        },
+        "required": [
+          "id",
+          "model",
+          "workspace",
+          "revision",
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by"
+        ],
+        "additionalProperties": false,
+        "x-model": {
+          "name": "customer",
+          "version": 1,
+          "group": "core",
+          "identity": [
+            [
+              "identifiers"
+            ],
+            [
+              "organization"
+            ],
+            [
+              "person"
+            ],
+            [
+              "number"
+            ]
+          ],
+          "status_categories": [],
+          "sensitivity": {},
+          "events": null,
+          "agent_context": "Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it\npoints at, so never copy them here; include the ref when you need them. Set exactly one of organization and\nperson: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before\nan Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the\nresult. The people at a customer company are Persons affiliated with the Organization, not Customers of their\nown. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the\nDeal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,\nshopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the\nOrganization or Person in supplier. The one mistake: a Customer for each contact at a company; that company is\none Customer."
+        }
+      },
       "Event": {
         "title": "Event",
         "description": "A scheduled block of time: a meeting, a call, an appointment, a reminder. One record per series; a logged call or meeting is an Event too.",
@@ -26630,7 +27349,7 @@
       },
       "Organization": {
         "title": "Organization",
-        "description": "A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Deals, Invoices, affiliations and tags, never on the Organization.",
+        "description": "A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Customers, Deals, Invoices, affiliations and tags, never on the Organization.",
         "type": "object",
         "properties": {
           "id": {
@@ -26771,7 +27490,7 @@
           "status_categories": [],
           "sensitivity": {},
           "events": null,
-          "agent_context": "Use Organization for any company or institution. Dedupe by the domain identifier (identifiers [{system: domain,\nvalue: ...}]); derive the domain from a website URL before creating, and add vat:*, duns or lei identifiers when\nknown. Firmographics (industry, employees, annual revenue) are ext.crm.*, the registered name for invoices is\next.billing.legal_name, and the relationship (customer, partner, vendor) is a tag. The one mistake: a second\nOrganization for the same company under another spelling of its name."
+          "agent_context": "Use Organization for any company or institution. Dedupe by the domain identifier (identifiers [{system: domain,\nvalue: ...}]); derive the domain from a website URL before creating, and add vat:*, duns or lei identifiers when\nknown. Firmographics (industry, employees, annual revenue) are ext.crm.*, the registered name for invoices is\next.billing.legal_name. A company you sell to has a Customer record pointing at it; any other relationship\n(partner, vendor) is a tag. The one mistake: a second\nOrganization for the same company under another spelling of its name."
         }
       },
       "Person": {
@@ -27757,7 +28476,7 @@
               "name": "deal.lost"
             }
           ],
-          "agent_context": "Deal is the opportunity, not the customer: the customer is the Organization or Person it points at. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the\nDeal, or on the Invoice."
+          "agent_context": "Deal is the opportunity with a prospect, so it points at the Organization and the people involved, not at a\nCustomer. When it is won, upsert the Customer for that Organization and raise the Order or Invoice for it. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the\nDeal, or on the Invoice."
         }
       },
       "Pipeline": {
@@ -29123,7 +29842,7 @@
           "number": {
             "type": "string",
             "maxLength": 4000,
-            "description": "required once status is not draft; unique per workspace when receivable, per counterparty when payable"
+            "description": "required once status is not draft; unique per workspace when receivable, per supplier when payable"
           },
           "direction": {
             "type": "string",
@@ -29134,16 +29853,24 @@
             "description": "a bill is a payable Invoice",
             "default": "receivable"
           },
-          "counterparty": {
+          "customer": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "customer"
+            ],
+            "description": "who owes it; required on a receivable, absent on a payable"
+          },
+          "supplier": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
               "organization",
               "person"
-            ]
+            ],
+            "description": "who is owed; required on a payable, absent on a receivable"
           },
           "bill_to": {
             "$ref": "#/components/schemas/Address",
-            "description": "the billing address as printed; defaults from the counterparty"
+            "description": "the billing address as printed; defaults from the addresses of the customer's Person or Organization"
           },
           "status": {
             "$ref": "#/components/schemas/Status",
@@ -29314,7 +30041,6 @@
           "created_by",
           "updated_by",
           "direction",
-          "counterparty",
           "status",
           "issued_at",
           "currency",
@@ -29336,8 +30062,11 @@
               "identifiers"
             ],
             [
-              "direction",
-              "counterparty",
+              "customer",
+              "number"
+            ],
+            [
+              "supplier",
               "number"
             ]
           ],
@@ -29366,7 +30095,7 @@
               "name": "invoice.uncollectible"
             }
           ],
-          "agent_context": "Create with status draft; number may be empty until the invoice leaves draft, then it is required and unique per\nworkspace for receivable invoices and per counterparty for payable ones. subtotal is the sum of lines.amount,\ntotal is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is\ntotal minus amount_paid (zero on a void invoice); overdue and partially paid are queries, not statuses. The one mistake: status paid\nwithout a Payment; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid."
+          "agent_context": "Create with status draft; number may be empty until the invoice leaves draft, then it is required and unique per\nworkspace for receivable invoices and per supplier for payable ones. An invoice you send names a Customer in\ncustomer; a bill you receive has direction payable and names the Organization or Person in supplier. Never both. subtotal is the sum of lines.amount,\ntotal is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is\ntotal minus amount_paid (zero on a void invoice); overdue and partially paid are queries, not statuses. The one mistake: status paid\nwithout a Payment; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid."
         }
       },
       "Payment": {
@@ -29463,12 +30192,20 @@
             ],
             "default": "payment"
           },
-          "counterparty": {
+          "customer": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "customer"
+            ],
+            "description": "who paid, or was refunded; required on a receivable, absent on a payable"
+          },
+          "supplier": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
               "organization",
               "person"
-            ]
+            ],
+            "description": "who was paid, or refunded us; required on a payable, absent on a receivable"
           },
           "amount": {
             "$ref": "#/components/schemas/Money"
@@ -29560,7 +30297,6 @@
           "updated_by",
           "direction",
           "kind",
-          "counterparty",
           "amount",
           "paid_at",
           "status"
@@ -29594,7 +30330,7 @@
               "name": "payment.failed"
             }
           ],
-          "agent_context": "direction is the ledger side; kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund."
+          "agent_context": "direction is the ledger side: a receivable Payment names the Customer in customer, a payable one names the\nOrganization or Person in supplier, never both. kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund."
         }
       },
       "Price": {
@@ -29837,12 +30573,20 @@
             "description": "receivable = our customer; payable = a vendor we pay",
             "default": "receivable"
           },
-          "counterparty": {
+          "customer": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "customer"
+            ],
+            "description": "who subscribes; required on a receivable, absent on a payable"
+          },
+          "supplier": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
               "organization",
               "person"
-            ]
+            ],
+            "description": "the vendor; required on a payable, absent on a receivable"
           },
           "items": {
             "type": "array",
@@ -29916,7 +30660,6 @@
           "created_by",
           "updated_by",
           "direction",
-          "counterparty",
           "items",
           "status"
         ],
@@ -29956,7 +30699,7 @@
               "name": "subscription.past_due"
             }
           ],
-          "agent_context": "Subscription is the recurring relationship; each period's charge is an Invoice that references it. status pending\nmeans it exists but has not started, so current_period and started_at are absent; cancel_at set means it will\nnot renew; ended_at is when it stopped. Dedupe by identifier (the billing provider's subscription id). The one\nmistake: cancelled without ended_at and cancel_at; the dates are what the status means."
+          "agent_context": "Subscription is the recurring relationship; each period's charge is an Invoice that references it. One you sell\nnames the Customer in customer; one you pay for has direction payable and names the vendor in supplier. status pending\nmeans it exists but has not started, so current_period and started_at are absent; cancel_at set means it will\nnot renew; ended_at is when it stopped. Dedupe by identifier (the billing provider's subscription id). The one\nmistake: cancelled without ended_at and cancel_at; the dates are what the status means."
         }
       },
       "Tax rate": {
@@ -30601,8 +31344,7 @@
                 "customer": {
                   "$ref": "#/components/schemas/Ref",
                   "x-to": [
-                    "organization",
-                    "person"
+                    "customer"
                   ],
                   "description": "who the cost is charged on to"
                 },
@@ -31127,14 +31869,13 @@
           "customer": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
-              "person",
-              "organization"
+              "customer"
             ],
             "description": "the buyer; absent only when nobody is known, as in a walk-in sale"
           },
           "bill_to": {
             "$ref": "#/components/schemas/Address",
-            "description": "the billing address as given; defaults from the customer"
+            "description": "the billing address as given; defaults from the addresses of the customer's Person or Organization"
           },
           "ship_to": {
             "$ref": "#/components/schemas/Address",
@@ -31343,7 +32084,7 @@
               "name": "order.fulfilled"
             }
           ],
-          "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Person or an\nOrganization, never fields on the Order: for a guest who gave an email, upsert the Person and point at it, and\nleave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true."
+          "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Customer, never\nfields on the Order: for a guest who gave an email, upsert the Person, upsert the Customer for that Person and\npoint at it, and leave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true."
         }
       },
       "Return": {
@@ -31733,11 +32474,12 @@
             ],
             "description": "often the product's own end user"
           },
-          "organization": {
+          "customer": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
-              "organization"
-            ]
+              "customer"
+            ],
+            "description": "the Customer the request is for, when the requester is one or works at one"
           },
           "assignee": {
             "$ref": "#/components/schemas/Ref",
@@ -31847,7 +32589,7 @@
               "name": "ticket.closed"
             }
           ],
-          "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is a Person, often an end user of the\nproduct. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved."
+          "agent_context": "Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.\nAssignment and status changes are the audit log, not records. The requester is a Person, often an end user of the\nproduct, and is who you reply to; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before\ncreating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved."
         }
       },
       "Collection": {

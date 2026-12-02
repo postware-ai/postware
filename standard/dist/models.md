@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.2.1. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.3.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## The envelope, on every record
 
@@ -168,6 +168,21 @@ Whether a Person may be sent marketing on one channel, for everything or for one
 
 Events: `consent.subscribed` when `status.category` becomes `subscribed`; `consent.unsubscribed` when `status.category` becomes `unsubscribed`; `consent.suppressed` when `status.category` becomes `suppressed`.
 
+## Customer
+
+`pack:Core` `urn:postware:core:customer`, identity: `identifiers` or `organization` or `person` or `number`
+
+Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `organization` | Ref<Organization> | no | the company, when the customer is a company; exactly one of organization and person is set |
+| `person` | Ref<Person> | no | the individual, when the customer is a person |
+| `number` | string | no | your own customer or account number |
+| `currency` | string | no | ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise; pattern `^[A-Z]{3}$` |
+| `terms` | string | no | payment terms as text, e.g. Net 30; the default for their Invoices |
+| `tax_exempt` | bool | no | true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer |
+
 ## Deal
 
 `pack:CRM` `urn:postware:crm:deal`, identity: `identifiers`; status categories: `open`, `won`, `lost`
@@ -268,7 +283,7 @@ Money already spent: a card purchase, a cash payment, something a person paid ou
 | `incurred_by` | Ref<Person \| Member> | no | who made the purchase |
 | `reimbursable` | bool | no | true when incurred_by paid personally and is owed the money back |
 | `tax_inclusive` | bool | no | whether lines.amount includes tax; a receipt usually does; default `true` |
-| `lines` | object[] | yes | `{account?: Ref<Account>, description?: string, amount: Money, tax_rate?: Ref<Tax rate>, tax_amount?: Money, billable?: bool, customer?: Ref<Organization \| Person>, project?: Ref<Project>}` |
+| `lines` | object[] | yes | `{account?: Ref<Account>, description?: string, amount: Money, tax_rate?: Ref<Tax rate>, tax_amount?: Money, billable?: bool, customer?: Ref<Customer>, project?: Ref<Project>}` |
 | `tax_total` | Money | no |  |
 | `total` | Money | yes | what was paid |
 
@@ -342,16 +357,17 @@ One execution of an importer: which importer, in which mode, with what outcome a
 
 ## Invoice
 
-`pack:Billing` `urn:postware:billing:invoice`, identity: `identifiers` or `direction + counterparty + number`; status categories: `draft`, `open`, `paid`, `void`, `uncollectible`
+`pack:Billing` `urn:postware:billing:invoice`, identity: `identifiers` or `customer + number` or `supplier + number`; status categories: `draft`, `open`, `paid`, `void`, `uncollectible`
 
 A statement of money owed for goods or services: receivable when we issued it, payable when we received it (a bill). Lines with amounts and taxes, totals, a status from draft to paid, and the payments applied to it.
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
-| `number` | string | no | required once status is not draft; unique per workspace when receivable, per counterparty when payable |
+| `number` | string | no | required once status is not draft; unique per workspace when receivable, per supplier when payable |
 | `direction` | enum(receivable\|payable) | yes | a bill is a payable Invoice; default `receivable` |
-| `counterparty` | Ref<Organization \| Person> | yes |  |
-| `bill_to` | Address | no | the billing address as printed; defaults from the counterparty |
+| `customer` | Ref<Customer> | no | who owes it; required on a receivable, absent on a payable |
+| `supplier` | Ref<Organization \| Person> | no | who is owed; required on a payable, absent on a receivable |
+| `bill_to` | Address | no | the billing address as printed; defaults from the addresses of the customer's Person or Organization |
 | `status` | Status(draft\|open\|paid\|void\|uncollectible) | yes | default `map[category:draft]` |
 | `issued_at` | date | yes |  |
 | `due_at` | date | no | due_at or terms is given when amount_due is above zero |
@@ -453,8 +469,8 @@ A customer's purchase: what was bought, at what price, where it goes, and how fa
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `number` | string | no | the number the customer sees; unique in the workspace |
-| `customer` | Ref<Person \| Organization> | no | the buyer; absent only when nobody is known, as in a walk-in sale |
-| `bill_to` | Address | no | the billing address as given; defaults from the customer |
+| `customer` | Ref<Customer> | no | the buyer; absent only when nobody is known, as in a walk-in sale |
+| `bill_to` | Address | no | the billing address as given; defaults from the addresses of the customer's Person or Organization |
 | `ship_to` | Address | no | where the goods go, as given at checkout |
 | `placed_at` | datetime | yes |  |
 | `status` | Status(draft\|open\|completed\|cancelled) | yes | draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled; default `map[category:open]` |
@@ -478,7 +494,7 @@ Events: `order.completed` when `status.category` becomes `completed`; `order.can
 
 `pack:Core` `urn:postware:core:organization`, identity: `identifiers`
 
-A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Deals, Invoices, affiliations and tags, never on the Organization.
+A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Customers, Deals, Invoices, affiliations and tags, never on the Organization.
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
@@ -500,7 +516,8 @@ Money that moved against invoices: a customer paying us (receivable), us paying 
 |---|---|---|---|
 | `direction` | enum(receivable\|payable) | yes | default `receivable` |
 | `kind` | enum(payment\|refund) | yes | default `payment` |
-| `counterparty` | Ref<Organization \| Person> | yes |  |
+| `customer` | Ref<Customer> | no | who paid, or was refunded; required on a receivable, absent on a payable |
+| `supplier` | Ref<Organization \| Person> | no | who was paid, or refunded us; required on a payable, absent on a receivable |
 | `amount` | Money | yes |  |
 | `paid_at` | datetime | yes |  |
 | `method` | enum(card\|bank_transfer\|direct_debit\|cash\|check\|wallet\|other) | no |  |
@@ -672,7 +689,8 @@ A recurring agreement to bill (receivable) or be billed (payable) for Prices, pe
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `direction` | enum(receivable\|payable) | yes | receivable = our customer; payable = a vendor we pay; default `receivable` |
-| `counterparty` | Ref<Organization \| Person> | yes |  |
+| `customer` | Ref<Customer> | no | who subscribes; required on a receivable, absent on a payable |
+| `supplier` | Ref<Organization \| Person> | no | the vendor; required on a payable, absent on a receivable |
 | `items` | object[] | yes | `{price: Ref<Price>, quantity: decimal}` |
 | `status` | Status(pending\|trialing\|active\|past_due\|paused\|cancelled) | yes |  |
 | `current_period` | Period | no | the period being billed now; absent while pending |
@@ -757,7 +775,7 @@ A request for help from a Person, owned by the team until it is solved. The conv
 | `subject` | string | yes |  |
 | `description` | text | no | the request as written; importers copy the first inbound message when the source has no description |
 | `requester` | Ref<Person> | yes | often the product's own end user |
-| `organization` | Ref<Organization> | no |  |
+| `customer` | Ref<Customer> | no | the Customer the request is for, when the requester is one or works at one |
 | `assignee` | Ref<Member> | no |  |
 | `team` | Ref<Team> | no |  |
 | `status` | Status(new\|open\|pending\|on_hold\|solved\|closed) | yes | default `map[category:new]` |

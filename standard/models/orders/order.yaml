@@ -6,9 +6,9 @@ group: orders
 description: "A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment."
 agent_context: |
   Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is
-  Payments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Person or an
-  Organization, never fields on the Order: for a guest who gave an email, upsert the Person and point at it, and
-  leave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku
+  Payments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Customer, never
+  fields on the Order: for a guest who gave an email, upsert the Person, upsert the Customer for that Person and
+  point at it, and leave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku
   and price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which
   Fulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for
   payment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an
@@ -24,8 +24,8 @@ status:
   categories: [draft, open, completed, cancelled]
 fields:
   number:             { type: string, index: true, description: "the number the customer sees; unique in the workspace" }
-  customer:           { type: ref, to: [person, organization], description: "the buyer; absent only when nobody is known, as in a walk-in sale" }
-  bill_to:            { type: Address, description: "the billing address as given; defaults from the customer" }
+  customer:           { type: ref, to: [customer], description: "the buyer; absent only when nobody is known, as in a walk-in sale" }
+  bill_to:            { type: Address, description: "the billing address as given; defaults from the addresses of the customer's Person or Organization" }
   ship_to:            { type: Address, description: "where the goods go, as given at checkout" }
   placed_at:          { type: datetime, required: true, index: true }
   status:             { type: Status, required: true, default: { category: open }, description: "draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled" }

@@ -12,17 +12,23 @@
       "kind": "end_user"
     },
     "where": {
-      "or": [
-        {
-          "customer": "@principal.person"
-        },
-        {
-          "customer": {
-            "in": "@principal.affiliated_organizations"
-          },
-          "customer.model": "organization"
+      "customer": {
+        "in": {
+          "model": "customer",
+          "where": {
+            "or": [
+              {
+                "person": "@principal.person"
+              },
+              {
+                "organization": {
+                  "in": "@principal.affiliated_organizations"
+                }
+              }
+            ]
+          }
         }
-      ]
+      }
     }
   },
   {
@@ -42,7 +48,14 @@
         "in": {
           "model": "order",
           "where": {
-            "customer": "@principal.person"
+            "customer": {
+              "in": {
+                "model": "customer",
+                "where": {
+                  "person": "@principal.person"
+                }
+              }
+            }
           }
         }
       }
@@ -65,7 +78,14 @@
         "in": {
           "model": "order",
           "where": {
-            "customer": "@principal.person"
+            "customer": {
+              "in": {
+                "model": "customer",
+                "where": {
+                  "person": "@principal.person"
+                }
+              }
+            }
           }
         }
       }

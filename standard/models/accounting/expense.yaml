@@ -36,7 +36,7 @@ fields:
       tax_rate:    { type: ref, to: [tax_rate] }
       tax_amount:  { type: Money }
       billable:    { type: bool, description: true when the cost is to be charged on to a customer }
-      customer:    { type: ref, to: [organization, person], description: who the cost is charged on to }
+      customer:    { type: ref, to: [customer], description: who the cost is charged on to }
       project:     { type: ref, to: [project] }
   tax_total:     { type: Money }
   total:         { type: Money, required: true, description: what was paid }

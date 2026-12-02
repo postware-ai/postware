@@ -2,7 +2,7 @@
 
 Prices, subscriptions, invoices, payments and tax rates.
 
-Packs are versioned with the standard, currently 0.2.1. Each model below has its own version.
+Packs are versioned with the standard, currently 0.3.0. Each model below has its own version.
 
 ## Models
 

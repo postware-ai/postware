@@ -34,7 +34,7 @@
   record:
     number: "INV-0104"
     direction: receivable
-    counterparty: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     status: { category: overdue }
     issued_at: "2026-10-01"
     due_at: "2026-10-15"
@@ -94,7 +94,7 @@
   model: subscription
   record:
     direction: receivable
-    counterparty: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     items: [ { price: { model: price, $fixture: price-starter-monthly }, quantity: "1" } ]
     status: { category: past_due, state: "Dunning" }
     current_period: { start: "2026-10-20T00:00:00Z", end: "2026-11-20T00:00:00Z" }
@@ -105,7 +105,7 @@
   model: subscription
   record:
     direction: receivable
-    counterparty: { model: organization, $fixture: org-periwinkle }
+    customer: { model: customer, $fixture: cust-periwinkle }
     items: [ { price: { model: price, $fixture: price-starter-monthly }, quantity: "3" } ]
     status: { category: ended }
   valid: false
@@ -115,7 +115,7 @@
   model: subscription
   record:
     direction: receivable
-    counterparty: { model: organization, $fixture: org-bramblewood }
+    customer: { model: customer, $fixture: cust-bramblewood }
     items: [ { price: { model: price, $fixture: price-starter-monthly-cad }, quantity: "4" } ]
     status: { category: pending, state: "Awaiting the co-op vote" }
   valid: true
@@ -131,7 +131,7 @@
   record:
     direction: receivable
     kind: payment
-    counterparty: { model: organization, $fixture: org-periwinkle }
+    customer: { model: customer, $fixture: cust-periwinkle }
     amount: { amount: "27.00", currency: USD }
     paid_at: "2026-09-03T16:40:00Z"
     status: { category: refunded }

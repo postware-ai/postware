@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.2.1. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.3.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## Models
 
@@ -13,6 +13,7 @@ Standard 0.2.1. Every model has its own page and its own version. `Req` marks re
 | [Campaign](models/campaign) | [Marketing](packs/marketing) | v1 | One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. |
 | [Collection](models/collection) | [Content](packs/content) | v1 | A set of Documents published together: a site, a blog, a docs tree, a changelog or a help centre, with a slug and a public flag that publishes its published Documents. |
 | [Consent](models/consent) | [Marketing](packs/marketing) | v1 | Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. |
+| [Customer](models/customer) | [Core](packs/core) | v1 | Someone you sell to: one Person or one Organization, with the terms you sell to them on. |
 | [Deal](models/deal) | [CRM](packs/crm) | v1 | A potential sale to an Organization or a Person, tracked through a Pipeline, with an amount, a probability and an expected close. |
 | [Document](models/document) | [Content](packs/content) | v1 | One piece of content in a Collection: a page, a post, a docs article, a changelog entry or a help article, in Markdown, with a status from draft to published, authors, SEO metadata and an optional parent for hierarchies. |
 | [Enrollment](models/enrollment) | [Marketing](packs/marketing) | v1 | One Person's run through one Sequence: when they entered, where it stands, and when and how it ended. |

@@ -43,3 +43,15 @@
   fields: [body, author, about, visibility, attachments]
   enabled: true
   origin: pack
+
+- name: end user reads own customer record
+  principal: { kind: end_user }
+  applies_to: customer
+  actions: [read]
+  where:
+    or:
+      - { person: "@principal.person" }
+      - { organization: { in: "@principal.affiliated_organizations" } }
+  fields: null
+  enabled: true
+  origin: pack

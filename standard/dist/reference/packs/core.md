@@ -1,13 +1,14 @@
 # Core
 
-The everyday records of a company: people, organizations, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.
+The everyday records of a company: people, organizations, customers, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.
 
-Packs are versioned with the standard, currently 0.2.1. Each model below has its own version.
+Packs are versioned with the standard, currently 0.3.0. Each model below has its own version.
 
 ## Models
 
 | Model | Version | Description |
 |---|---|---|
+| [Customer](../models/customer) | v1 | Someone you sell to: one Person or one Organization, with the terms you sell to them on. |
 | [Event](../models/event) | v1 | A scheduled block of time: a meeting, a call, an appointment, a reminder. |
 | [File](../models/file) | v1 | Stored or referenced binary content with a name and a type. |
 | [Message](../models/message) | v1 | One message on a channel: an email, a chat message, an SMS, a call record, with sender, recipients, body and the records it is about. |

@@ -112,7 +112,7 @@
   record:
     direction: receivable
     kind: payment
-    counterparty: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     amount: { amount: 4.00, currency: USD }
     paid_at: "2026-10-28T19:02:00Z"
     method: wallet
@@ -125,7 +125,7 @@
   record:
     number: "INV-0100"
     direction: receivable
-    counterparty: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     status: { category: open }
     issued_at: "2026-11-06"
     due_at: "2026-11-20"
@@ -146,7 +146,7 @@
   record:
     number: "INV-0101"
     direction: receivable
-    counterparty: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     status: { category: open }
     issued_at: "2026-11-06"
     due_at: "2026-11-20"
@@ -167,7 +167,7 @@
   record:
     number: "INV-0102"
     direction: receivable
-    counterparty: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     status: { category: open }
     issued_at: "11/06/2026"
     due_at: "2026-11-20"
@@ -187,7 +187,7 @@
   model: invoice
   record:
     direction: receivable
-    counterparty: { model: organization, $fixture: org-tessellate }
+    customer: { model: customer, $fixture: cust-tessellate }
     status: { category: draft }
     issued_at: "2026-11-06"
     currency: USD
@@ -206,7 +206,7 @@
   record:
     number: "INV-0103"
     direction: receivable
-    counterparty: { model: organization, $fixture: org-bramblewood }
+    customer: { model: customer, $fixture: cust-bramblewood }
     status: { category: open, state: "Sent" }
     issued_at: "2026-11-06"
     due_at: "2026-11-20"
@@ -346,7 +346,7 @@
   record:
     direction: receivable
     kind: chargeback
-    counterparty: { model: organization, $fixture: org-periwinkle }
+    customer: { model: customer, $fixture: cust-periwinkle }
     amount: { amount: "27.00", currency: USD }
     paid_at: "2026-09-03T16:40:00Z"
     status: { category: succeeded }
@@ -679,7 +679,7 @@
   model: order
   record:
     number: "2007"
-    customer: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     bill_to: { lines: ["14 Quay Street"], locality: "Bristol", country: GB }
     ship_to: { lines: ["Unit 3, Harbour Yard"], locality: "Bristol", country: GB }
     placed_at: "2026-11-03T09:00:00Z"
@@ -721,10 +721,151 @@
   record:
     direction: receivable
     kind: payment
-    counterparty: { model: person, $fixture: person-rafael }
+    customer: { model: customer, $fixture: cust-rafael }
     amount: { amount: "45.00", currency: GBP }
     paid_at: "2026-10-12T10:31:40Z"
     method: card
     status: { category: succeeded }
     about: [ { model: person, $fixture: person-rafael } ]
+  valid: true
+
+# ---------------------------------------------------------------- customer
+- name: a customer is one organization
+  model: customer
+  record:
+    organization: { model: organization, $fixture: org-kelpline }
+    number: "C-2001"
+    currency: GBP
+    terms: "Net 30"
+  valid: true
+
+- name: a customer is one person
+  model: customer
+  record:
+    person: { model: person, $fixture: person-ada }
+  valid: true
+
+- name: a customer with nobody behind it is rejected
+  model: customer
+  record: { number: "C-2002", terms: "Net 30" }
+  valid: false
+  error: { code: required, path: organization }
+
+- name: a customer is not a person and an organization at once
+  model: customer
+  record:
+    organization: { model: organization, $fixture: org-kelpline }
+    person: { model: person, $fixture: person-ada }
+  valid: false
+  error: { code: invalid, path: person }
+
+- name: a customer keeps no name of its own
+  model: customer
+  record:
+    organization: { model: organization, $fixture: org-kelpline }
+    name: "Kelpline"
+  valid: false
+  error: { code: unknown_field, path: name }
+
+- name: an order names a Customer, not the Person
+  model: order
+  record:
+    number: "2010"
+    customer: { model: person, $fixture: person-rafael }
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: false
+  error: { code: ref_model_not_allowed, path: customer }
+
+- name: a ticket names a Customer, not the Organization
+  model: ticket
+  record:
+    subject: "Berth booking fails"
+    requester: { model: person, $fixture: person-ada }
+    customer: { model: organization, $fixture: org-lumen-harbor }
+  valid: false
+  error: { code: ref_model_not_allowed, path: customer }
+
+- name: an invoice you send needs its customer
+  model: invoice
+  record:
+    direction: receivable
+    status: { category: draft }
+    issued_at: "2026-11-06"
+    currency: USD
+    tax_inclusive: false
+    lines: [ { description: "Starter plan", quantity: "1", unit_price: { amount: "9.00", currency: USD }, amount: { amount: "9.00", currency: USD } } ]
+    subtotal: { amount: "9.00", currency: USD }
+    tax_total: { amount: "0.00", currency: USD }
+    total: { amount: "9.00", currency: USD }
+    amount_paid: { amount: "0.00", currency: USD }
+    amount_due: { amount: "9.00", currency: USD }
+  valid: false
+  error: { code: required, path: customer }
+
+- name: an invoice you send has no supplier
+  model: invoice
+  record:
+    direction: receivable
+    customer: { model: customer, $fixture: cust-rafael }
+    supplier: { model: organization, $fixture: org-quillcompass }
+    status: { category: draft }
+    issued_at: "2026-11-06"
+    currency: USD
+    tax_inclusive: false
+    lines: [ { description: "Starter plan", quantity: "1", unit_price: { amount: "9.00", currency: USD }, amount: { amount: "9.00", currency: USD } } ]
+    subtotal: { amount: "9.00", currency: USD }
+    tax_total: { amount: "0.00", currency: USD }
+    total: { amount: "9.00", currency: USD }
+    amount_paid: { amount: "0.00", currency: USD }
+    amount_due: { amount: "9.00", currency: USD }
+  valid: false
+  error: { code: invalid, path: supplier }
+
+- name: a bill needs its supplier
+  model: invoice
+  record:
+    direction: payable
+    status: { category: draft }
+    issued_at: "2026-11-06"
+    currency: USD
+    tax_inclusive: false
+    lines: [ { description: "Starter plan", quantity: "1", unit_price: { amount: "9.00", currency: USD }, amount: { amount: "9.00", currency: USD } } ]
+    subtotal: { amount: "9.00", currency: USD }
+    tax_total: { amount: "0.00", currency: USD }
+    total: { amount: "9.00", currency: USD }
+    amount_paid: { amount: "0.00", currency: USD }
+    amount_due: { amount: "9.00", currency: USD }
+  valid: false
+  error: { code: required, path: supplier }
+
+- name: a bill has no customer
+  model: invoice
+  record:
+    direction: payable
+    supplier: { model: organization, $fixture: org-quillcompass }
+    customer: { model: customer, $fixture: cust-rafael }
+    status: { category: draft }
+    issued_at: "2026-11-06"
+    currency: USD
+    tax_inclusive: false
+    lines: [ { description: "Starter plan", quantity: "1", unit_price: { amount: "9.00", currency: USD }, amount: { amount: "9.00", currency: USD } } ]
+    subtotal: { amount: "9.00", currency: USD }
+    tax_total: { amount: "0.00", currency: USD }
+    total: { amount: "9.00", currency: USD }
+    amount_paid: { amount: "0.00", currency: USD }
+    amount_due: { amount: "9.00", currency: USD }
+  valid: false
+  error: { code: invalid, path: customer }
+
+- name: a subscription you pay for names the vendor
+  model: subscription
+  record:
+    direction: payable
+    supplier: { model: organization, $fixture: org-quillcompass }
+    items: [ { price: { model: price, $fixture: price-design-retainer }, quantity: "1" } ]
+    status: { category: active }
   valid: true

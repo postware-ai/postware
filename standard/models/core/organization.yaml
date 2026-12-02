@@ -3,12 +3,13 @@ name: organization
 title: Organization
 version: 1
 group: core
-description: "A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Deals, Invoices, affiliations and tags, never on the Organization."
+description: "A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Customers, Deals, Invoices, affiliations and tags, never on the Organization."
 agent_context: |
   Use Organization for any company or institution. Dedupe by the domain identifier (identifiers [{system: domain,
   value: ...}]); derive the domain from a website URL before creating, and add vat:*, duns or lei identifiers when
   known. Firmographics (industry, employees, annual revenue) are ext.crm.*, the registered name for invoices is
-  ext.billing.legal_name, and the relationship (customer, partner, vendor) is a tag. The one mistake: a second
+  ext.billing.legal_name. A company you sell to has a Customer record pointing at it; any other relationship
+  (partner, vendor) is a tag. The one mistake: a second
   Organization for the same company under another spelling of its name.
 identity:
   - [identifiers]

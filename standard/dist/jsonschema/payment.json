@@ -94,12 +94,20 @@
       ],
       "default": "payment"
     },
-    "counterparty": {
+    "customer": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "customer"
+      ],
+      "description": "who paid, or was refunded; required on a receivable, absent on a payable"
+    },
+    "supplier": {
       "$ref": "#/$defs/Ref",
       "x-to": [
         "organization",
         "person"
-      ]
+      ],
+      "description": "who was paid, or refunded us; required on a payable, absent on a receivable"
     },
     "amount": {
       "$ref": "#/$defs/Money"
@@ -191,7 +199,6 @@
     "updated_by",
     "direction",
     "kind",
-    "counterparty",
     "amount",
     "paid_at",
     "status"
@@ -225,7 +232,7 @@
         "name": "payment.failed"
       }
     ],
-    "agent_context": "direction is the ledger side; kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund."
+    "agent_context": "direction is the ledger side: a receivable Payment names the Customer in customer, a payable one names the\nOrganization or Person in supplier, never both. kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund."
   },
   "$defs": {
     "Ref": {

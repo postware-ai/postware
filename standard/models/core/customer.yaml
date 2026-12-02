@@ -1,0 +1,29 @@
+urn: urn:postware:core:customer
+name: customer
+title: Customer
+version: 1
+group: core
+description: "Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it."
+agent_context: |
+  Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it
+  points at, so never copy them here; include the ref when you need them. Set exactly one of organization and
+  person: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before
+  an Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the
+  result. The people at a customer company are Persons affiliated with the Organization, not Customers of their
+  own. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the
+  Deal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,
+  shopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the
+  Organization or Person in supplier. The one mistake: a Customer for each contact at a company; that company is
+  one Customer.
+identity:
+  - [identifiers]
+  - [organization]
+  - [person]
+  - [number]
+fields:
+  organization: { type: ref, to: [organization], description: "the company, when the customer is a company; exactly one of organization and person is set" }
+  person:       { type: ref, to: [person], description: "the individual, when the customer is a person" }
+  number:       { type: string, index: true, description: your own customer or account number }
+  currency:     { type: string, pattern: "^[A-Z]{3}$", description: "ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise" }
+  terms:        { type: string, description: "payment terms as text, e.g. Net 30; the default for their Invoices" }
+  tax_exempt:   { type: bool, description: "true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer" }

@@ -7,7 +7,7 @@ description: "A request for help from a Person, owned by the team until it is so
 agent_context: |
   Ticket is the request; what was said is Messages with about [ticket], and what the team thinks is Notes about it.
   Assignment and status changes are the audit log, not records. The requester is a Person, often an end user of the
-  product. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before
+  product, and is who you reply to; customer is the Customer the request is for, when there is one. Dedupe by the source system's id in identifiers, so search open Tickets from the same requester before
   creating one. The one mistake: solved without a Message to the requester; solved emits ticket.solved.
 identity:
   - [identifiers]
@@ -17,7 +17,7 @@ fields:
   subject:      { type: string, required: true }
   description:  { type: text, description: "the request as written; importers copy the first inbound message when the source has no description" }
   requester:    { type: ref, to: [person], required: true, description: often the product's own end user }
-  organization: { type: ref, to: [organization] }
+  customer:     { type: ref, to: [customer], description: "the Customer the request is for, when the requester is one or works at one" }
   assignee:     { type: ref, to: [member] }
   team:         { type: ref, to: [team] }
   status:       { type: Status, required: true, default: { category: new } }

@@ -94,6 +94,19 @@ Base: `{API_BASE_URL}/w/{ws}`. JSON everywhere; `Authorization: Bearer <token>` 
 | `DELETE` | `/v1/workspace/{id}` | Delete a Workspace (soft) |
 | `GET` | `/v1/workspace/{id}/history` | Revisions of a Workspace from the audit log |
 
+## Customer
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/customer` | List Customer records |
+| `POST` | `/v1/customer` | Create a Customer |
+| `POST` | `/v1/customer/query` | Query Customer records |
+| `POST` | `/v1/customer/upsert` | Create or update a Customer by identity rules |
+| `GET` | `/v1/customer/{id}` | Get a Customer |
+| `PATCH` | `/v1/customer/{id}` | Update a Customer |
+| `DELETE` | `/v1/customer/{id}` | Delete a Customer (soft) |
+| `GET` | `/v1/customer/{id}/history` | Revisions of a Customer from the audit log |
+
 ## Event
 
 | Method | Path | Does |

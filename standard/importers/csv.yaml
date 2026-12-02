@@ -81,8 +81,10 @@ paths:
     meaning: >
       the cell names a related record of `model` by `field`: found by exact, case-insensitive
       match on that field, created with only that field when missing, never updated; the reference
-      is written at `path`. For a polymorphic reference (counterparty) the model after `@`
-      decides which kind is created.
+      is written at `path`. For a polymorphic reference (supplier) the model after `@`
+      decides which kind is created. A second `@model.field` resolves through that record first:
+      `customer@customer.organization@organization.name` finds or creates the Organization of
+      that name, then the Customer for it.
 
 # ---------------------------------------------------------------------------------------------------
 # Rules the runtime applies to every row.
@@ -139,11 +141,11 @@ examples:
       so the one required line exists. Open invoices only: a mixed export is split by status and
       imported once per status category, because the mapping carries no value transforms. identity
       identity makes a second run update the invoices it already created: an invoice's identity
-      rules are its identifiers and (direction, counterparty, number).
+      rules are its identifiers, (customer, number) and (supplier, number).
     mapping:
       columns:
         "Num": number
-        "Customer": counterparty@organization.name
+        "Customer": customer@customer.organization@organization.name
         "Date": issued_at
         "Due Date": due_at
         "Subtotal": subtotal.amount

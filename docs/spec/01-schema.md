@@ -32,7 +32,7 @@ fields:
   kind:        { type: enum, values: [good, service, digital], required: true }
   amount:      { type: Money }
   organization:{ type: ref, to: [organization] }
-  counterparty:{ type: ref, to: [organization, person], required: true }
+  supplier:    { type: ref, to: [organization, person] }
   about:       { type: ref, to: any, list: true }
   lines:
     type: object

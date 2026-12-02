@@ -1,6 +1,6 @@
 ---
 name: postware
-description: "Read and write a company's business data in Postware, an open standard of business data models served over MCP and HTTP. Covers people, organizations, deals, invoices, payments, subscriptions, orders, stock, campaigns, audiences, marketing consent, ledger accounts, journal entries, expenses, bank transactions, tickets, tasks, events, messages, notes, documents and files. Use whenever someone asks to add, find, update, import, export, publish or report on customers, sales, marketing, billing, bookkeeping, orders, support, content or any other company record, whenever tools starting with post_ are available, or when connecting or setting up a Postware workspace. Teaches which model each kind of data belongs in, how to read the schema, avoid duplicates, query, write safely, add custom fields, control access, and stay within plan limits."
+description: "Read and write a company's business data in Postware, an open standard of business data models served over MCP and HTTP. Covers people, organizations, customers, deals, invoices, payments, subscriptions, orders, stock, campaigns, audiences, marketing consent, ledger accounts, journal entries, expenses, bank transactions, tickets, tasks, events, messages, notes, documents and files. Use whenever someone asks to add, find, update, import, export, publish or report on customers, sales, marketing, billing, bookkeeping, orders, support, content or any other company record, whenever tools starting with post_ are available, or when connecting or setting up a Postware workspace. Teaches which model each kind of data belongs in, how to read the schema, avoid duplicates, query, write safely, add custom fields, control access, and stay within plan limits."
 ---
 
 # Postware
@@ -12,7 +12,7 @@ Depth: [models](https://postware.ai/docs/models.md), [packs](https://postware.ai
 ## The model
 
 - **Workspace**: one company. It holds every record, permission and file, separate from every other workspace.
-- **Model**: a standard record type, such as `person` or `invoice`. There are 41.
+- **Model**: a standard record type, such as `person` or `invoice`. There are 42.
 - **Pack**: the models for one part of a business. Every workspace has Core, System, CRM, Marketing, Billing, Accounting, Orders, Support and Content, so there is nothing to install or turn on.
 - **Extension**: a typed field added to a model, stored under `ext.<namespace>.<name>`.
 - **Person and Member are different.** A Person is someone the company deals with: a customer, a contact, an end user of its product. A Member operates the workspace: a teammate, an agent or a service. You are a Member. Never create a Member for a customer. One human can be both (`member.person` points at their Person).
@@ -79,7 +79,8 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | `person` | any email (`emails.value`), then `identifiers` |
 | `organization` | `identifiers` only: use `{"system": "domain", "value": "acme.com"}` |
 | `product` | `identifiers` only: use `{"system": "sku", ...}` |
-| `invoice` | `identifiers`, then `direction` + `counterparty` + `number` |
+| `customer` | `identifiers`, then its `organization`, its `person`, or `number` |
+| `invoice` | `identifiers`, then `customer` + `number`, or `supplier` + `number` on a bill |
 | `price` | `identifiers`, then `product` + `name` |
 | `document` | `collection` + `slug` + `locale` |
 | `collection` | `slug` |
@@ -144,10 +145,11 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 
 | The thing | Put it in | Note |
 |---|---|---|
-| Customer, contact, end user, employee | `person` | The role lives on the relationship, never on the Person |
+| Someone you sell to | `customer` | Points at exactly one `organization` or `person` and keeps no name, email or address of its own. Upsert it before an Order, Invoice or Subscription. Holds `number`, `currency`, `terms`, `tax_exempt` |
+| Contact, end user, employee | `person` | The role lives on the relationship, never on the Person |
 | A lead | `person` | `ext.crm.lifecycle_stage: "lead"`. There is no Lead model |
 | Where someone works | `person.affiliations[]` | `{organization, role, primary}`; job title is `person.job_title` |
-| Company, vendor, partner, account | `organization` | The relationship (customer, vendor) is a tag. Derive the domain before creating |
+| Company, vendor, partner, account | `organization` | A company you sell to also has a `customer` record pointing at it; partner or vendor is a tag. Derive the domain before creating |
 | Industry, headcount, revenue | `ext.crm.industry` `employees` `annual_revenue` | On `organization` |
 | A customer's department | `organization` with `parent` | |
 | Your own team | `team` | Holds Members only |
@@ -157,13 +159,13 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | Products on a deal before invoicing | `ext.crm.line_items` | Never as fields on the Deal |
 | Something you sell | `product` | One per thing, with no price on it |
 | What it costs | `price` | A plan billed monthly and yearly is one Product with two Prices |
-| A customer's plan | `subscription` | Each period's charge is an Invoice pointing back at it |
-| A bill you send | `invoice`, `direction: receivable` | |
-| A bill you receive | `invoice`, `direction: payable` | |
+| A customer's plan | `subscription` | Names the `customer`. Each period's charge is an Invoice pointing back at it |
+| A bill you send | `invoice`, `direction: receivable` | Names the `customer`. So does a receivable Payment or Subscription |
+| A bill you receive | `invoice`, `direction: payable` | Names the `supplier`, an Organization or a Person, and no customer |
 | Money received or paid | `payment` | `applied[]` says which Invoices it settles |
 | A refund | `payment`, `kind: refund` | Positive amount, with `refund_of`. Never a negative amount |
 | VAT, GST, sales tax | `tax_rate` | Percent: `"20"` means 20% |
-| A purchase from your shop | `order` | Three statuses: its own, `payment_status`, `fulfillment_status`. Give each line a `key`. The buyer is a `person` you point at, even a guest; never fields on the Order |
+| A purchase from your shop | `order` | Three statuses: its own, `payment_status`, `fulfillment_status`. Give each line a `key`. The buyer is a `customer`, even a guest: upsert the Person, then the Customer for that Person. Never fields on the Order |
 | A quote | `order` with status `draft` | `about` the Deal. An Order is the agreement to buy, an Invoice the demand for payment |
 | Payment for an order | `payment` with `about: [order]` | A refund is `kind: refund`, also with `about` |
 | A shipment, pickup or digital delivery | `fulfillment` | Lists order line keys and quantities. Set the Order's `fulfillment_status` yourself |
@@ -182,7 +184,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | A receipt or a supplier's PDF | `file` with `about` | About the Expense or the Invoice |
 | A line on a bank statement | `bank_transaction` | Import it, never edit it. Put what explains it in `matched` |
 | Which account an invoice line is booked to | `invoice.lines[].account` | |
-| A support request | `ticket` | `requester` is a Person |
+| A support request | `ticket` | `requester` is a Person, who you reply to. `customer` is the Customer the request is for, when there is one |
 | An email, chat, SMS or call record | `message` | Link it with `about` and `thread_key` |
 | A ticket's conversation | `message` with `about: [ticket]` | |
 | An internal comment | `note` with `about` and `author` | `visibility: internal`; `shared` is visible to end users |
@@ -414,12 +416,12 @@ Codes in `details`: `required`, `invalid`, `invalid_type`, `invalid_enum`, `inva
 
 Each line in a `text` block is a tool name and its arguments. Each `if_match` is the `revision` you just read. IDs in capitals are from earlier steps.
 
-### Add a customer without duplicates
+### Add a company, a contact and a customer without duplicates
 
 Find the Organization by domain, and create it only if missing:
 
 ```text
-post_record_upsert { "model": "organization", "data": { "name": "Acme Inc", "identifiers": [{ "system": "domain", "value": "acme.example" }], "urls": [{ "value": "https://acme.example" }], "tags": ["customer"], "ext": { "crm": { "industry": "Manufacturing" } } } }
+post_record_upsert { "model": "organization", "data": { "name": "Acme Inc", "identifiers": [{ "system": "domain", "value": "acme.example" }], "urls": [{ "value": "https://acme.example" }], "ext": { "crm": { "industry": "Manufacturing" } } } }
 ```
 
 Look the person up. If found, read them, merge your changes into the lists, and `post_record_update`, so that you do not replace existing data. If not found, create:
@@ -428,6 +430,14 @@ Look the person up. If found, read them, merge your changes into the lists, and 
 post_record_query { "model": "person", "where": { "emails.value": "jane@acme.example" } }
 post_record_upsert { "model": "person", "data": { "name": { "full": "Jane Doe", "given": "Jane", "family": "Doe" }, "emails": [{ "value": "jane@acme.example", "label": "work", "primary": true }], "job_title": "CTO", "affiliations": [{ "organization": { "model": "organization", "id": "ORGANIZATION_ID" }, "role": "employee", "primary": true }], "ext": { "crm": { "lifecycle_stage": "lead" } } } }
 ```
+
+Once they buy, the company is a Customer. One party has one Customer, so upsert it; the name and addresses stay on the Organization:
+
+```text
+post_record_upsert { "model": "customer", "data": { "organization": { "model": "organization", "id": "ORGANIZATION_ID" }, "number": "C-1001", "terms": "Net 30" } }
+```
+
+An individual buyer is a Customer with `person` in place of `organization`. Never set both.
 
 ### Set up a pipeline and move a deal
 
@@ -450,7 +460,7 @@ post_record_update { "model": "deal", "id": "DEAL_ID", "if_match": 2, "data": { 
 ```text
 post_record_upsert { "model": "product", "data": { "name": "Pro plan", "kind": "service", "unit": "seat", "identifiers": [{ "system": "sku", "value": "plan-pro" }] } }
 post_record_upsert { "model": "price", "data": { "product": { "model": "product", "id": "PRODUCT_ID" }, "name": "Monthly", "amount": { "amount": "29.00", "currency": "USD" }, "interval": "month" } }
-post_record_create { "model": "subscription", "data": { "counterparty": { "model": "organization", "id": "ORGANIZATION_ID" }, "items": [{ "price": { "model": "price", "id": "PRICE_ID" }, "quantity": "5" }], "status": { "category": "active" }, "started_at": "2026-11-01T00:00:00Z", "current_period": { "start": "2026-11-01T00:00:00Z", "end": "2026-12-01T00:00:00Z" } } }
+post_record_create { "model": "subscription", "data": { "customer": { "model": "customer", "id": "CUSTOMER_ID" }, "items": [{ "price": { "model": "price", "id": "PRICE_ID" }, "quantity": "5" }], "status": { "category": "active" }, "started_at": "2026-11-01T00:00:00Z", "current_period": { "start": "2026-11-01T00:00:00Z", "end": "2026-12-01T00:00:00Z" } } }
 ```
 
 ### Issue an invoice and record its payment
@@ -458,14 +468,14 @@ post_record_create { "model": "subscription", "data": { "counterparty": { "model
 Create it as a draft, with the sums worked out:
 
 ```text
-post_record_create { "model": "invoice", "data": { "direction": "receivable", "counterparty": { "model": "organization", "id": "ORGANIZATION_ID" }, "issued_at": "2026-11-09", "due_at": "2026-12-09", "terms": "Net 30", "currency": "USD", "lines": [{ "description": "Pro plan, November", "quantity": "5", "unit_price": { "amount": "29.00", "currency": "USD" }, "amount": { "amount": "145.00", "currency": "USD" } }], "subtotal": { "amount": "145.00", "currency": "USD" }, "tax_total": { "amount": "0.00", "currency": "USD" }, "total": { "amount": "145.00", "currency": "USD" }, "amount_paid": { "amount": "0.00", "currency": "USD" }, "amount_due": { "amount": "145.00", "currency": "USD" } } }
+post_record_create { "model": "invoice", "data": { "direction": "receivable", "customer": { "model": "customer", "id": "CUSTOMER_ID" }, "issued_at": "2026-11-09", "due_at": "2026-12-09", "terms": "Net 30", "currency": "USD", "lines": [{ "description": "Pro plan, November", "quantity": "5", "unit_price": { "amount": "29.00", "currency": "USD" }, "amount": { "amount": "145.00", "currency": "USD" } }], "subtotal": { "amount": "145.00", "currency": "USD" }, "tax_total": { "amount": "0.00", "currency": "USD" }, "total": { "amount": "145.00", "currency": "USD" }, "amount_paid": { "amount": "0.00", "currency": "USD" }, "amount_due": { "amount": "145.00", "currency": "USD" } } }
 ```
 
 Issue it, with a `number`. Record the money, then update the Invoice yourself, because a Payment does not change it. Set `paid` only once `amount_due` is zero.
 
 ```text
 post_record_update { "model": "invoice", "id": "INVOICE_ID", "if_match": 1, "data": { "number": "INV-1001", "status": { "category": "open" } } }
-post_record_create { "model": "payment", "data": { "counterparty": { "model": "organization", "id": "ORGANIZATION_ID" }, "amount": { "amount": "145.00", "currency": "USD" }, "paid_at": "2026-11-09T12:00:00Z", "method": "bank_transfer", "reference": "BACS 44812", "applied": [{ "invoice": { "model": "invoice", "id": "INVOICE_ID" }, "amount": { "amount": "145.00", "currency": "USD" } }] } }
+post_record_create { "model": "payment", "data": { "customer": { "model": "customer", "id": "CUSTOMER_ID" }, "amount": { "amount": "145.00", "currency": "USD" }, "paid_at": "2026-11-09T12:00:00Z", "method": "bank_transfer", "reference": "BACS 44812", "applied": [{ "invoice": { "model": "invoice", "id": "INVOICE_ID" }, "amount": { "amount": "145.00", "currency": "USD" } }] } }
 post_record_update { "model": "invoice", "id": "INVOICE_ID", "if_match": 2, "data": { "status": { "category": "paid" }, "amount_paid": { "amount": "145.00", "currency": "USD" }, "amount_due": { "amount": "0.00", "currency": "USD" }, "paid_at": "2026-11-09T12:00:00Z" } }
 ```
 

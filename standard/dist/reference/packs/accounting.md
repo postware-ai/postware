@@ -2,7 +2,7 @@
 
 The chart of accounts, journal entries, expenses and bank transactions. A bill is a payable Invoice in the Billing pack.
 
-Packs are versioned with the standard, currently 0.2.1. Each model below has its own version.
+Packs are versioned with the standard, currently 0.3.0. Each model below has its own version.
 
 ## Models
 
