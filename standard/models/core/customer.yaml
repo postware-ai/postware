@@ -3,28 +3,31 @@ name: customer
 title: Customer
 version: 1
 group: core
-description: "Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it."
+description: "Who you bill: the name, email and addresses that Orders, Invoices, Subscriptions and Payments go to, with the terms you sell on. Shaped like a Stripe customer, and optionally linked to the Person or Organization it is."
 agent_context: |
-  Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it
-  points at, so never copy them here; include the ref when you need them. Set exactly one of organization and
-  person: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before
-  an Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the
-  result. The people at a customer company are Persons affiliated with the Organization, not Customers of their
-  own. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the
-  Deal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,
-  shopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the
-  Organization or Person in supplier. Copying a customer from Stripe: its id goes in identifiers as
-  stripe:customer; business_name or a business tax id means an Organization, otherwise it is a Person matched by
-  email; tax_exempt takes Stripe's three values as they are. The one mistake: a Customer for each contact at a company; that company is
-  one Customer.
+  Customer is the billing account, as in Stripe: its name, email, phone and addresses are the ones bills are sent
+  to, and they are the Customer's own even when they repeat a Person's. Billing reads the Customer; everything
+  else (who works where, what was said, who is on which list) reads the Person or the Organization. Link person or
+  organization when you know who the Customer is, never by guessing: link the Person who has the same email, and
+  the Organization when the customer is that company. A Customer needs neither link. One Person or Organization
+  may have several Customers, such as one per currency. There is no match on name or email, so dedupe by an
+  identifier (stripe:customer, shopify:customer, quickbooks:customer) or by number, and without either query by
+  email before creating one. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer
+  is created when the Deal is won or the first Order or Invoice is raised. A supplier is not a Customer: a bill
+  names the Organization or Person in supplier. From Stripe the fields copy as they are: name, email, phone,
+  address to bill_to, shipping.address to ship_to, currency in upper case, tax_exempt. The one mistake: changing a
+  Person's email and expecting bills to follow; the address bills go to is the Customer's.
 identity:
   - [identifiers]
-  - [organization]
-  - [person]
   - [number]
 fields:
-  organization: { type: ref, to: [organization], description: "the company, when the customer is a company; exactly one of organization and person is set" }
-  person:       { type: ref, to: [person], description: "the individual, when the customer is a person" }
+  name:         { type: string, description: "the name bills are addressed to: a person's full name or a business name" }
+  email:        { type: string, index: true, description: the address invoices and receipts are sent to }
+  phone:        { type: string }
+  bill_to:      { type: Address, description: "the billing address; the default for their Invoices and Orders" }
+  ship_to:      { type: Address, description: "where goods go by default" }
+  person:       { type: ref, to: [person], description: "the Person this customer is, or your contact at the company, when you know them" }
+  organization: { type: ref, to: [organization], description: "the Organization this customer is, when it is a company you know" }
   number:       { type: string, index: true, description: your own customer or account number }
   currency:     { type: string, pattern: "^[A-Z]{3}$", description: "ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise" }
   terms:        { type: string, description: "payment terms as text, e.g. Net 30; the default for their Invoices" }

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "description": "One workspace holds standard records; every route is scoped by /w/{ws}. Authorization: Bearer \u003ctoken\u003e on everything under /v1."
   },
   "servers": [
@@ -26526,7 +26526,7 @@
       },
       "Customer": {
         "title": "Customer",
-        "description": "Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it.",
+        "description": "Who you bill: the name, email and addresses that Orders, Invoices, Subscriptions and Payments go to, with the terms you sell on. Shaped like a Stripe customer, and optionally linked to the Person or Organization it is.",
         "type": "object",
         "properties": {
           "id": {
@@ -26602,19 +26602,41 @@
             "description": "soft delete",
             "readOnly": true
           },
-          "organization": {
-            "$ref": "#/components/schemas/Ref",
-            "x-to": [
-              "organization"
-            ],
-            "description": "the company, when the customer is a company; exactly one of organization and person is set"
+          "name": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "the name bills are addressed to: a person's full name or a business name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "the address invoices and receipts are sent to"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "bill_to": {
+            "$ref": "#/components/schemas/Address",
+            "description": "the billing address; the default for their Invoices and Orders"
+          },
+          "ship_to": {
+            "$ref": "#/components/schemas/Address",
+            "description": "where goods go by default"
           },
           "person": {
             "$ref": "#/components/schemas/Ref",
             "x-to": [
               "person"
             ],
-            "description": "the individual, when the customer is a person"
+            "description": "the Person this customer is, or your contact at the company, when you know them"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "organization"
+            ],
+            "description": "the Organization this customer is, when it is a company you know"
           },
           "number": {
             "type": "string",
@@ -26662,19 +26684,13 @@
               "identifiers"
             ],
             [
-              "organization"
-            ],
-            [
-              "person"
-            ],
-            [
               "number"
             ]
           ],
           "status_categories": [],
           "sensitivity": {},
           "events": null,
-          "agent_context": "Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it\npoints at, so never copy them here; include the ref when you need them. Set exactly one of organization and\nperson: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before\nan Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the\nresult. The people at a customer company are Persons affiliated with the Organization, not Customers of their\nown. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the\nDeal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,\nshopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the\nOrganization or Person in supplier. Copying a customer from Stripe: its id goes in identifiers as\nstripe:customer; business_name or a business tax id means an Organization, otherwise it is a Person matched by\nemail; tax_exempt takes Stripe's three values as they are. The one mistake: a Customer for each contact at a company; that company is\none Customer."
+          "agent_context": "Customer is the billing account, as in Stripe: its name, email, phone and addresses are the ones bills are sent\nto, and they are the Customer's own even when they repeat a Person's. Billing reads the Customer; everything\nelse (who works where, what was said, who is on which list) reads the Person or the Organization. Link person or\norganization when you know who the Customer is, never by guessing: link the Person who has the same email, and\nthe Organization when the customer is that company. A Customer needs neither link. One Person or Organization\nmay have several Customers, such as one per currency. There is no match on name or email, so dedupe by an\nidentifier (stripe:customer, shopify:customer, quickbooks:customer) or by number, and without either query by\nemail before creating one. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer\nis created when the Deal is won or the first Order or Invoice is raised. A supplier is not a Customer: a bill\nnames the Organization or Person in supplier. From Stripe the fields copy as they are: name, email, phone,\naddress to bill_to, shipping.address to ship_to, currency in upper case, tax_exempt. The one mistake: changing a\nPerson's email and expecting bills to follow; the address bills go to is the Customer's."
         }
       },
       "Event": {
@@ -27502,7 +27518,7 @@
           "status_categories": [],
           "sensitivity": {},
           "events": null,
-          "agent_context": "Use Organization for any company or institution. Dedupe by the domain identifier (identifiers [{system: domain,\nvalue: ...}]); derive the domain from a website URL before creating, and add vat:*, duns or lei identifiers when\nknown. Firmographics (industry, employees, annual revenue) are ext.crm.*, the registered name for invoices is\next.billing.legal_name. A company you sell to has a Customer record pointing at it; any other relationship\n(partner, vendor) is a tag. The one mistake: a second\nOrganization for the same company under another spelling of its name."
+          "agent_context": "Use Organization for any company or institution. Dedupe by the domain identifier (identifiers [{system: domain,\nvalue: ...}]); derive the domain from a website URL before creating, and add vat:*, duns or lei identifiers when\nknown. Firmographics (industry, employees, annual revenue) are ext.crm.*, the registered name for invoices is\next.billing.legal_name. A company you bill has a Customer record, which holds the billing name, email and address and links here; any other relationship\n(partner, vendor) is a tag. The one mistake: a second\nOrganization for the same company under another spelling of its name."
         }
       },
       "Person": {
@@ -28488,7 +28504,7 @@
               "name": "deal.lost"
             }
           ],
-          "agent_context": "Deal is the opportunity with a prospect, so it points at the Organization and the people involved, not at a\nCustomer. When it is won, upsert the Customer for that Organization and raise the Order or Invoice for it. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the\nDeal, or on the Invoice."
+          "agent_context": "Deal is the opportunity with a prospect, so it points at the Organization and the people involved, not at a\nCustomer. When it is won, create the Customer, linked to that Organization, and raise the Order or Invoice for it. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the\nDeal, or on the Invoice."
         }
       },
       "Pipeline": {
@@ -29882,7 +29898,7 @@
           },
           "bill_to": {
             "$ref": "#/components/schemas/Address",
-            "description": "the billing address as printed; defaults from the addresses of the customer's Person or Organization"
+            "description": "the billing address as printed; defaults from the customer's bill_to"
           },
           "status": {
             "$ref": "#/components/schemas/Status",
@@ -31941,11 +31957,11 @@
           },
           "bill_to": {
             "$ref": "#/components/schemas/Address",
-            "description": "the billing address as given; defaults from the addresses of the customer's Person or Organization"
+            "description": "the billing address as given; defaults from the customer's bill_to"
           },
           "ship_to": {
             "$ref": "#/components/schemas/Address",
-            "description": "where the goods go, as given at checkout"
+            "description": "where the goods go, as given at checkout; defaults from the customer's ship_to"
           },
           "placed_at": {
             "type": "string",
@@ -32162,7 +32178,7 @@
               "name": "order.fulfilled"
             }
           ],
-          "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Customer, never\nfields on the Order: for a guest who gave an email, upsert the Person, upsert the Customer for that Person and\npoint at it, and leave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft and no placed_at; expires_at is how long it stands. A quote that has been sent is still draft (keep the source's word, such as Stripe's open, in status.state), and accepting it makes the Order open with placed_at set. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true."
+          "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Customer, never\nfields on the Order: for a guest who gave an email, create the Customer with that email and point at it, and\nleave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft and no placed_at; expires_at is how long it stands. A quote that has been sent is still draft (keep the source's word, such as Stripe's open, in status.state), and accepting it makes the Order open with placed_at set. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true."
         }
       },
       "Return": {
@@ -33217,7 +33233,8 @@
             "items": {
               "type": "string",
               "maxLength": 4000
-            }
+            },
+            "description": "street lines; absent when only the town, postal code or country is known"
           },
           "locality": {
             "type": "string",
@@ -33271,7 +33288,6 @@
           }
         },
         "required": [
-          "lines",
           "country"
         ],
         "additionalProperties": false

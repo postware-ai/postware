@@ -2,6 +2,18 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.5.0 - 2026-12-02
+
+The Customer takes Stripe's shape. In 0.3.0 it held no name and had to point at exactly one Person or Organization, which Stripe's customer does not: a Stripe customer is a name and an email with nothing saying whether it is a person or a company, so every copy was a guess, a customer with only an email needed an invented name, and two customers for one company (one per currency, say) collapsed into one.
+
+### Changed
+
+- `customer` has its own `name`, `email`, `phone`, `bill_to` and `ship_to`: the name and addresses bills go to. Billing reads the Customer; everything else reads the Person or Organization.
+- `customer.person` and `customer.organization` are optional links, and both may be set. A Customer needs only something to know it by: a name, an email, a number, an identifier or a link.
+- A Person or Organization may have several Customers. The identity rules are `[identifiers]` and `[number]`; `[organization]` and `[person]` are gone, and there is no match on name or email.
+- `Address.lines` is optional, so an address that is only a postal code and a country can be kept.
+- The CSV mapping for an invoice report links the customer by name, `customer@customer.name`. The two-step link added in 0.3.0 is gone.
+
 ## 0.4.0 - 2026-12-02
 
 A review of the billing models against Stripe's API, object by object, since most businesses that use this standard already bill through Stripe. Each change below is something a real Stripe record would otherwise have been refused for, or would have had to invent a value for. The models still stay at `@1` while the standard is before 1.0.

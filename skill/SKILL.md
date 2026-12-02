@@ -79,7 +79,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | `person` | any email (`emails.value`), then `identifiers` |
 | `organization` | `identifiers` only: use `{"system": "domain", "value": "acme.com"}` |
 | `product` | `identifiers` only: use `{"system": "sku", ...}` |
-| `customer` | `identifiers`, then its `organization`, its `person`, or `number` |
+| `customer` | `identifiers`, then `number`. Never by name or email: query by `email` before creating one |
 | `invoice` | `identifiers`, then `customer` + `number`, or `supplier` + `number` on a bill |
 | `price`, `tax_rate` | `identifiers` only: a replaced Price keeps its name, and many rates are called VAT |
 | `document` | `collection` + `slug` + `locale` |
@@ -145,11 +145,11 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 
 | The thing | Put it in | Note |
 |---|---|---|
-| Someone you sell to | `customer` | Points at exactly one `organization` or `person` and keeps no name, email or address of its own. Upsert it before an Order, Invoice or Subscription. Holds `number`, `currency`, `terms`, `tax_exempt` (`none` `exempt` `reverse`) |
+| Who you bill | `customer` | Shaped like a Stripe customer: its own `name`, `email`, `phone`, `bill_to` and `ship_to`, plus `number`, `currency`, `terms` and `tax_exempt` (`none` `exempt` `reverse`). Link `person` or `organization` when you know who it is; neither is needed. Billing reads the Customer, everything else reads the Person or Organization |
 | Contact, end user, employee | `person` | The role lives on the relationship, never on the Person |
 | A lead | `person` | `ext.crm.lifecycle_stage: "lead"`. There is no Lead model |
 | Where someone works | `person.affiliations[]` | `{organization, role, primary}`; job title is `person.job_title` |
-| Company, vendor, partner, account | `organization` | A company you sell to also has a `customer` record pointing at it; partner or vendor is a tag. Derive the domain before creating |
+| Company, vendor, partner, account | `organization` | A company you bill also has a `customer` record that links to it; partner or vendor is a tag. Derive the domain before creating |
 | Industry, headcount, revenue | `ext.crm.industry` `employees` `annual_revenue` | On `organization` |
 | A customer's department | `organization` with `parent` | |
 | Your own team | `team` | Holds Members only |
@@ -165,7 +165,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | Money received or paid | `payment` | `applied[]` says which Invoices it settles |
 | A refund | `payment`, `kind: refund` | Positive amount, with `refund_of`. Never a negative amount |
 | VAT, GST, sales tax | `tax_rate` | Percent: `"20"` means 20% |
-| A purchase from your shop | `order` | Three statuses: its own, `payment_status`, `fulfillment_status`. Give each line a `key`. The buyer is a `customer`, even a guest: upsert the Person, then the Customer for that Person. Never fields on the Order |
+| A purchase from your shop | `order` | Three statuses: its own, `payment_status`, `fulfillment_status`. Give each line a `key`. The buyer is a `customer`, even a guest: create the Customer with their email. Never fields on the Order |
 | A quote | `order` with status `draft` | `about` the Deal. An Order is the agreement to buy, an Invoice the demand for payment |
 | Payment for an order | `payment` with `about: [order]` | A refund is `kind: refund`, also with `about` |
 | A shipment, pickup or digital delivery | `fulfillment` | Lists order line keys and quantities. Set the Order's `fulfillment_status` yourself |
@@ -431,13 +431,13 @@ post_record_query { "model": "person", "where": { "emails.value": "jane@acme.exa
 post_record_upsert { "model": "person", "data": { "name": { "full": "Jane Doe", "given": "Jane", "family": "Doe" }, "emails": [{ "value": "jane@acme.example", "label": "work", "primary": true }], "job_title": "CTO", "affiliations": [{ "organization": { "model": "organization", "id": "ORGANIZATION_ID" }, "role": "employee", "primary": true }], "ext": { "crm": { "lifecycle_stage": "lead" } } } }
 ```
 
-Once they buy, the company is a Customer. One party has one Customer, so upsert it; the name and addresses stay on the Organization:
+Once they buy, they are a Customer: the name, email and address their bills go to. Give it a `number` or an identifier so the upsert finds it again, and link the Organization or Person you know it as:
 
 ```text
-post_record_upsert { "model": "customer", "data": { "organization": { "model": "organization", "id": "ORGANIZATION_ID" }, "number": "C-1001", "terms": "Net 30" } }
+post_record_upsert { "model": "customer", "data": { "number": "C-1001", "name": "Acme Inc", "email": "billing@acme.example", "bill_to": { "lines": ["1 Main St"], "locality": "Austin", "region": "TX", "postal_code": "78701", "country": "US" }, "terms": "Net 30", "organization": { "model": "organization", "id": "ORGANIZATION_ID" } } }
 ```
 
-An individual buyer is a Customer with `person` in place of `organization`. Never set both.
+An individual buyer is the same record with `person` linked, or with no link at all. With no number and no identifier, query by `email` first: two Customers may share one.
 
 ### Set up a pipeline and move a deal
 
@@ -487,7 +487,7 @@ The billing models are close to Stripe's, and most fields keep their Stripe name
 
 | Stripe | Here | Watch for |
 |---|---|---|
-| Customer | `customer`, plus the `person` or `organization` it points at | `business_name` or a business tax id means an Organization; otherwise a Person matched by `email`. Put `stripe:customer` on the party as well, so a second run finds it. `tax_exempt` copies as it is |
+| Customer | `customer` | `name`, `email`, `phone` and `tax_exempt` copy as they are; `address` is `bill_to` and `shipping.address` is `ship_to`. Link the `person` with the same email if there is one. Do not create a Person or Organization by guessing |
 | Product | `product` | |
 | Price | `price` | `recurring.interval` and `interval_count` copy as they are. A tiered price has no `amount`. `tax_behavior: unspecified` means leave `tax_inclusive` out |
 | Subscription | `subscription` | `incomplete` is `pending`, `incomplete_expired` is `cancelled`, `unpaid` is `past_due`, with Stripe's word in `status.state`. Each item's id is its `key`. Coupons go in `discounts` |

@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.4.0). Do not edit.
+// Generated from the compiled standard (version 0.5.0). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -103,6 +103,19 @@ export interface Participant {
   status?: "accepted" | "declined" | "tentative" | "needs_action";
 }
 
+export interface Address {
+  /** ISO 3166-1 alpha-2 */
+  country: string;
+  geo?: { lat: string; lon: string; };
+  kind?: "billing" | "shipping" | "mailing" | "home" | "work" | "other";
+  /** street lines; absent when only the town, postal code or country is known */
+  lines?: string[];
+  locality?: string;
+  postal_code?: string;
+  primary?: boolean;
+  region?: string;
+}
+
 export interface SEO {
   canonical_url?: string;
   description?: string;
@@ -118,18 +131,6 @@ export interface Period {
 export interface Recurrence {
   /** RFC 5545 RRULE */
   rrule: string;
-}
-
-export interface Address {
-  /** ISO 3166-1 alpha-2 */
-  country: string;
-  geo?: { lat: string; lon: string; };
-  kind?: "billing" | "shipping" | "mailing" | "home" | "work" | "other";
-  lines: string[];
-  locality?: string;
-  postal_code?: string;
-  primary?: boolean;
-  region?: string;
 }
 
 /** One email, phone or URL; used by the emails[], phones[] and urls[] arrays. */
@@ -510,16 +511,25 @@ export type ConsentWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
-/** Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it. */
+/** Who you bill: the name, email and addresses that Orders, Invoices, Subscriptions and Payments go to, with the terms you sell on. Shaped like a Stripe customer, and optionally linked to the Person or Organization it is. */
 export interface Customer extends Envelope {
+  /** the billing address; the default for their Invoices and Orders */
+  bill_to?: Address;
   /** ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise */
   currency?: string;
+  /** the address invoices and receipts are sent to */
+  email?: string;
+  /** the name bills are addressed to: a person's full name or a business name */
+  name?: string;
   /** your own customer or account number */
   number?: string;
-  /** the company, when the customer is a company; exactly one of organization and person is set */
+  /** the Organization this customer is, when it is a company you know */
   organization?: Ref<"organization">;
-  /** the individual, when the customer is a person */
+  /** the Person this customer is, or your contact at the company, when you know them */
   person?: Ref<"person">;
+  phone?: string;
+  /** where goods go by default */
+  ship_to?: Address;
   /** none = taxed as usual; exempt = no tax is charged; reverse = no tax is charged because the buyer accounts for it, which the invoice has to say. The certificate is a File about the Customer */
   tax_exempt?: "none" | "exempt" | "reverse";
   /** payment terms as text, e.g. Net 30; the default for their Invoices */
@@ -529,7 +539,20 @@ export interface Customer extends Envelope {
 export type CustomerInput = Omit<Customer, EnvelopeKey> & InputEnvelope;
 
 export type CustomerWherePath =
+  | "bill_to"
+  | "bill_to.country"
+  | "bill_to.geo"
+  | "bill_to.geo.lat"
+  | "bill_to.geo.lon"
+  | "bill_to.kind"
+  | "bill_to.lines"
+  | "bill_to.locality"
+  | "bill_to.postal_code"
+  | "bill_to.primary"
+  | "bill_to.region"
   | "currency"
+  | "email"
+  | "name"
   | "number"
   | "organization"
   | "organization.id"
@@ -537,6 +560,18 @@ export type CustomerWherePath =
   | "person"
   | "person.id"
   | "person.model"
+  | "phone"
+  | "ship_to"
+  | "ship_to.country"
+  | "ship_to.geo"
+  | "ship_to.geo.lat"
+  | "ship_to.geo.lon"
+  | "ship_to.kind"
+  | "ship_to.lines"
+  | "ship_to.locality"
+  | "ship_to.postal_code"
+  | "ship_to.primary"
+  | "ship_to.region"
   | "tax_exempt"
   | "terms"
   | "id"
@@ -1030,7 +1065,7 @@ export interface Invoice extends Envelope {
   amount_due: Money;
   /** maintained from applied Payments */
   amount_paid: Money;
-  /** the billing address as printed; defaults from the addresses of the customer's Person or Organization */
+  /** the billing address as printed; defaults from the customer's bill_to */
   bill_to?: Address;
   /** ISO 4217; every Money on the invoice uses it */
   currency: string;
@@ -1394,7 +1429,7 @@ export type NoteWherePath =
 export interface Order extends Envelope {
   /** the Invoice raised for it, the Deal it came from */
   about?: Ref[];
-  /** the billing address as given; defaults from the addresses of the customer's Person or Organization */
+  /** the billing address as given; defaults from the customer's bill_to */
   bill_to?: Address;
   /** ISO 4217; every Money on the order uses it */
   currency: string;
@@ -1412,7 +1447,7 @@ export interface Order extends Envelope {
   payment_status: "unpaid" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
   /** when the buyer committed; required once the order leaves draft */
   placed_at?: string;
-  /** where the goods go, as given at checkout */
+  /** where the goods go, as given at checkout; defaults from the customer's ship_to */
   ship_to?: Address;
   /** the delivery option chosen at checkout, as text */
   shipping_method?: string;

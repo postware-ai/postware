@@ -24,7 +24,7 @@ ContactPoint:
     verified_at: { type: datetime }
 Address:
   fields:
-    lines:       { type: string, list: true, required: true }
+    lines:       { type: string, list: true, description: "street lines; absent when only the town, postal code or country is known" }
     locality:    { type: string }
     region:      { type: string }
     postal_code: { type: string }

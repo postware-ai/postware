@@ -62,7 +62,7 @@
       "pack": "core",
       "version": 1,
       "urn": "urn:postware:core:customer",
-      "description": "Someone you sell to: one Person or one Organization, with the terms you sell to them on."
+      "description": "Who you bill: the name, email and addresses that Orders, Invoices, Subscriptions and Payments go to, with the terms you sell on."
     },
     {
       "name": "deal",
@@ -444,5 +444,5 @@
       ]
     }
   ],
-  "version": "0.4.0"
+  "version": "0.5.0"
 }

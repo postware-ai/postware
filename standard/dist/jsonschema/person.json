@@ -219,7 +219,8 @@
           "items": {
             "type": "string",
             "maxLength": 4000
-          }
+          },
+          "description": "street lines; absent when only the town, postal code or country is known"
         },
         "locality": {
           "type": "string",
@@ -273,7 +274,6 @@
         }
       },
       "required": [
-        "lines",
         "country"
       ],
       "additionalProperties": false

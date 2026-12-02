@@ -74,7 +74,7 @@
       "lines": {
         "type": "string",
         "list": true,
-        "required": true
+        "description": "street lines; absent when only the town, postal code or country is known"
       },
       "locality": {
         "type": "string"

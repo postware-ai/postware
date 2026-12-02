@@ -150,7 +150,7 @@
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "Use Organization for any company or institution. Dedupe by the domain identifier (identifiers [{system: domain,\nvalue: ...}]); derive the domain from a website URL before creating, and add vat:*, duns or lei identifiers when\nknown. Firmographics (industry, employees, annual revenue) are ext.crm.*, the registered name for invoices is\next.billing.legal_name. A company you sell to has a Customer record pointing at it; any other relationship\n(partner, vendor) is a tag. The one mistake: a second\nOrganization for the same company under another spelling of its name."
+    "agent_context": "Use Organization for any company or institution. Dedupe by the domain identifier (identifiers [{system: domain,\nvalue: ...}]); derive the domain from a website URL before creating, and add vat:*, duns or lei identifiers when\nknown. Firmographics (industry, employees, annual revenue) are ext.crm.*, the registered name for invoices is\next.billing.legal_name. A company you bill has a Customer record, which holds the billing name, email and address and links here; any other relationship\n(partner, vendor) is a tag. The one mistake: a second\nOrganization for the same company under another spelling of its name."
   },
   "$defs": {
     "Ref": {
@@ -197,7 +197,8 @@
           "items": {
             "type": "string",
             "maxLength": 4000
-          }
+          },
+          "description": "street lines; absent when only the town, postal code or country is known"
         },
         "locality": {
           "type": "string",
@@ -251,7 +252,6 @@
         }
       },
       "required": [
-        "lines",
         "country"
       ],
       "additionalProperties": false

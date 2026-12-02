@@ -23,7 +23,7 @@ fields:
   direction:      { type: enum, values: [receivable, payable], required: true, default: receivable, description: a bill is a payable Invoice }
   customer:       { type: ref, to: [customer], description: "who owes it; required on a receivable, absent on a payable" }
   supplier:       { type: ref, to: [organization, person], description: "who is owed; required on a payable, absent on a receivable" }
-  bill_to:        { type: Address, description: "the billing address as printed; defaults from the addresses of the customer's Person or Organization" }
+  bill_to:        { type: Address, description: "the billing address as printed; defaults from the customer's bill_to" }
   status:         { type: Status, required: true, default: { category: draft } }
   issued_at:      { type: date, required: true }
   due_at:         { type: date, index: true, description: "absent when the invoice is charged automatically and has no due date" }

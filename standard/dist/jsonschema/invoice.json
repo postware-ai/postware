@@ -109,7 +109,7 @@
     },
     "bill_to": {
       "$ref": "#/$defs/Address",
-      "description": "the billing address as printed; defaults from the addresses of the customer's Person or Organization"
+      "description": "the billing address as printed; defaults from the customer's bill_to"
     },
     "status": {
       "$ref": "#/$defs/Status",
@@ -385,7 +385,8 @@
           "items": {
             "type": "string",
             "maxLength": 4000
-          }
+          },
+          "description": "street lines; absent when only the town, postal code or country is known"
         },
         "locality": {
           "type": "string",
@@ -439,7 +440,6 @@
         }
       },
       "required": [
-        "lines",
         "country"
       ],
       "additionalProperties": false

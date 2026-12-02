@@ -201,7 +201,7 @@
         "name": "deal.lost"
       }
     ],
-    "agent_context": "Deal is the opportunity with a prospect, so it points at the Organization and the people involved, not at a\nCustomer. When it is won, upsert the Customer for that Organization and raise the Order or Invoice for it. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the\nDeal, or on the Invoice."
+    "agent_context": "Deal is the opportunity with a prospect, so it points at the Organization and the people involved, not at a\nCustomer. When it is won, create the Customer, linked to that Organization, and raise the Order or Invoice for it. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the\nDeal, or on the Invoice."
   },
   "$defs": {
     "Ref": {

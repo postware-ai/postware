@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.4.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.5.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## The envelope, on every record
 
@@ -32,7 +32,7 @@ Reusable shapes that sit inside a field, such as a Money amount or an Address. T
 | `Identifier` | `{system: string, value: string, primary?: bool}`; An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace). |
 | `Name` | `{full: string, given?: string, family?: string, middle?: string, prefix?: string, suffix?: string, nickname?: string}`; A human name (vCard, FHIR HumanName). |
 | `ContactPoint` | `{value: string, label?: enum(work\|home\|mobile\|fax\|billing\|other), primary?: bool, verified_at?: datetime}`; One email, phone or URL; used by the emails[], phones[] and urls[] arrays. |
-| `Address` | `{lines: string[], locality?: string, region?: string, postal_code?: string, country: string, kind?: enum(billing\|shipping\|mailing\|home\|work\|other), primary?: bool, geo?: {lat: decimal, lon: decimal}}` |
+| `Address` | `{lines?: string[], locality?: string, region?: string, postal_code?: string, country: string, kind?: enum(billing\|shipping\|mailing\|home\|work\|other), primary?: bool, geo?: {lat: decimal, lon: decimal}}` |
 | `Money` | `{amount: decimal, currency: string}` |
 | `Period` | `{start: datetime, end?: datetime}` |
 | `Status` | `{category: string, state?: string}`; category is the standard (validated per model); state is the workspace's own label. |
@@ -170,14 +170,19 @@ Events: `consent.subscribed` when `status.category` becomes `subscribed`; `conse
 
 ## Customer
 
-`pack:Core` `urn:postware:core:customer`, identity: `identifiers` or `organization` or `person` or `number`
+`pack:Core` `urn:postware:core:customer`, identity: `identifiers` or `number`
 
-Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it.
+Who you bill: the name, email and addresses that Orders, Invoices, Subscriptions and Payments go to, with the terms you sell on. Shaped like a Stripe customer, and optionally linked to the Person or Organization it is.
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
-| `organization` | Ref<Organization> | no | the company, when the customer is a company; exactly one of organization and person is set |
-| `person` | Ref<Person> | no | the individual, when the customer is a person |
+| `name` | string | no | the name bills are addressed to: a person's full name or a business name |
+| `email` | string | no | the address invoices and receipts are sent to |
+| `phone` | string | no |  |
+| `bill_to` | Address | no | the billing address; the default for their Invoices and Orders |
+| `ship_to` | Address | no | where goods go by default |
+| `person` | Ref<Person> | no | the Person this customer is, or your contact at the company, when you know them |
+| `organization` | Ref<Organization> | no | the Organization this customer is, when it is a company you know |
 | `number` | string | no | your own customer or account number |
 | `currency` | string | no | ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise; pattern `^[A-Z]{3}$` |
 | `terms` | string | no | payment terms as text, e.g. Net 30; the default for their Invoices |
@@ -367,7 +372,7 @@ A statement of money owed for goods or services: receivable when we issued it, p
 | `direction` | enum(receivable\|payable) | yes | a bill is a payable Invoice; default `receivable` |
 | `customer` | Ref<Customer> | no | who owes it; required on a receivable, absent on a payable |
 | `supplier` | Ref<Organization \| Person> | no | who is owed; required on a payable, absent on a receivable |
-| `bill_to` | Address | no | the billing address as printed; defaults from the addresses of the customer's Person or Organization |
+| `bill_to` | Address | no | the billing address as printed; defaults from the customer's bill_to |
 | `status` | Status(draft\|open\|paid\|void\|uncollectible) | yes | default `map[category:draft]` |
 | `issued_at` | date | yes |  |
 | `due_at` | date | no | absent when the invoice is charged automatically and has no due date |
@@ -471,8 +476,8 @@ A customer's purchase: what was bought, at what price, where it goes, and how fa
 |---|---|---|---|
 | `number` | string | no | the number the customer sees; unique in the workspace |
 | `customer` | Ref<Customer> | no | the buyer; absent only when nobody is known, as in a walk-in sale |
-| `bill_to` | Address | no | the billing address as given; defaults from the addresses of the customer's Person or Organization |
-| `ship_to` | Address | no | where the goods go, as given at checkout |
+| `bill_to` | Address | no | the billing address as given; defaults from the customer's bill_to |
+| `ship_to` | Address | no | where the goods go, as given at checkout; defaults from the customer's ship_to |
 | `placed_at` | datetime | no | when the buyer committed; required once the order leaves draft |
 | `expires_at` | datetime | no | for a quote: when the offer lapses |
 | `status` | Status(draft\|open\|completed\|cancelled) | yes | draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled; default `map[category:open]` |

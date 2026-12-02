@@ -340,17 +340,23 @@
   b: { product: { model: product, $fixture: prod-onboarding }, quantity: "4" }
   merge: true
 
-- name: one organization has one customer
+- name: one organization may have two customers
   model: customer
-  a: { organization: { model: organization, $fixture: org-kelpline }, number: "C-3001" }
-  b: { organization: { model: organization, $fixture: org-kelpline }, terms: "Net 30" }
-  merge: true
-
-- name: a person and an organization are two customers
-  model: customer
-  a: { organization: { model: organization, $fixture: org-kelpline } }
-  b: { person: { model: person, $fixture: person-ada } }
+  a: { name: "Kelpline Ltd", currency: GBP, organization: { model: organization, $fixture: org-kelpline } }
+  b: { name: "Kelpline Ltd", currency: EUR, organization: { model: organization, $fixture: org-kelpline } }
   merge: false
+
+- name: two customers with the same email are still two
+  model: customer
+  a: { name: "Kelpline Ltd", email: "accounts@kelpline.example" }
+  b: { name: "Kelpline GmbH", email: "accounts@kelpline.example" }
+  merge: false
+
+- name: a customer is found again by its number
+  model: customer
+  a: { name: "Kelpline Ltd", number: "C-3001" }
+  b: { name: "Kelpline Limited", number: "C-3001", terms: "Net 30" }
+  merge: true
 
 - name: two tax rates called VAT are two tax rates
   model: tax_rate

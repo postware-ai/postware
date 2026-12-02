@@ -730,42 +730,43 @@
   valid: true
 
 # ---------------------------------------------------------------- customer
-- name: a customer is one organization
+- name: a customer is a billing name and email, as in Stripe
   model: customer
   record:
-    organization: { model: organization, $fixture: org-kelpline }
-    number: "C-2001"
+    name: "Kelpline Ltd"
+    email: "accounts@kelpline.example"
+    phone: "+44 117 496 0100"
+    bill_to: { lines: ["Unit 9, Tidewater Yard"], locality: "Bristol", postal_code: "BS1 6XN", country: GB }
+    ship_to: { postal_code: "BS1 6XN", country: GB }
     currency: GBP
     terms: "Net 30"
+    identifiers: [ { system: "stripe:customer", value: "cus_QxKelpline01" } ]
   valid: true
 
-- name: a customer is one person
+- name: a customer may be only an email
+  model: customer
+  record: { email: "guest@mailbox.example" }
+  valid: true
+
+- name: a customer links the Organization it is and a Person as contact
   model: customer
   record:
+    name: "Kelpline Ltd"
+    organization: { model: organization, $fixture: org-kelpline }
     person: { model: person, $fixture: person-ada }
   valid: true
 
-- name: a customer with nobody behind it is rejected
+- name: a customer with nothing to know it by is rejected
   model: customer
-  record: { number: "C-2002", terms: "Net 30" }
+  record: { currency: USD, terms: "Net 30" }
   valid: false
-  error: { code: required, path: organization }
+  error: { code: required, path: name }
 
-- name: a customer is not a person and an organization at once
+- name: a customer's email is an address
   model: customer
-  record:
-    organization: { model: organization, $fixture: org-kelpline }
-    person: { model: person, $fixture: person-ada }
+  record: { name: "Kelpline Ltd", email: "accounts at kelpline" }
   valid: false
-  error: { code: invalid, path: person }
-
-- name: a customer keeps no name of its own
-  model: customer
-  record:
-    organization: { model: organization, $fixture: org-kelpline }
-    name: "Kelpline"
-  valid: false
-  error: { code: unknown_field, path: name }
+  error: { code: invalid_email, path: email }
 
 - name: an order names a Customer, not the Person
   model: order

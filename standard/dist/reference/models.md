@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.4.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.5.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## Models
 
@@ -13,7 +13,7 @@ Standard 0.4.0. Every model has its own page and its own version. `Req` marks re
 | [Campaign](models/campaign) | [Marketing](packs/marketing) | v1 | One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. |
 | [Collection](models/collection) | [Content](packs/content) | v1 | A set of Documents published together: a site, a blog, a docs tree, a changelog or a help centre, with a slug and a public flag that publishes its published Documents. |
 | [Consent](models/consent) | [Marketing](packs/marketing) | v1 | Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. |
-| [Customer](models/customer) | [Core](packs/core) | v1 | Someone you sell to: one Person or one Organization, with the terms you sell to them on. |
+| [Customer](models/customer) | [Core](packs/core) | v1 | Who you bill: the name, email and addresses that Orders, Invoices, Subscriptions and Payments go to, with the terms you sell on. |
 | [Deal](models/deal) | [CRM](packs/crm) | v1 | A potential sale to an Organization or a Person, tracked through a Pipeline, with an amount, a probability and an expected close. |
 | [Document](models/document) | [Content](packs/content) | v1 | One piece of content in a Collection: a page, a post, a docs article, a changelog entry or a help article, in Markdown, with a status from draft to published, authors, SEO metadata and an optional parent for hierarchies. |
 | [Enrollment](models/enrollment) | [Marketing](packs/marketing) | v1 | One Person's run through one Sequence: when they entered, where it stands, and when and how it ended. |
@@ -79,7 +79,7 @@ Reusable shapes that sit inside a field, such as a Money amount or an Address. T
 | `Identifier` | `{system: string, value: string, primary?: bool}`; An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace). |
 | `Name` | `{full: string, given?: string, family?: string, middle?: string, prefix?: string, suffix?: string, nickname?: string}`; A human name (vCard, FHIR HumanName). |
 | `ContactPoint` | `{value: string, label?: enum(work\|home\|mobile\|fax\|billing\|other), primary?: bool, verified_at?: datetime}`; One email, phone or URL; used by the emails[], phones[] and urls[] arrays. |
-| `Address` | `{lines: string[], locality?: string, region?: string, postal_code?: string, country: string, kind?: enum(billing\|shipping\|mailing\|home\|work\|other), primary?: bool, geo?: {lat: decimal, lon: decimal}}` |
+| `Address` | `{lines?: string[], locality?: string, region?: string, postal_code?: string, country: string, kind?: enum(billing\|shipping\|mailing\|home\|work\|other), primary?: bool, geo?: {lat: decimal, lon: decimal}}` |
 | `Money` | `{amount: decimal, currency: string}` |
 | `Period` | `{start: datetime, end?: datetime}` |
 | `Status` | `{category: string, state?: string}`; category is the standard (validated per model); state is the workspace's own label. |

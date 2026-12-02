@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:postware:core:customer",
   "title": "Customer",
-  "description": "Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it.",
+  "description": "Who you bill: the name, email and addresses that Orders, Invoices, Subscriptions and Payments go to, with the terms you sell on. Shaped like a Stripe customer, and optionally linked to the Person or Organization it is.",
   "type": "object",
   "properties": {
     "id": {
@@ -78,19 +78,41 @@
       "description": "soft delete",
       "readOnly": true
     },
-    "organization": {
-      "$ref": "#/$defs/Ref",
-      "x-to": [
-        "organization"
-      ],
-      "description": "the company, when the customer is a company; exactly one of organization and person is set"
+    "name": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the name bills are addressed to: a person's full name or a business name"
+    },
+    "email": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the address invoices and receipts are sent to"
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "bill_to": {
+      "$ref": "#/$defs/Address",
+      "description": "the billing address; the default for their Invoices and Orders"
+    },
+    "ship_to": {
+      "$ref": "#/$defs/Address",
+      "description": "where goods go by default"
     },
     "person": {
       "$ref": "#/$defs/Ref",
       "x-to": [
         "person"
       ],
-      "description": "the individual, when the customer is a person"
+      "description": "the Person this customer is, or your contact at the company, when you know them"
+    },
+    "organization": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "organization"
+      ],
+      "description": "the Organization this customer is, when it is a company you know"
     },
     "number": {
       "type": "string",
@@ -138,19 +160,13 @@
         "identifiers"
       ],
       [
-        "organization"
-      ],
-      [
-        "person"
-      ],
-      [
         "number"
       ]
     ],
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it\npoints at, so never copy them here; include the ref when you need them. Set exactly one of organization and\nperson: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before\nan Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the\nresult. The people at a customer company are Persons affiliated with the Organization, not Customers of their\nown. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the\nDeal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,\nshopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the\nOrganization or Person in supplier. Copying a customer from Stripe: its id goes in identifiers as\nstripe:customer; business_name or a business tax id means an Organization, otherwise it is a Person matched by\nemail; tax_exempt takes Stripe's three values as they are. The one mistake: a Customer for each contact at a company; that company is\none Customer."
+    "agent_context": "Customer is the billing account, as in Stripe: its name, email, phone and addresses are the ones bills are sent\nto, and they are the Customer's own even when they repeat a Person's. Billing reads the Customer; everything\nelse (who works where, what was said, who is on which list) reads the Person or the Organization. Link person or\norganization when you know who the Customer is, never by guessing: link the Person who has the same email, and\nthe Organization when the customer is that company. A Customer needs neither link. One Person or Organization\nmay have several Customers, such as one per currency. There is no match on name or email, so dedupe by an\nidentifier (stripe:customer, shopify:customer, quickbooks:customer) or by number, and without either query by\nemail before creating one. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer\nis created when the Deal is won or the first Order or Invoice is raised. A supplier is not a Customer: a bill\nnames the Organization or Person in supplier. From Stripe the fields copy as they are: name, email, phone,\naddress to bill_to, shipping.address to ship_to, currency in upper case, tax_exempt. The one mistake: changing a\nPerson's email and expecting bills to follow; the address bills go to is the Customer's."
   },
   "$defs": {
     "Ref": {
@@ -188,6 +204,73 @@
       "required": [
         "kind"
       ]
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "description": "street lines; absent when only the town, postal code or country is known"
+        },
+        "locality": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "postal_code": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "billing",
+            "shipping",
+            "mailing",
+            "home",
+            "work",
+            "other"
+          ]
+        },
+        "primary": {
+          "type": "boolean"
+        },
+        "geo": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "string",
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+            },
+            "lon": {
+              "type": "string",
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+            }
+          },
+          "required": [
+            "lat",
+            "lon"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "country"
+      ],
+      "additionalProperties": false
     },
     "Identifier": {
       "type": "object",

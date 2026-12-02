@@ -7,6 +7,7 @@ Changes to this repository: the SDK, the skill and the specs. The standard keeps
 ### Added
 
 - Standard 0.2.0: three packs, Marketing, Accounting and Orders, with fourteen models, their extensions, default policies, fixtures and test vectors. Details in `standard/CHANGELOG.md`.
+- Standard 0.5.0: the Customer takes Stripe's shape, with its own name, email and addresses and an optional link to a Person or Organization. Details in `standard/CHANGELOG.md`.
 - Standard 0.4.0: the billing models checked against Stripe's objects. Guest payments, processor fees, credit applied to an invoice, subscription discounts and quotes now fit, and the skill has a table for copying data in from Stripe. Details in `standard/CHANGELOG.md`.
 - Standard 0.3.0: a Customer model in core. Orders, Invoices, Subscriptions, Payments and Tickets name a Customer, which points at one Person or one Organization; a bill names its `supplier`. `counterparty` is gone. The skill and the SDK types follow. Details in `standard/CHANGELOG.md`.
 - Standard 0.2.1: corrections to those packs that remove overlap with the models already there. An Order's buyer is a Person or an Organization, with no copy of their name or email on the Order; Campaign and Consent use Message's channels; a receipt is a File about its Expense. Details in `standard/CHANGELOG.md`.
