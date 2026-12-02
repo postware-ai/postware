@@ -8,8 +8,9 @@ agent_context: |
   direction is the ledger side; kind says whether money went the normal way (payment) or back (refund, with
   refund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update
   their amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments
-  carry pending, failed or cancelled. Dedupe by identifier (the processor's or ledger's id). The one mistake: a
-  refund as a negative amount; record a Payment of kind refund.
+  carry pending, failed or cancelled. A payment for an Order, or a refund for a Return, names it in about. Dedupe
+  by identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment
+  of kind refund.
 identity:
   - [identifiers]
 status:
@@ -30,6 +31,8 @@ fields:
       amount:  { type: Money, required: true }
   refund_of:    { type: ref, to: [payment] }
   reference:    { type: string, description: "check number, bank reference, processor id or remittance text" }
+  account:      { type: ref, to: [account], description: "the bank, card or cash Account the money arrived in or left" }
+  about:        { type: ref, to: any, list: true, description: "what the money was for when it is not an Invoice: the Order paid, the Return refunded" }
 events:
   - { field: status.category, to: succeeded, name: payment.succeeded }
   - { field: status.category, to: failed, name: payment.failed }

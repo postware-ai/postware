@@ -1,0 +1,10 @@
+# Published extension declarations of the marketing pack: attributes that only some marketing tools carry.
+# URN urn:postware:ext:marketing:<name>; stored at ext.marketing.<name> and filtered with
+# { "ext.marketing.<name>": ... }. One entry per model the extension applies to.
+
+- model: message
+  namespace: marketing
+  name: clicked_at
+  type: datetime
+  description: "When the recipient first followed a link in an outbound message, as the sending tool reported it."
+  index: false

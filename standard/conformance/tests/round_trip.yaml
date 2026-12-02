@@ -19,3 +19,21 @@
   models: [collection, document]
   fixtures: [core, system, content]
   expect: { ids_preserved: true, identifiers_preserved: true, count_equal: true, refs_resolve: true }
+
+- name: orders and what was shipped survive a jsonl round trip with their references
+  format: jsonl
+  models: [order, fulfillment, order_return, stock_level]
+  fixtures: [core, system, orders]
+  expect: { ids_preserved: true, identifiers_preserved: true, count_equal: true, refs_resolve: true }
+
+- name: the ledger survives a jsonl round trip with its references
+  format: jsonl
+  models: [account, journal_entry, expense, bank_transaction]
+  fixtures: [core, system, accounting]
+  expect: { ids_preserved: true, identifiers_preserved: true, count_equal: true, refs_resolve: true }
+
+- name: audiences, consents and campaigns survive a jsonl round trip with their references
+  format: jsonl
+  models: [audience, audience_member, consent, campaign, sequence, enrollment]
+  fixtures: [core, system, marketing]
+  expect: { ids_preserved: true, identifiers_preserved: true, count_equal: true, refs_resolve: true }

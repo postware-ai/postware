@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.1.0). Do not edit.
+// Generated from the compiled standard (version 0.2.0). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -91,13 +91,6 @@ export interface Status<C extends string = string> {
   state?: string;
 }
 
-export interface SEO {
-  canonical_url?: string;
-  description?: string;
-  no_index?: boolean;
-  title?: string;
-}
-
 /** A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it. */
 export interface Participant {
   /** email address, phone number or handle, as the channel writes it */
@@ -108,6 +101,13 @@ export interface Participant {
   role?: string;
   /** events: the participation status (iCalendar PARTSTAT) */
   status?: "accepted" | "declined" | "tentative" | "needs_action";
+}
+
+export interface SEO {
+  canonical_url?: string;
+  description?: string;
+  no_index?: boolean;
+  title?: string;
 }
 
 export interface Period {
@@ -132,6 +132,17 @@ export interface Address {
   region?: string;
 }
 
+/** A human name (vCard, FHIR HumanName). */
+export interface Name {
+  family?: string;
+  full: string;
+  given?: string;
+  middle?: string;
+  nickname?: string;
+  prefix?: string;
+  suffix?: string;
+}
+
 /** One email, phone or URL; used by the emails[], phones[] and urls[] arrays. */
 export interface ContactPoint {
   label?: "work" | "home" | "mobile" | "fax" | "billing" | "other";
@@ -148,17 +159,6 @@ export interface Affiliation {
   role?: "employee" | "contractor" | "owner" | "contact" | "member" | "other";
 }
 
-/** A human name (vCard, FHIR HumanName). */
-export interface Name {
-  family?: string;
-  full: string;
-  given?: string;
-  middle?: string;
-  nickname?: string;
-  prefix?: string;
-  suffix?: string;
-}
-
 export interface Grantee {
   kind: "link" | "email" | "workspace" | "public";
   value?: string;
@@ -170,6 +170,260 @@ export interface Scope {
   /** a query grammar `where` object */
   where?: Record<string, unknown>;
 }
+
+/** One line of the chart of accounts: a bank account, receivables, sales, rent, and so on, in one of the five classes of bookkeeping. JournalEntry lines, Expense lines and Invoice lines point at Accounts. */
+export interface Account extends Envelope {
+  active: boolean;
+  /** revenue is income */
+  classification: "asset" | "liability" | "equity" | "income" | "expense";
+  /** the account number or short code of the chart, e.g. 1000 or 6100 */
+  code?: string;
+  description?: string;
+  /** the finer type within the classification */
+  kind?: "bank" | "credit_card" | "accounts_receivable" | "accounts_payable" | "current_asset" | "fixed_asset" | "other_asset" | "current_liability" | "long_term_liability" | "equity" | "income" | "other_income" | "cost_of_goods_sold" | "expense" | "other_expense";
+  name: string;
+  /** the Account this is a sub-account of */
+  parent?: Ref<"account">;
+}
+
+export type AccountInput = Omit<Account, EnvelopeKey> & InputEnvelope;
+
+export type AccountWherePath =
+  | "active"
+  | "classification"
+  | "code"
+  | "description"
+  | "kind"
+  | "name"
+  | "parent"
+  | "parent.id"
+  | "parent.model"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** A named group of People that Campaigns are sent to: a list, a segment, or a topic people can opt in to or out of. Who is in it is AudienceMember records; whether they may be contacted is Consent. */
+export interface Audience extends Envelope {
+  /** who belongs in it and what it is used for */
+  description?: string;
+  /** static = members are added and removed by hand or by an importer; dynamic = computed from a rule */
+  kind: "static" | "dynamic";
+  name: string;
+  /** whether a new member must confirm by a second step before their Consent is subscribed */
+  opt_in?: "single" | "double";
+}
+
+export type AudienceInput = Omit<Audience, EnvelopeKey> & InputEnvelope;
+
+export type AudienceWherePath =
+  | "description"
+  | "kind"
+  | "name"
+  | "opt_in"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent. */
+export interface AudienceMember extends Envelope {
+  audience: Ref<"audience">;
+  joined_at?: string;
+  person: Ref<"person">;
+}
+
+export type AudienceMemberInput = Omit<AudienceMember, EnvelopeKey> & InputEnvelope;
+
+export type AudienceMemberWherePath =
+  | "audience"
+  | "audience.id"
+  | "audience.model"
+  | "joined_at"
+  | "person"
+  | "person.id"
+  | "person.model"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** One line of a bank or card statement, as the bank reported it: the date, the amount, which way the money moved, and what the bank called it. Matching it to a Payment, an Expense or a JournalEntry is reconciliation. */
+export interface BankTransaction extends Envelope {
+  /** the bank or card Account the statement belongs to */
+  account: Ref<"account">;
+  /** always positive */
+  amount: Money;
+  /** the payer or payee as the bank names it */
+  counterparty_name?: string;
+  /** the date the bank booked it */
+  date: string;
+  /** the text on the statement */
+  description?: string;
+  /** in = money arriving in the Account; out = money leaving it */
+  direction: "in" | "out";
+  /** the records that explain this line */
+  matched?: (Ref<"payment" | "expense" | "journal_entry">)[];
+  status: Status<"unmatched" | "matched" | "excluded">;
+  /** the date it happened, when the bank gives one that differs */
+  transaction_date?: string;
+}
+
+export type BankTransactionInput = Omit<BankTransaction, EnvelopeKey> & InputEnvelope;
+
+export type BankTransactionWherePath =
+  | "account"
+  | "account.id"
+  | "account.model"
+  | "amount"
+  | "amount.amount"
+  | "amount.currency"
+  | "counterparty_name"
+  | "date"
+  | "description"
+  | "direction"
+  | "matched"
+  | "matched.id"
+  | "matched.model"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "transaction_date"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. Subject, sender, content, schedule, a status from draft to sent, and the totals the sender reported. */
+export interface Campaign extends Envelope {
+  audiences?: Ref<"audience">[];
+  /** plain text or Markdown; a source's design format stays in source.payload */
+  body?: string;
+  body_html?: string;
+  channel: "email" | "sms" | "push" | "whatsapp" | "web" | "other";
+  /** members of these are left out of the send */
+  excluded_audiences?: Ref<"audience">[];
+  /** the sender name and address recipients see */
+  from?: Participant;
+  /** broadcast = one send to its audiences; automated = sent to each Person as they reach a Sequence step; group = holds other Campaigns and is not sent itself */
+  kind: "broadcast" | "automated" | "group";
+  /** the internal name; recipients see the subject */
+  name: string;
+  /** the group Campaign this send belongs to */
+  parent?: Ref<"campaign">;
+  /** the line shown after the subject in an inbox */
+  preview_text?: string;
+  reply_to?: Participant;
+  scheduled_at?: string;
+  /** required once status is sent */
+  sent_at?: string;
+  /** the Sequence this send is a step of */
+  sequence?: Ref<"sequence">;
+  /** totals as the sending tool reported them; a snapshot, not kept up to date by the server */
+  stats?: { bounces?: number; complaints?: number; delivered?: number; replies?: number; sent?: number; unique_clicks?: number; unique_opens?: number; unsubscribes?: number; };
+  status: Status<"draft" | "scheduled" | "sending" | "sent" | "paused" | "cancelled" | "archived">;
+  subject?: string;
+  /** the tracking values added to links in the send */
+  utm?: { campaign?: string; content?: string; medium?: string; source?: string; term?: string; };
+}
+
+export type CampaignInput = Omit<Campaign, EnvelopeKey> & InputEnvelope;
+
+export type CampaignWherePath =
+  | "audiences"
+  | "audiences.id"
+  | "audiences.model"
+  | "body"
+  | "body_html"
+  | "channel"
+  | "excluded_audiences"
+  | "excluded_audiences.id"
+  | "excluded_audiences.model"
+  | "from"
+  | "from.address"
+  | "from.name"
+  | "from.ref"
+  | "from.ref.id"
+  | "from.ref.model"
+  | "from.role"
+  | "from.status"
+  | "kind"
+  | "name"
+  | "parent"
+  | "parent.id"
+  | "parent.model"
+  | "preview_text"
+  | "reply_to"
+  | "reply_to.address"
+  | "reply_to.name"
+  | "reply_to.ref"
+  | "reply_to.ref.id"
+  | "reply_to.ref.model"
+  | "reply_to.role"
+  | "reply_to.status"
+  | "scheduled_at"
+  | "sent_at"
+  | "sequence"
+  | "sequence.id"
+  | "sequence.model"
+  | "stats"
+  | "stats.bounces"
+  | "stats.complaints"
+  | "stats.delivered"
+  | "stats.replies"
+  | "stats.sent"
+  | "stats.unique_clicks"
+  | "stats.unique_opens"
+  | "stats.unsubscribes"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "subject"
+  | "utm"
+  | "utm.campaign"
+  | "utm.content"
+  | "utm.medium"
+  | "utm.source"
+  | "utm.term"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
 
 /** A set of Documents published together: a site, a blog, a docs tree, a changelog or a help centre, with a slug and a public flag that publishes its published Documents. */
 export interface Collection extends Envelope {
@@ -189,6 +443,59 @@ export type CollectionWherePath =
   | "name"
   | "public"
   | "slug"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. An unsubscribe, a hard bounce and a spam complaint are all Consents. */
+export interface Consent extends Envelope {
+  /** the email address or phone number the consent covers, as given; absent means every address of the Person on this channel */
+  address?: string;
+  /** the scope; absent means every send on this channel */
+  audience?: Ref<"audience">;
+  /** the send whose unsubscribe link or bounce caused the opt-out */
+  campaign?: Ref<"campaign">;
+  channel: "email" | "sms" | "push" | "whatsapp" | "other";
+  /** how the current status was given */
+  method?: "form" | "import" | "api" | "manual" | "automation" | "integration" | "preference_page" | "message_link" | "other";
+  opted_in_at?: string;
+  opted_out_at?: string;
+  person: Ref<"person">;
+  /** why the status is unsubscribed or suppressed */
+  reason?: "user_request" | "hard_bounce" | "complaint" | "invalid_address" | "admin" | "other";
+  /** subscribed = may be sent to; pending = asked to confirm and has not yet; unsubscribed = opted out; suppressed = must not be sent to for the reason given */
+  status: Status<"subscribed" | "unsubscribed" | "pending" | "suppressed">;
+}
+
+export type ConsentInput = Omit<Consent, EnvelopeKey> & InputEnvelope;
+
+export type ConsentWherePath =
+  | "address"
+  | "audience"
+  | "audience.id"
+  | "audience.model"
+  | "campaign"
+  | "campaign.id"
+  | "campaign.model"
+  | "channel"
+  | "method"
+  | "opted_in_at"
+  | "opted_out_at"
+  | "person"
+  | "person.id"
+  | "person.model"
+  | "reason"
+  | "status"
+  | "status.category"
+  | "status.state"
   | "id"
   | "owner"
   | "tags"
@@ -323,6 +630,42 @@ export type DocumentWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
+/** One Person's run through one Sequence: when they entered, where it stands, and when and how it ended. */
+export interface Enrollment extends Envelope {
+  enrolled_at: string;
+  /** set when status leaves active and paused */
+  finished_at?: string;
+  person: Ref<"person">;
+  sequence: Ref<"sequence">;
+  status: Status<"active" | "paused" | "finished" | "exited" | "failed">;
+}
+
+export type EnrollmentInput = Omit<Enrollment, EnvelopeKey> & InputEnvelope;
+
+export type EnrollmentWherePath =
+  | "enrolled_at"
+  | "finished_at"
+  | "person"
+  | "person.id"
+  | "person.model"
+  | "sequence"
+  | "sequence.id"
+  | "sequence.model"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
 /** A scheduled block of time: a meeting, a call, an appointment, a reminder. One record per series; a logged call or meeting is an Event too. */
 export interface Event extends Envelope {
   about?: Ref[];
@@ -389,6 +732,89 @@ export type EventWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
+/** Money already spent: a card purchase, a cash payment, something a person paid out of pocket. What it was for, split across Accounts, with the receipt. A bill to be paid later is a payable Invoice. */
+export interface Expense extends Envelope {
+  date: string;
+  description?: string;
+  /** who made the purchase */
+  incurred_by?: Ref<"person" | "member">;
+  kind: "expense" | "refund";
+  lines: ({ account?: Ref<"account">; amount: Money; billable?: boolean; customer?: Ref<"organization" | "person">; description?: string; project?: Ref<"project">; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; })[];
+  /** the bank */
+  paid_from?: Ref<"account">;
+  receipts?: Ref<"file">[];
+  /** the receipt or slip number */
+  reference?: string;
+  /** true when incurred_by paid personally and is owed the money back */
+  reimbursable?: boolean;
+  supplier?: Ref<"organization" | "person">;
+  /** whether lines.amount includes tax; a receipt usually does */
+  tax_inclusive?: boolean;
+  tax_total?: Money;
+  /** what was paid */
+  total: Money;
+}
+
+export type ExpenseInput = Omit<Expense, EnvelopeKey> & InputEnvelope;
+
+export type ExpenseWherePath =
+  | "date"
+  | "description"
+  | "incurred_by"
+  | "incurred_by.id"
+  | "incurred_by.model"
+  | "kind"
+  | "lines"
+  | "lines.account"
+  | "lines.account.id"
+  | "lines.account.model"
+  | "lines.amount"
+  | "lines.amount.amount"
+  | "lines.amount.currency"
+  | "lines.billable"
+  | "lines.customer"
+  | "lines.customer.id"
+  | "lines.customer.model"
+  | "lines.description"
+  | "lines.project"
+  | "lines.project.id"
+  | "lines.project.model"
+  | "lines.tax_amount"
+  | "lines.tax_amount.amount"
+  | "lines.tax_amount.currency"
+  | "lines.tax_rate"
+  | "lines.tax_rate.id"
+  | "lines.tax_rate.model"
+  | "paid_from"
+  | "paid_from.id"
+  | "paid_from.model"
+  | "receipts"
+  | "receipts.id"
+  | "receipts.model"
+  | "reference"
+  | "reimbursable"
+  | "supplier"
+  | "supplier.id"
+  | "supplier.model"
+  | "tax_inclusive"
+  | "tax_total"
+  | "tax_total.amount"
+  | "tax_total.currency"
+  | "total"
+  | "total.amount"
+  | "total.currency"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
 /** Stored or referenced binary content with a name and a type. The bytes live in object storage or on disk; the record holds the name, type, size and location. */
 export interface File extends Envelope {
   about?: Ref[];
@@ -412,6 +838,48 @@ export type FileWherePath =
   | "storage"
   | "storage.key"
   | "storage.provider"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** One delivery of some or all of an Order's lines: a shipment with a carrier and a tracking number, a pickup, a local delivery or a digital delivery. */
+export interface Fulfillment extends Envelope {
+  carrier?: string;
+  lines: { order_line: string; quantity: string; }[];
+  method: "shipping" | "pickup" | "local_delivery" | "digital";
+  order: Ref<"order">;
+  /** required once status is shipped or delivered */
+  shipped_at?: string;
+  status: Status<"pending" | "shipped" | "delivered" | "cancelled">;
+  tracking_number?: string;
+  tracking_url?: string;
+}
+
+export type FulfillmentInput = Omit<Fulfillment, EnvelopeKey> & InputEnvelope;
+
+export type FulfillmentWherePath =
+  | "carrier"
+  | "lines"
+  | "lines.order_line"
+  | "lines.quantity"
+  | "method"
+  | "order"
+  | "order.id"
+  | "order.model"
+  | "shipped_at"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "tracking_number"
+  | "tracking_url"
   | "id"
   | "owner"
   | "tags"
@@ -533,7 +1001,7 @@ export interface Invoice extends Envelope {
   /** due_at or terms is given when amount_due is above zero */
   due_at?: string;
   issued_at: string;
-  lines: { amount: Money; description: string; discount?: Money; period?: Period; price?: Ref<"price">; product?: Ref<"product">; quantity: string; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; unit?: string; unit_price: Money; }[];
+  lines: { account?: Ref<"account">; amount: Money; description: string; discount?: Money; period?: Period; price?: Ref<"price">; product?: Ref<"product">; quantity: string; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; unit?: string; unit_price: Money; }[];
   /** a customer-facing note printed on the invoice */
   memo?: string;
   /** required once status is not draft; unique per workspace when receivable, per counterparty when payable */
@@ -586,6 +1054,9 @@ export type InvoiceWherePath =
   | "due_at"
   | "issued_at"
   | "lines"
+  | "lines.account"
+  | "lines.account.id"
+  | "lines.account.model"
   | "lines.amount"
   | "lines.amount.amount"
   | "lines.amount.currency"
@@ -634,6 +1105,51 @@ export type InvoiceWherePath =
   | "total"
   | "total.amount"
   | "total.currency"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** A dated set of debits and credits to Accounts that add up to the same amount: the unit the ledger is made of. Posted entries are the books; an Account's balance is the sum of its lines. */
+export interface JournalEntry extends Envelope {
+  /** the Invoice, Payment or Expense this entry records */
+  about?: Ref[];
+  /** the day the entry takes effect in the books */
+  date: string;
+  description?: string;
+  lines: ({ account: Ref<"account">; amount: Money; description?: string; side: "debit" | "credit"; })[];
+  number?: string;
+  status: Status<"draft" | "posted" | "void">;
+}
+
+export type JournalEntryInput = Omit<JournalEntry, EnvelopeKey> & InputEnvelope;
+
+export type JournalEntryWherePath =
+  | "about"
+  | "about.id"
+  | "about.model"
+  | "date"
+  | "description"
+  | "lines"
+  | "lines.account"
+  | "lines.account.id"
+  | "lines.account.model"
+  | "lines.amount"
+  | "lines.amount.amount"
+  | "lines.amount.currency"
+  | "lines.description"
+  | "lines.side"
+  | "number"
+  | "status"
+  | "status.category"
+  | "status.state"
   | "id"
   | "owner"
   | "tags"
@@ -823,6 +1339,175 @@ export type NoteWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
+/** A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment. */
+export interface Order extends Envelope {
+  /** the Invoice raised for it, the Deal it came from */
+  about?: Ref[];
+  billing_address?: Address;
+  /** ISO 4217; every Money on the order uses it */
+  currency: string;
+  /** absent for a guest order; the snapshot fields below still say who bought */
+  customer?: Ref<"person" | "organization">;
+  /** the buyer's name as given at checkout */
+  customer_name?: Name;
+  discount_codes?: string[];
+  /** order-level discount */
+  discount_total?: Money;
+  /** the address the order confirmation went to */
+  email?: string;
+  fulfillment_status: "unfulfilled" | "partial" | "fulfilled";
+  lines: { amount: Money; description: string; discount?: Money; key: string; product?: Ref<"product">; quantity: string; sku?: string; tax_amount?: Money; unit_price: Money; }[];
+  /** the number the customer sees; unique in the workspace */
+  number?: string;
+  payment_status: "unpaid" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
+  phone?: string;
+  placed_at: string;
+  shipping_address?: Address;
+  /** the delivery option chosen at checkout, as text */
+  shipping_method?: string;
+  shipping_total?: Money;
+  /** draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled */
+  status: Status<"draft" | "open" | "completed" | "cancelled">;
+  /** the sum of lines.amount */
+  subtotal: Money;
+  tax_inclusive: boolean;
+  tax_total?: Money;
+  total: Money;
+}
+
+export type OrderInput = Omit<Order, EnvelopeKey> & InputEnvelope;
+
+export type OrderWherePath =
+  | "about"
+  | "about.id"
+  | "about.model"
+  | "billing_address"
+  | "billing_address.country"
+  | "billing_address.geo"
+  | "billing_address.geo.lat"
+  | "billing_address.geo.lon"
+  | "billing_address.kind"
+  | "billing_address.lines"
+  | "billing_address.locality"
+  | "billing_address.postal_code"
+  | "billing_address.primary"
+  | "billing_address.region"
+  | "currency"
+  | "customer"
+  | "customer.id"
+  | "customer.model"
+  | "customer_name"
+  | "customer_name.family"
+  | "customer_name.full"
+  | "customer_name.given"
+  | "customer_name.middle"
+  | "customer_name.nickname"
+  | "customer_name.prefix"
+  | "customer_name.suffix"
+  | "discount_codes"
+  | "discount_total"
+  | "discount_total.amount"
+  | "discount_total.currency"
+  | "email"
+  | "fulfillment_status"
+  | "lines"
+  | "lines.amount"
+  | "lines.amount.amount"
+  | "lines.amount.currency"
+  | "lines.description"
+  | "lines.discount"
+  | "lines.discount.amount"
+  | "lines.discount.currency"
+  | "lines.key"
+  | "lines.product"
+  | "lines.product.id"
+  | "lines.product.model"
+  | "lines.quantity"
+  | "lines.sku"
+  | "lines.tax_amount"
+  | "lines.tax_amount.amount"
+  | "lines.tax_amount.currency"
+  | "lines.unit_price"
+  | "lines.unit_price.amount"
+  | "lines.unit_price.currency"
+  | "number"
+  | "payment_status"
+  | "phone"
+  | "placed_at"
+  | "shipping_address"
+  | "shipping_address.country"
+  | "shipping_address.geo"
+  | "shipping_address.geo.lat"
+  | "shipping_address.geo.lon"
+  | "shipping_address.kind"
+  | "shipping_address.lines"
+  | "shipping_address.locality"
+  | "shipping_address.postal_code"
+  | "shipping_address.primary"
+  | "shipping_address.region"
+  | "shipping_method"
+  | "shipping_total"
+  | "shipping_total.amount"
+  | "shipping_total.currency"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "subtotal"
+  | "subtotal.amount"
+  | "subtotal.currency"
+  | "tax_inclusive"
+  | "tax_total"
+  | "tax_total.amount"
+  | "tax_total.currency"
+  | "total"
+  | "total.amount"
+  | "total.currency"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** Goods coming back from an Order: which lines, how many, why, and how far the return has got. The money going back is a Payment of kind refund. */
+export interface OrderReturn extends Envelope {
+  lines: { order_line: string; quantity: string; }[];
+  order: Ref<"order">;
+  reason?: string;
+  /** requested = asked for; open = approved, goods on their way; received = goods are back; cancelled = declined or withdrawn */
+  status: Status<"requested" | "open" | "received" | "cancelled">;
+}
+
+export type OrderReturnInput = Omit<OrderReturn, EnvelopeKey> & InputEnvelope;
+
+export type OrderReturnWherePath =
+  | "lines"
+  | "lines.order_line"
+  | "lines.quantity"
+  | "order"
+  | "order.id"
+  | "order.model"
+  | "reason"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
 /** A company, nonprofit, government body or household: a customer, a vendor, a partner or an account. The relationship to the workspace lives on Deals, Invoices, affiliations and tags, never on the Organization. */
 export interface Organization extends Envelope {
   /** kind billing, shipping, mailing, work or other */
@@ -882,6 +1567,10 @@ export type OrganizationWherePath =
 
 /** Money that moved against invoices: a customer paying us (receivable), us paying a vendor (payable), or a refund of either. */
 export interface Payment extends Envelope {
+  /** what the money was for when it is not an Invoice: the Order paid, the Return refunded */
+  about?: Ref[];
+  /** the bank, card or cash Account the money arrived in or left */
+  account?: Ref<"account">;
   amount: Money;
   applied?: { amount: Money; invoice: Ref<"invoice">; }[];
   counterparty: Ref<"organization" | "person">;
@@ -898,6 +1587,12 @@ export interface Payment extends Envelope {
 export type PaymentInput = Omit<Payment, EnvelopeKey> & InputEnvelope;
 
 export type PaymentWherePath =
+  | "about"
+  | "about.id"
+  | "about.model"
+  | "account"
+  | "account.id"
+  | "account.model"
   | "amount"
   | "amount.amount"
   | "amount.currency"
@@ -1209,6 +1904,42 @@ export type ProjectWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
+/** An ordered series of steps a Person goes through one at a time: an outbound cadence of emails, calls and tasks, a welcome series, a drip. Who is in it is Enrollment records. */
+export interface Sequence extends Envelope {
+  description?: string;
+  name: string;
+  status: Status<"draft" | "active" | "paused" | "archived">;
+  steps?: ({ campaign?: Ref<"campaign">; delay?: string; kind: "email" | "sms" | "call" | "task" | "wait" | "other"; name?: string; order: number; })[];
+}
+
+export type SequenceInput = Omit<Sequence, EnvelopeKey> & InputEnvelope;
+
+export type SequenceWherePath =
+  | "description"
+  | "name"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "steps"
+  | "steps.campaign"
+  | "steps.campaign.id"
+  | "steps.campaign.model"
+  | "steps.delay"
+  | "steps.kind"
+  | "steps.name"
+  | "steps.order"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
 /** A grant of read, and optionally comment, access to records, by ids or by filter, to someone outside the workspace: a link, an email, another workspace or the public. Compiles into Policies for a synthetic principal. */
 export interface Share extends Envelope {
   expires_at?: string;
@@ -1235,6 +1966,35 @@ export type ShareWherePath =
   | "status"
   | "status.category"
   | "status.state"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
+/** How many of one Product are on hand at one location. One record per Product per location; a Product with none is not tracked. */
+export interface StockLevel extends Envelope {
+  /** a warehouse, shop or stockroom, as a short stable name */
+  location: string;
+  product: Ref<"product">;
+  /** units on hand */
+  quantity: string;
+}
+
+export type StockLevelInput = Omit<StockLevel, EnvelopeKey> & InputEnvelope;
+
+export type StockLevelWherePath =
+  | "location"
+  | "product"
+  | "product.id"
+  | "product.model"
+  | "quantity"
   | "id"
   | "owner"
   | "tags"
@@ -1561,17 +2321,29 @@ export type WorkspaceWherePath =
   | `ext.${string}`;
 
 export interface ModelMap {
+  account: { record: Account; input: AccountInput; where: AccountWherePath };
+  audience: { record: Audience; input: AudienceInput; where: AudienceWherePath };
+  audience_member: { record: AudienceMember; input: AudienceMemberInput; where: AudienceMemberWherePath };
+  bank_transaction: { record: BankTransaction; input: BankTransactionInput; where: BankTransactionWherePath };
+  campaign: { record: Campaign; input: CampaignInput; where: CampaignWherePath };
   collection: { record: Collection; input: CollectionInput; where: CollectionWherePath };
+  consent: { record: Consent; input: ConsentInput; where: ConsentWherePath };
   deal: { record: Deal; input: DealInput; where: DealWherePath };
   document: { record: Document; input: DocumentInput; where: DocumentWherePath };
+  enrollment: { record: Enrollment; input: EnrollmentInput; where: EnrollmentWherePath };
   event: { record: Event; input: EventInput; where: EventWherePath };
+  expense: { record: Expense; input: ExpenseInput; where: ExpenseWherePath };
   file: { record: File; input: FileInput; where: FileWherePath };
+  fulfillment: { record: Fulfillment; input: FulfillmentInput; where: FulfillmentWherePath };
   identity: { record: Identity; input: IdentityInput; where: IdentityWherePath };
   import_run: { record: ImportRun; input: ImportRunInput; where: ImportRunWherePath };
   invoice: { record: Invoice; input: InvoiceInput; where: InvoiceWherePath };
+  journal_entry: { record: JournalEntry; input: JournalEntryInput; where: JournalEntryWherePath };
   member: { record: Member; input: MemberInput; where: MemberWherePath };
   message: { record: Message; input: MessageInput; where: MessageWherePath };
   note: { record: Note; input: NoteInput; where: NoteWherePath };
+  order: { record: Order; input: OrderInput; where: OrderWherePath };
+  order_return: { record: OrderReturn; input: OrderReturnInput; where: OrderReturnWherePath };
   organization: { record: Organization; input: OrganizationInput; where: OrganizationWherePath };
   payment: { record: Payment; input: PaymentInput; where: PaymentWherePath };
   person: { record: Person; input: PersonInput; where: PersonWherePath };
@@ -1580,7 +2352,9 @@ export interface ModelMap {
   price: { record: Price; input: PriceInput; where: PriceWherePath };
   product: { record: Product; input: ProductInput; where: ProductWherePath };
   project: { record: Project; input: ProjectInput; where: ProjectWherePath };
+  sequence: { record: Sequence; input: SequenceInput; where: SequenceWherePath };
   share: { record: Share; input: ShareInput; where: ShareWherePath };
+  stock_level: { record: StockLevel; input: StockLevelInput; where: StockLevelWherePath };
   subscription: { record: Subscription; input: SubscriptionInput; where: SubscriptionWherePath };
   tag: { record: Tag; input: TagInput; where: TagWherePath };
   task: { record: Task; input: TaskInput; where: TaskWherePath };
@@ -1591,17 +2365,29 @@ export interface ModelMap {
 }
 
 export const modelNames = [
+  "account",
+  "audience",
+  "audience_member",
+  "bank_transaction",
+  "campaign",
   "collection",
+  "consent",
   "deal",
   "document",
+  "enrollment",
   "event",
+  "expense",
   "file",
+  "fulfillment",
   "identity",
   "import_run",
   "invoice",
+  "journal_entry",
   "member",
   "message",
   "note",
+  "order",
+  "order_return",
   "organization",
   "payment",
   "person",
@@ -1610,7 +2396,9 @@ export const modelNames = [
   "price",
   "product",
   "project",
+  "sequence",
   "share",
+  "stock_level",
   "subscription",
   "tag",
   "task",

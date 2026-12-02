@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:postware:accounting:bank_transaction",
+  "title": "Bank transaction",
+  "description": "One line of a bank or card statement, as the bank reported it: the date, the amount, which way the money moved, and what the bank called it. Matching it to a Payment, an Expense or a JournalEntry is reconciliation.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID; generated when absent"
+    },
+    "model": {
+      "type": "string",
+      "description": "name@version",
+      "readOnly": true
+    },
+    "workspace": {
+      "type": "string",
+      "description": "the Workspace record id",
+      "readOnly": true
+    },
+    "revision": {
+      "type": "integer",
+      "description": "optimistic concurrency with If-Match",
+      "readOnly": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "created_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind: member|person|share|system, id}",
+      "readOnly": true
+    },
+    "updated_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind, id}",
+      "readOnly": true
+    },
+    "owner": {
+      "type": "string",
+      "description": "Member id, the accountable operator"
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Identifier"
+      },
+      "description": "Identifier[]: the crosswalk"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+      },
+      "description": "tag slugs, `namespace:slug` form"
+    },
+    "ext": {
+      "type": "object",
+      "description": "declared extensions only"
+    },
+    "source": {
+      "type": "object",
+      "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "soft delete",
+      "readOnly": true
+    },
+    "account": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "account"
+      ],
+      "description": "the bank or card Account the statement belongs to"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "the date the bank booked it"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date",
+      "description": "the date it happened, when the bank gives one that differs"
+    },
+    "amount": {
+      "$ref": "#/$defs/Money",
+      "description": "always positive"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "in",
+        "out"
+      ],
+      "description": "in = money arriving in the Account; out = money leaving it"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the text on the statement"
+    },
+    "counterparty_name": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the payer or payee as the bank names it"
+    },
+    "status": {
+      "$ref": "#/$defs/Status",
+      "x-categories": [
+        "unmatched",
+        "matched",
+        "excluded"
+      ],
+      "default": {
+        "category": "unmatched"
+      }
+    },
+    "matched": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Ref",
+        "x-to": [
+          "payment",
+          "expense",
+          "journal_entry"
+        ]
+      },
+      "description": "the records that explain this line"
+    }
+  },
+  "required": [
+    "id",
+    "model",
+    "workspace",
+    "revision",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "updated_by",
+    "account",
+    "date",
+    "amount",
+    "direction",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-model": {
+    "name": "bank_transaction",
+    "version": 1,
+    "group": "accounting",
+    "identity": [
+      [
+        "identifiers"
+      ]
+    ],
+    "status_categories": [
+      "unmatched",
+      "matched",
+      "excluded"
+    ],
+    "sensitivity": {},
+    "events": [
+      {
+        "field": "status.category",
+        "to": "matched",
+        "name": "bank_transaction.matched"
+      }
+    ],
+    "agent_context": "BankTransaction is the bank's record, not yours: import it, never edit its amount or date. Dedupe by the bank's\nown id in identifiers, which is what stops a re-import doubling the statement. amount is always positive and\ndirection says whether money came in or went out of the Account. Reconciling is finding the Payment, Expense or\nJournalEntry that explains the line, putting it in matched and setting status matched; excluded is for a line\nthat needs no match, such as a duplicate the bank later reversed. The one mistake: creating a Payment or an\nExpense for a line without first querying for the one that already exists."
+  },
+  "$defs": {
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Principal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "member",
+            "person",
+            "share",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "primary": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "system",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace)."
+    },
+    "Money": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false
+    },
+    "Status": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "additionalProperties": false,
+      "description": "category is the standard (validated per model); state is the workspace's own label."
+    }
+  }
+}

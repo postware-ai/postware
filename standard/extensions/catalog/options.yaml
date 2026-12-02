@@ -1,0 +1,9 @@
+# Published extension declarations for Products beyond the core catalogue entry. URN urn:postware:ext:catalog:<name>;
+# stored at ext.catalog.<name>.
+
+- model: product
+  namespace: catalog
+  name: options
+  type: object
+  description: "What sets a variant apart from the other variants of its parent: an object of option names and values, e.g. { size: M, colour: navy }."
+  index: false

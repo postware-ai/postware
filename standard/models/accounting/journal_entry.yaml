@@ -1,0 +1,37 @@
+urn: urn:postware:accounting:journal_entry
+name: journal_entry
+title: Journal entry
+version: 1
+group: accounting
+description: "A dated set of debits and credits to Accounts that add up to the same amount: the unit the ledger is made of. Posted entries are the books; an Account's balance is the sum of its lines."
+agent_context: |
+  Every line has an Account, a side and a positive amount; a negative amount is never used, the side says which
+  way. A posted entry must balance: debits equal credits, in one currency, with at least two lines, and the server
+  refuses one that does not. Assets and expenses grow on the debit side; liabilities, equity and income on the
+  credit side. Create as draft, then set posted. To correct a posted entry, post a reversing entry and a new one;
+  void is for an entry that should never have existed. Use about to name the Invoice, Payment or Expense an entry
+  records. When importing from a source with signed amounts, positive is debit. Dedupe by identifier, then by
+  number. The one mistake: editing the lines of a posted entry.
+identity:
+  - [identifiers]
+  - [number]
+status:
+  categories: [draft, posted, void]
+fields:
+  date:        { type: date, required: true, index: true, description: the day the entry takes effect in the books }
+  number:      { type: string, index: true }
+  description: { type: text }
+  status:      { type: Status, required: true, default: { category: draft } }
+  lines:
+    type: object
+    list: true
+    required: true
+    fields:
+      account:     { type: ref, to: [account], required: true }
+      side:        { type: enum, values: [debit, credit], required: true }
+      amount:      { type: Money, required: true, description: always positive }
+      description: { type: string }
+  about:       { type: ref, to: any, list: true, description: "the Invoice, Payment or Expense this entry records" }
+events:
+  - { field: status.category, to: posted, name: journal_entry.posted }
+  - { field: status.category, to: void, name: journal_entry.voided }

@@ -2,7 +2,7 @@
 
 The accounts, permissions, sharing and labels every workspace has. Included in every workspace.
 
-Packs are versioned with the standard, currently 0.1.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.2.0. Each model below has its own version.
 
 ## Models
 

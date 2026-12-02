@@ -1,12 +1,60 @@
 {
   "models": [
     {
+      "name": "account",
+      "title": "Account",
+      "pack": "accounting",
+      "version": 1,
+      "urn": "urn:postware:accounting:account",
+      "description": "One line of the chart of accounts: a bank account, receivables, sales, rent, and so on, in one of the five classes of bookkeeping."
+    },
+    {
+      "name": "audience",
+      "title": "Audience",
+      "pack": "marketing",
+      "version": 1,
+      "urn": "urn:postware:marketing:audience",
+      "description": "A named group of People that Campaigns are sent to: a list, a segment, or a topic people can opt in to or out of."
+    },
+    {
+      "name": "audience_member",
+      "title": "Audience member",
+      "pack": "marketing",
+      "version": 1,
+      "urn": "urn:postware:marketing:audience_member",
+      "description": "One Person's place in one Audience, with the time they joined."
+    },
+    {
+      "name": "bank_transaction",
+      "title": "Bank transaction",
+      "pack": "accounting",
+      "version": 1,
+      "urn": "urn:postware:accounting:bank_transaction",
+      "description": "One line of a bank or card statement, as the bank reported it: the date, the amount, which way the money moved, and what the bank called it."
+    },
+    {
+      "name": "campaign",
+      "title": "Campaign",
+      "pack": "marketing",
+      "version": 1,
+      "urn": "urn:postware:marketing:campaign",
+      "description": "One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence."
+    },
+    {
       "name": "collection",
       "title": "Collection",
       "pack": "content",
       "version": 1,
       "urn": "urn:postware:content:collection",
       "description": "A set of Documents published together: a site, a blog, a docs tree, a changelog or a help centre, with a slug and a public flag that publishes its published Documents."
+    },
+    {
+      "name": "consent",
+      "title": "Consent",
+      "pack": "marketing",
+      "version": 1,
+      "urn": "urn:postware:marketing:consent",
+      "description": "Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out."
     },
     {
       "name": "deal",
@@ -25,6 +73,14 @@
       "description": "One piece of content in a Collection: a page, a post, a docs article, a changelog entry or a help article, in Markdown, with a status from draft to published, authors, SEO metadata and an optional parent for hierarchies."
     },
     {
+      "name": "enrollment",
+      "title": "Enrollment",
+      "pack": "marketing",
+      "version": 1,
+      "urn": "urn:postware:marketing:enrollment",
+      "description": "One Person's run through one Sequence: when they entered, where it stands, and when and how it ended."
+    },
+    {
       "name": "event",
       "title": "Event",
       "pack": "core",
@@ -33,12 +89,28 @@
       "description": "A scheduled block of time: a meeting, a call, an appointment, a reminder."
     },
     {
+      "name": "expense",
+      "title": "Expense",
+      "pack": "accounting",
+      "version": 1,
+      "urn": "urn:postware:accounting:expense",
+      "description": "Money already spent: a card purchase, a cash payment, something a person paid out of pocket."
+    },
+    {
       "name": "file",
       "title": "File",
       "pack": "core",
       "version": 1,
       "urn": "urn:postware:core:file",
       "description": "Stored or referenced binary content with a name and a type."
+    },
+    {
+      "name": "fulfillment",
+      "title": "Fulfillment",
+      "pack": "orders",
+      "version": 1,
+      "urn": "urn:postware:orders:fulfillment",
+      "description": "One delivery of some or all of an Order's lines: a shipment with a carrier and a tracking number, a pickup, a local delivery or a digital delivery."
     },
     {
       "name": "identity",
@@ -65,6 +137,14 @@
       "description": "A statement of money owed for goods or services: receivable when we issued it, payable when we received it (a bill)."
     },
     {
+      "name": "journal_entry",
+      "title": "Journal entry",
+      "pack": "accounting",
+      "version": 1,
+      "urn": "urn:postware:accounting:journal_entry",
+      "description": "A dated set of debits and credits to Accounts that add up to the same amount: the unit the ledger is made of."
+    },
+    {
       "name": "member",
       "title": "Member",
       "pack": "system",
@@ -87,6 +167,14 @@
       "version": 1,
       "urn": "urn:postware:core:note",
       "description": "Free text about one or more records: an internal note, a comment, a meeting summary."
+    },
+    {
+      "name": "order",
+      "title": "Order",
+      "pack": "orders",
+      "version": 1,
+      "urn": "urn:postware:orders:order",
+      "description": "A customer's purchase: what was bought, at what price, where it goes, and how far along it is."
     },
     {
       "name": "organization",
@@ -153,12 +241,36 @@
       "description": "A container of work with a lifecycle: planned, active, paused, done or cancelled."
     },
     {
+      "name": "order_return",
+      "title": "Return",
+      "pack": "orders",
+      "version": 1,
+      "urn": "urn:postware:orders:order_return",
+      "description": "Goods coming back from an Order: which lines, how many, why, and how far the return has got."
+    },
+    {
+      "name": "sequence",
+      "title": "Sequence",
+      "pack": "marketing",
+      "version": 1,
+      "urn": "urn:postware:marketing:sequence",
+      "description": "An ordered series of steps a Person goes through one at a time: an outbound cadence of emails, calls and tasks, a welcome series, a drip."
+    },
+    {
       "name": "share",
       "title": "Share",
       "pack": "system",
       "version": 1,
       "urn": "urn:postware:system:share",
       "description": "A grant of read, and optionally comment, access to records, by ids or by filter, to someone outside the workspace: a link, an email, another workspace or the public."
+    },
+    {
+      "name": "stock_level",
+      "title": "Stock level",
+      "pack": "orders",
+      "version": 1,
+      "urn": "urn:postware:orders:stock_level",
+      "description": "How many of one Product are on hand at one location."
     },
     {
       "name": "subscription",
@@ -259,6 +371,19 @@
       ]
     },
     {
+      "name": "marketing",
+      "label": "Marketing",
+      "description": "Audiences and who is in them, consent to be contacted, campaigns, and sequences with the people going through them.",
+      "models": [
+        "audience",
+        "audience_member",
+        "campaign",
+        "consent",
+        "enrollment",
+        "sequence"
+      ]
+    },
+    {
       "name": "billing",
       "label": "Billing",
       "description": "Prices, subscriptions, invoices, payments and tax rates.",
@@ -268,6 +393,28 @@
         "price",
         "subscription",
         "tax_rate"
+      ]
+    },
+    {
+      "name": "accounting",
+      "label": "Accounting",
+      "description": "The chart of accounts, journal entries, expenses and bank transactions. A bill is a payable Invoice in the Billing pack.",
+      "models": [
+        "account",
+        "bank_transaction",
+        "expense",
+        "journal_entry"
+      ]
+    },
+    {
+      "name": "orders",
+      "label": "Orders",
+      "description": "Orders, the fulfillments that deliver them, returns and stock levels.",
+      "models": [
+        "fulfillment",
+        "order",
+        "order_return",
+        "stock_level"
       ]
     },
     {
@@ -288,5 +435,5 @@
       ]
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

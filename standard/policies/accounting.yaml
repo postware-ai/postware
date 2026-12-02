@@ -1,0 +1,7 @@
+# Default policies of the accounting pack: none.
+#
+# Accounts, JournalEntries, Expenses and BankTransactions are the books of the business. End users,
+# guests and the public never read them unless a workspace adds a policy or a Share. The file exists
+# so every pack has one and the compiler emits standard/dist/policies/accounting.json.
+
+[]

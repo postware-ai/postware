@@ -466,3 +466,154 @@
   model: deal
   record: { $fixture: deal-lumen-pro }
   allowed: true
+
+# ---------------------------------------------------------------- marketing
+- name: end user reads its own consent
+  pack: marketing
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: read
+  model: consent
+  record: { $fixture: consent-ada-email }
+  allowed: true
+
+- name: end user does not read another person's consent
+  pack: marketing
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: read
+  model: consent
+  record: { $fixture: consent-rafael-newsletter }
+  allowed: false
+
+- name: end user unsubscribes itself
+  pack: marketing
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: update
+  model: consent
+  record: { $fixture: consent-ada-email }
+  patch: { status: { category: unsubscribed }, reason: user_request, opted_out_at: "2026-11-02T08:15:00Z", method: preference_page }
+  allowed: true
+
+- name: end user does not move its consent to another audience
+  pack: marketing
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: update
+  model: consent
+  record: { $fixture: consent-ada-email }
+  patch: { audience: { model: audience, $fixture: aud-newsletter } }
+  allowed: false
+
+- name: end user does not resubscribe someone else
+  pack: marketing
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: update
+  model: consent
+  record: { $fixture: consent-rafael-newsletter }
+  patch: { status: { category: subscribed } }
+  allowed: false
+
+- name: end user does not read the audiences it is in
+  pack: marketing
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: read
+  model: audience
+  record: { $fixture: aud-newsletter }
+  allowed: false
+
+- name: the public does not read a campaign
+  pack: marketing
+  principal: { kind: public }
+  action: read
+  model: campaign
+  record: { $fixture: camp-october-notes }
+  allowed: false
+
+# ---------------------------------------------------------------- accounting
+- name: end user does not read the chart of accounts
+  pack: accounting
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: read
+  model: account
+  record: { $fixture: acct-bank }
+  allowed: false
+
+- name: end user does not read an expense it incurred
+  pack: accounting
+  principal: { kind: end_user, person: { $fixture: person-dara } }
+  action: read
+  model: expense
+  record: { $fixture: exp-train }
+  allowed: false
+
+# ---------------------------------------------------------------- orders
+- name: end user reads its own order
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: order
+  record: { $fixture: order-1001 }
+  allowed: true
+
+- name: end user reads an order placed by its organization
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-ada } }
+  action: read
+  model: order
+  record: { $fixture: order-1002 }
+  allowed: true
+
+- name: end user does not read another customer's order
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: order
+  record: { $fixture: order-1002 }
+  allowed: false
+
+- name: end user does not read a guest order
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: order
+  record: { $fixture: order-guest }
+  allowed: false
+
+- name: end user reads where its own order has got to
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: fulfillment
+  record: { $fixture: ful-1001-a }
+  allowed: true
+
+- name: end user does not read the fulfillment of someone else's order
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: fulfillment
+  record: { $fixture: ful-1002 }
+  allowed: false
+
+- name: end user reads its own return
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: order_return
+  record: { $fixture: ret-1001 }
+  allowed: true
+
+- name: end user does not cancel its own order
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: update
+  model: order
+  record: { $fixture: order-1001 }
+  patch: { status: { category: cancelled } }
+  allowed: false
+
+- name: end user does not read stock levels
+  pack: orders
+  principal: { kind: end_user, person: { $fixture: person-rafael } }
+  action: read
+  model: stock_level
+  record: { $fixture: stock-token-default }
+  allowed: false

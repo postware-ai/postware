@@ -250,6 +250,84 @@ Base: `{API_BASE_URL}/w/{ws}`. JSON everywhere; `Authorization: Bearer <token>` 
 | `DELETE` | `/v1/pipeline/{id}` | Delete a Pipeline (soft) |
 | `GET` | `/v1/pipeline/{id}/history` | Revisions of a Pipeline from the audit log |
 
+## Audience
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/audience` | List Audience records |
+| `POST` | `/v1/audience` | Create an Audience |
+| `POST` | `/v1/audience/query` | Query Audience records |
+| `POST` | `/v1/audience/upsert` | Create or update an Audience by identity rules |
+| `GET` | `/v1/audience/{id}` | Get an Audience |
+| `PATCH` | `/v1/audience/{id}` | Update an Audience |
+| `DELETE` | `/v1/audience/{id}` | Delete an Audience (soft) |
+| `GET` | `/v1/audience/{id}/history` | Revisions of an Audience from the audit log |
+
+## Audience member
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/audience_member` | List Audience member records |
+| `POST` | `/v1/audience_member` | Create an Audience member |
+| `POST` | `/v1/audience_member/query` | Query Audience member records |
+| `POST` | `/v1/audience_member/upsert` | Create or update an Audience member by identity rules |
+| `GET` | `/v1/audience_member/{id}` | Get an Audience member |
+| `PATCH` | `/v1/audience_member/{id}` | Update an Audience member |
+| `DELETE` | `/v1/audience_member/{id}` | Delete an Audience member (soft) |
+| `GET` | `/v1/audience_member/{id}/history` | Revisions of an Audience member from the audit log |
+
+## Campaign
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/campaign` | List Campaign records |
+| `POST` | `/v1/campaign` | Create a Campaign |
+| `POST` | `/v1/campaign/query` | Query Campaign records |
+| `POST` | `/v1/campaign/upsert` | Create or update a Campaign by identity rules |
+| `GET` | `/v1/campaign/{id}` | Get a Campaign |
+| `PATCH` | `/v1/campaign/{id}` | Update a Campaign |
+| `DELETE` | `/v1/campaign/{id}` | Delete a Campaign (soft) |
+| `GET` | `/v1/campaign/{id}/history` | Revisions of a Campaign from the audit log |
+
+## Consent
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/consent` | List Consent records |
+| `POST` | `/v1/consent` | Create a Consent |
+| `POST` | `/v1/consent/query` | Query Consent records |
+| `POST` | `/v1/consent/upsert` | Create or update a Consent by identity rules |
+| `GET` | `/v1/consent/{id}` | Get a Consent |
+| `PATCH` | `/v1/consent/{id}` | Update a Consent |
+| `DELETE` | `/v1/consent/{id}` | Delete a Consent (soft) |
+| `GET` | `/v1/consent/{id}/history` | Revisions of a Consent from the audit log |
+
+## Enrollment
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/enrollment` | List Enrollment records |
+| `POST` | `/v1/enrollment` | Create an Enrollment |
+| `POST` | `/v1/enrollment/query` | Query Enrollment records |
+| `POST` | `/v1/enrollment/upsert` | Create or update an Enrollment by identity rules |
+| `GET` | `/v1/enrollment/{id}` | Get an Enrollment |
+| `PATCH` | `/v1/enrollment/{id}` | Update an Enrollment |
+| `DELETE` | `/v1/enrollment/{id}` | Delete an Enrollment (soft) |
+| `GET` | `/v1/enrollment/{id}/history` | Revisions of an Enrollment from the audit log |
+
+## Sequence
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/sequence` | List Sequence records |
+| `POST` | `/v1/sequence` | Create a Sequence |
+| `POST` | `/v1/sequence/query` | Query Sequence records |
+| `POST` | `/v1/sequence/upsert` | Create or update a Sequence by identity rules |
+| `GET` | `/v1/sequence/{id}` | Get a Sequence |
+| `PATCH` | `/v1/sequence/{id}` | Update a Sequence |
+| `DELETE` | `/v1/sequence/{id}` | Delete a Sequence (soft) |
+| `GET` | `/v1/sequence/{id}/history` | Revisions of a Sequence from the audit log |
+
 ## Invoice
 
 | Method | Path | Does |
@@ -314,6 +392,110 @@ Base: `{API_BASE_URL}/w/{ws}`. JSON everywhere; `Authorization: Bearer <token>` 
 | `PATCH` | `/v1/tax_rate/{id}` | Update a Tax rate |
 | `DELETE` | `/v1/tax_rate/{id}` | Delete a Tax rate (soft) |
 | `GET` | `/v1/tax_rate/{id}/history` | Revisions of a Tax rate from the audit log |
+
+## Account
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/account` | List Account records |
+| `POST` | `/v1/account` | Create an Account |
+| `POST` | `/v1/account/query` | Query Account records |
+| `POST` | `/v1/account/upsert` | Create or update an Account by identity rules |
+| `GET` | `/v1/account/{id}` | Get an Account |
+| `PATCH` | `/v1/account/{id}` | Update an Account |
+| `DELETE` | `/v1/account/{id}` | Delete an Account (soft) |
+| `GET` | `/v1/account/{id}/history` | Revisions of an Account from the audit log |
+
+## Bank transaction
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/bank_transaction` | List Bank transaction records |
+| `POST` | `/v1/bank_transaction` | Create a Bank transaction |
+| `POST` | `/v1/bank_transaction/query` | Query Bank transaction records |
+| `POST` | `/v1/bank_transaction/upsert` | Create or update a Bank transaction by identity rules |
+| `GET` | `/v1/bank_transaction/{id}` | Get a Bank transaction |
+| `PATCH` | `/v1/bank_transaction/{id}` | Update a Bank transaction |
+| `DELETE` | `/v1/bank_transaction/{id}` | Delete a Bank transaction (soft) |
+| `GET` | `/v1/bank_transaction/{id}/history` | Revisions of a Bank transaction from the audit log |
+
+## Expense
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/expense` | List Expense records |
+| `POST` | `/v1/expense` | Create an Expense |
+| `POST` | `/v1/expense/query` | Query Expense records |
+| `POST` | `/v1/expense/upsert` | Create or update an Expense by identity rules |
+| `GET` | `/v1/expense/{id}` | Get an Expense |
+| `PATCH` | `/v1/expense/{id}` | Update an Expense |
+| `DELETE` | `/v1/expense/{id}` | Delete an Expense (soft) |
+| `GET` | `/v1/expense/{id}/history` | Revisions of an Expense from the audit log |
+
+## Journal entry
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/journal_entry` | List Journal entry records |
+| `POST` | `/v1/journal_entry` | Create a Journal entry |
+| `POST` | `/v1/journal_entry/query` | Query Journal entry records |
+| `POST` | `/v1/journal_entry/upsert` | Create or update a Journal entry by identity rules |
+| `GET` | `/v1/journal_entry/{id}` | Get a Journal entry |
+| `PATCH` | `/v1/journal_entry/{id}` | Update a Journal entry |
+| `DELETE` | `/v1/journal_entry/{id}` | Delete a Journal entry (soft) |
+| `GET` | `/v1/journal_entry/{id}/history` | Revisions of a Journal entry from the audit log |
+
+## Fulfillment
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/fulfillment` | List Fulfillment records |
+| `POST` | `/v1/fulfillment` | Create a Fulfillment |
+| `POST` | `/v1/fulfillment/query` | Query Fulfillment records |
+| `POST` | `/v1/fulfillment/upsert` | Create or update a Fulfillment by identity rules |
+| `GET` | `/v1/fulfillment/{id}` | Get a Fulfillment |
+| `PATCH` | `/v1/fulfillment/{id}` | Update a Fulfillment |
+| `DELETE` | `/v1/fulfillment/{id}` | Delete a Fulfillment (soft) |
+| `GET` | `/v1/fulfillment/{id}/history` | Revisions of a Fulfillment from the audit log |
+
+## Order
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/order` | List Order records |
+| `POST` | `/v1/order` | Create an Order |
+| `POST` | `/v1/order/query` | Query Order records |
+| `POST` | `/v1/order/upsert` | Create or update an Order by identity rules |
+| `GET` | `/v1/order/{id}` | Get an Order |
+| `PATCH` | `/v1/order/{id}` | Update an Order |
+| `DELETE` | `/v1/order/{id}` | Delete an Order (soft) |
+| `GET` | `/v1/order/{id}/history` | Revisions of an Order from the audit log |
+
+## Return
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/order_return` | List Return records |
+| `POST` | `/v1/order_return` | Create a Return |
+| `POST` | `/v1/order_return/query` | Query Return records |
+| `POST` | `/v1/order_return/upsert` | Create or update a Return by identity rules |
+| `GET` | `/v1/order_return/{id}` | Get a Return |
+| `PATCH` | `/v1/order_return/{id}` | Update a Return |
+| `DELETE` | `/v1/order_return/{id}` | Delete a Return (soft) |
+| `GET` | `/v1/order_return/{id}/history` | Revisions of a Return from the audit log |
+
+## Stock level
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/stock_level` | List Stock level records |
+| `POST` | `/v1/stock_level` | Create a Stock level |
+| `POST` | `/v1/stock_level/query` | Query Stock level records |
+| `POST` | `/v1/stock_level/upsert` | Create or update a Stock level by identity rules |
+| `GET` | `/v1/stock_level/{id}` | Get a Stock level |
+| `PATCH` | `/v1/stock_level/{id}` | Update a Stock level |
+| `DELETE` | `/v1/stock_level/{id}` | Delete a Stock level (soft) |
+| `GET` | `/v1/stock_level/{id}/history` | Revisions of a Stock level from the audit log |
 
 ## Ticket
 

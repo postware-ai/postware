@@ -1,0 +1,61 @@
+urn: urn:postware:orders:order
+name: order
+title: Order
+version: 1
+group: orders
+description: "A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment."
+agent_context: |
+  Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is
+  Payments whose about holds the Order (a refund is a Payment of kind refund). Lines snapshot the description, sku
+  and price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which
+  Fulfillment and Return lines point at. subtotal is the sum of lines.amount; total is subtotal minus
+  discount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three
+  statuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which
+  must be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting
+  payment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true.
+identity:
+  - [identifiers]
+  - [number]
+status:
+  categories: [draft, open, completed, cancelled]
+fields:
+  number:             { type: string, index: true, description: "the number the customer sees; unique in the workspace" }
+  customer:           { type: ref, to: [person, organization], description: "absent for a guest order; the snapshot fields below still say who bought" }
+  customer_name:      { type: Name, description: the buyer's name as given at checkout }
+  email:              { type: string, description: the address the order confirmation went to }
+  phone:              { type: string }
+  billing_address:    { type: Address }
+  shipping_address:   { type: Address }
+  placed_at:          { type: datetime, required: true, index: true }
+  status:             { type: Status, required: true, default: { category: open }, description: "draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled" }
+  payment_status:     { type: enum, values: [unpaid, authorized, partially_paid, paid, partially_refunded, refunded, voided], required: true, default: unpaid }
+  fulfillment_status: { type: enum, values: [unfulfilled, partial, fulfilled], required: true, default: unfulfilled }
+  currency:           { type: string, required: true, pattern: "^[A-Z]{3}$", description: "ISO 4217; every Money on the order uses it" }
+  tax_inclusive:      { type: bool, required: true, default: false }
+  lines:
+    type: object
+    list: true
+    required: true
+    fields:
+      key:         { type: string, required: true, description: "stable within the order; referenced by Fulfillment and Return lines" }
+      product:     { type: ref, to: [product], description: "one Product per sku; absent for a custom line or a product since removed" }
+      description: { type: string, required: true, description: the product name as sold }
+      sku:         { type: string }
+      quantity:    { type: decimal, required: true, default: "1" }
+      unit_price:  { type: Money, required: true }
+      discount:    { type: Money, description: line-level discount already deducted from amount }
+      tax_amount:  { type: Money }
+      amount:      { type: Money, required: true, description: "the line total as sold: normally quantity times unit_price minus discount, including tax only when tax_inclusive" }
+  subtotal:           { type: Money, required: true, description: the sum of lines.amount }
+  discount_total:     { type: Money, description: order-level discount }
+  shipping_total:     { type: Money }
+  tax_total:          { type: Money }
+  total:              { type: Money, required: true }
+  discount_codes:     { type: string, list: true }
+  shipping_method:    { type: string, description: "the delivery option chosen at checkout, as text" }
+  about:              { type: ref, to: any, list: true, description: "the Invoice raised for it, the Deal it came from" }
+events:
+  - { field: status.category, to: completed, name: order.completed }
+  - { field: status.category, to: cancelled, name: order.cancelled }
+  - { field: payment_status, to: paid, name: order.paid }
+  - { field: fulfillment_status, to: fulfilled, name: order.fulfilled }

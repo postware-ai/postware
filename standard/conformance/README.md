@@ -4,7 +4,7 @@ How an implementation proves it follows the standard: load the fixtures through 
 
 ## Fixtures (`fixtures/<pack>.jsonl`)
 
-One file per pack (`system`, `core`, `crm`, `billing`, `support`, `content`), one JSON record per line. Records are written **without the envelope**: the engine adds `id`, `model@version`, `workspace`, `revision`, timestamps and principals. Two keys are added for the loader:
+One file per pack (`system`, `core`, `crm`, `marketing`, `billing`, `accounting`, `orders`, `support`, `content`), one JSON record per line. Records are written **without the envelope**: the engine adds `id`, `model@version`, `workspace`, `revision`, timestamps and principals. Two keys are added for the loader:
 
 - `model`: the bare model name of the record (`"person"`), since a pack file mixes models.
 - `$fixture`: a key unique across all fixture files (`"person-ada"`), so other records can reference this one.
@@ -41,6 +41,9 @@ Each file is a YAML list of cases. Every case has a `name`; the other keys depen
 | `ref_model_not_allowed` | a reference to a model outside the field's `to` list |
 | `unknown_field` | a field the model does not declare |
 | `extension_undeclared` | an `ext.<ns>.<name>` nobody declared |
+| `total_mismatch` | amounts that must agree do not: an Invoice's totals, or the debits and credits of a posted JournalEntry |
+| `currency_mismatch` | a Money in another currency than the record's |
+| `not_positive` | an amount that is always positive (a JournalEntry line) is zero or negative |
 
 ### `identity.yaml`
 

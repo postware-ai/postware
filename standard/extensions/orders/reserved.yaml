@@ -1,0 +1,10 @@
+# Published extension declarations of the orders pack: attributes that only some shop platforms carry, or
+# that only a business with several channels or warehouses needs.
+# URN urn:postware:ext:orders:<name>; stored at ext.orders.<name>.
+
+- model: stock_level
+  namespace: orders
+  name: reserved
+  type: decimal
+  description: "Units on hand that are already promised to Orders not yet shipped. Available to sell is quantity minus this."
+  index: false

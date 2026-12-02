@@ -1,0 +1,11 @@
+# Published extension declarations of the marketing pack: attributes that only some marketing tools carry.
+# URN urn:postware:ext:marketing:<name>; stored at ext.marketing.<name> and filtered with
+# { "ext.marketing.<name>": ... }. One entry per model the extension applies to.
+
+- model: message
+  namespace: marketing
+  name: bounce
+  type: enum
+  description: "Why an outbound message was not delivered: hard = the address is permanently unreachable, which also calls for a Consent with status suppressed; soft = a temporary failure."
+  enum: [hard, soft]
+  index: true

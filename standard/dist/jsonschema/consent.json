@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:postware:marketing:consent",
+  "title": "Consent",
+  "description": "Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. An unsubscribe, a hard bounce and a spam complaint are all Consents.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID; generated when absent"
+    },
+    "model": {
+      "type": "string",
+      "description": "name@version",
+      "readOnly": true
+    },
+    "workspace": {
+      "type": "string",
+      "description": "the Workspace record id",
+      "readOnly": true
+    },
+    "revision": {
+      "type": "integer",
+      "description": "optimistic concurrency with If-Match",
+      "readOnly": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "created_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind: member|person|share|system, id}",
+      "readOnly": true
+    },
+    "updated_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind, id}",
+      "readOnly": true
+    },
+    "owner": {
+      "type": "string",
+      "description": "Member id, the accountable operator"
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Identifier"
+      },
+      "description": "Identifier[]: the crosswalk"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+      },
+      "description": "tag slugs, `namespace:slug` form"
+    },
+    "ext": {
+      "type": "object",
+      "description": "declared extensions only"
+    },
+    "source": {
+      "type": "object",
+      "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "soft delete",
+      "readOnly": true
+    },
+    "person": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "person"
+      ]
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "email",
+        "sms",
+        "push",
+        "whatsapp",
+        "other"
+      ],
+      "default": "email"
+    },
+    "address": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the email address or phone number the consent covers, as given; absent means every address of the Person on this channel"
+    },
+    "audience": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "audience"
+      ],
+      "description": "the scope; absent means every send on this channel"
+    },
+    "status": {
+      "$ref": "#/$defs/Status",
+      "x-categories": [
+        "subscribed",
+        "unsubscribed",
+        "pending",
+        "suppressed"
+      ],
+      "description": "subscribed = may be sent to; pending = asked to confirm and has not yet; unsubscribed = opted out; suppressed = must not be sent to for the reason given"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "user_request",
+        "hard_bounce",
+        "complaint",
+        "invalid_address",
+        "admin",
+        "other"
+      ],
+      "description": "why the status is unsubscribed or suppressed"
+    },
+    "opted_in_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "opted_out_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "form",
+        "import",
+        "api",
+        "manual",
+        "automation",
+        "integration",
+        "preference_page",
+        "message_link",
+        "other"
+      ],
+      "description": "how the current status was given"
+    },
+    "campaign": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "campaign"
+      ],
+      "description": "the send whose unsubscribe link or bounce caused the opt-out"
+    }
+  },
+  "required": [
+    "id",
+    "model",
+    "workspace",
+    "revision",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "updated_by",
+    "person",
+    "channel",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-model": {
+    "name": "consent",
+    "version": 1,
+    "group": "marketing",
+    "identity": [
+      [
+        "identifiers"
+      ],
+      [
+        "person",
+        "channel",
+        "audience"
+      ]
+    ],
+    "status_categories": [
+      "subscribed",
+      "unsubscribed",
+      "pending",
+      "suppressed"
+    ],
+    "sensitivity": {},
+    "events": [
+      {
+        "field": "status.category",
+        "to": "subscribed",
+        "name": "consent.subscribed"
+      },
+      {
+        "field": "status.category",
+        "to": "unsubscribed",
+        "name": "consent.unsubscribed"
+      },
+      {
+        "field": "status.category",
+        "to": "suppressed",
+        "name": "consent.suppressed"
+      }
+    ],
+    "agent_context": "One Consent per Person per channel per scope. No audience means every send on that channel; an audience means\nsends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the\nPerson was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the\nevidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an\nopt-out. Before creating one, query for the same person, channel and audience: only an audience-scoped Consent\nis matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins."
+  },
+  "$defs": {
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Principal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "member",
+            "person",
+            "share",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "primary": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "system",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace)."
+    },
+    "Status": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "additionalProperties": false,
+      "description": "category is the standard (validated per model); state is the workspace's own label."
+    }
+  }
+}

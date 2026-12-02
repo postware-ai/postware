@@ -200,3 +200,142 @@
     amount_paid: { amount: "0.00", currency: USD }
     amount_due: { amount: "350.00", currency: USD }
   merge: false
+
+# ---------------------------------------------------------------- marketing
+- name: two audiences with the same name merge
+  model: audience
+  a: { name: "Regatta invitations" }
+  b: { name: "Regatta invitations", kind: static, description: "Owners invited to the spring regatta." }
+  merge: true
+
+- name: the same person joins an audience once
+  model: audience_member
+  a: { audience: { model: audience, $fixture: aud-product-updates }, person: { model: person, $fixture: person-mei } }
+  b: { audience: { model: audience, $fixture: aud-product-updates }, person: { model: person, $fixture: person-mei }, joined_at: "2026-11-02T08:15:00Z" }
+  merge: true
+
+- name: the same person in two audiences is two memberships
+  model: audience_member
+  a: { audience: { model: audience, $fixture: aud-product-updates }, person: { model: person, $fixture: person-mei } }
+  b: { audience: { model: audience, $fixture: aud-trial-users }, person: { model: person, $fixture: person-mei } }
+  merge: false
+
+- name: a consent for one audience on one channel is one record
+  model: consent
+  a: { person: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
+  b: { person: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: unsubscribed }, reason: user_request }
+  merge: true
+
+- name: email and sms consents for the same audience are separate
+  model: consent
+  a: { person: { model: person, $fixture: person-mei }, channel: email, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
+  b: { person: { model: person, $fixture: person-mei }, channel: sms, audience: { model: audience, $fixture: aud-product-updates }, status: { category: subscribed } }
+  merge: false
+
+- name: a consent with no audience is matched only by identifier
+  model: consent
+  a: { person: { model: person, $fixture: person-mei }, channel: push, status: { category: subscribed } }
+  b: { person: { model: person, $fixture: person-mei }, channel: push, status: { category: unsubscribed } }
+  merge: false
+
+- name: two runs through the same sequence are two enrollments
+  model: enrollment
+  a: { sequence: { model: sequence, $fixture: seq-welcome }, person: { model: person, $fixture: person-mei }, enrolled_at: "2026-06-01T08:00:00Z", status: { category: finished } }
+  b: { sequence: { model: sequence, $fixture: seq-welcome }, person: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z" }
+  merge: false
+
+# ---------------------------------------------------------------- accounting
+- name: two accounts with the same code merge
+  model: account
+  a: { name: "Office rent", code: "6300", classification: expense }
+  b: { name: "Rent and rates", code: "6300", classification: expense, kind: expense }
+  merge: true
+
+- name: two accounts with the same name and no code do not merge
+  model: account
+  a: { name: "Other", classification: expense }
+  b: { name: "Other", classification: income }
+  merge: false
+
+- name: two journal entries with the same number merge
+  model: journal_entry
+  a:
+    date: "2026-11-03"
+    number: "JE-0200"
+    lines: [ { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "50.00", currency: USD } } ]
+  b:
+    date: "2026-11-03"
+    number: "JE-0200"
+    status: { category: posted }
+    lines:
+      - { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "50.00", currency: USD } }
+      - { account: { model: account, $fixture: acct-bank }, side: credit, amount: { amount: "50.00", currency: USD } }
+  merge: true
+
+- name: a bank line imported twice is one record, by the bank's id
+  model: bank_transaction
+  a: { account: { model: account, $fixture: acct-bank }, date: "2026-11-03", amount: { amount: "88.00", currency: USD }, direction: out, identifiers: [ { system: "bank:fitid", value: "20261103-000900" } ] }
+  b: { account: { model: account, $fixture: acct-bank }, date: "2026-11-03", amount: { amount: "88.00", currency: USD }, direction: out, description: "CARD PAYMENT", identifiers: [ { system: "bank:fitid", value: "20261103-000900" } ] }
+  merge: true
+
+- name: two bank lines for the same amount on the same day are not assumed to be one
+  model: bank_transaction
+  a: { account: { model: account, $fixture: acct-bank }, date: "2026-11-03", amount: { amount: "4.50", currency: USD }, direction: out }
+  b: { account: { model: account, $fixture: acct-bank }, date: "2026-11-03", amount: { amount: "4.50", currency: USD }, direction: out }
+  merge: false
+
+# ---------------------------------------------------------------- orders
+- name: two orders with the same number merge
+  model: order
+  a:
+    number: "3001"
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  b:
+    number: "3001"
+    placed_at: "2026-11-03T09:00:00Z"
+    payment_status: paid
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  merge: true
+
+- name: two draft orders without a number do not merge
+  model: order
+  a:
+    placed_at: "2026-11-03T09:00:00Z"
+    status: { category: draft }
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  b:
+    placed_at: "2026-11-03T09:00:00Z"
+    status: { category: draft }
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  merge: false
+
+- name: one product at one location has one stock level
+  model: stock_level
+  a: { product: { model: product, $fixture: prod-onboarding }, location: quayside, quantity: "5" }
+  b: { product: { model: product, $fixture: prod-onboarding }, location: quayside, quantity: "4" }
+  merge: true
+
+- name: the same product at two locations has two stock levels
+  model: stock_level
+  a: { product: { model: product, $fixture: prod-onboarding }, location: quayside, quantity: "5" }
+  b: { product: { model: product, $fixture: prod-onboarding }, location: warehouse, quantity: "40" }
+  merge: false
+
+- name: stock levels with no location given share the default one
+  model: stock_level
+  a: { product: { model: product, $fixture: prod-onboarding }, quantity: "5" }
+  b: { product: { model: product, $fixture: prod-onboarding }, quantity: "4" }
+  merge: true

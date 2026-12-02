@@ -32,7 +32,7 @@ Free to start. No card needed.
 | [`sdk/typescript/`](sdk/typescript/README.md) | The source of `@postware/sdk`, a typed TypeScript client (not on npm yet) |
 | [`rfcs/`](rfcs/README.md) | Proposed changes to the standards |
 
-## 27 models, ready to use
+## 41 models, ready to use
 
 Every workspace includes all of them. Each one is versioned and written for an agent to read and use correctly.
 
@@ -41,7 +41,10 @@ Every workspace includes all of them. Each one is versioned and written for an a
 | System | workspace, member, identity, policy, share, tag, import_run |
 | Core | person, organization, team, project, task, event, note, message, file, product |
 | CRM | pipeline, deal |
+| Marketing | audience, audience_member, consent, campaign, sequence, enrollment |
 | Billing | price, subscription, invoice, payment, tax_rate |
+| Accounting | account, journal_entry, expense, bank_transaction |
+| Orders | order, fulfillment, order_return, stock_level |
 | Support | ticket |
 | Content | collection, document |
 

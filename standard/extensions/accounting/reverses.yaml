@@ -1,0 +1,11 @@
+# Published extension declarations of the accounting pack: attributes that only some accounting or spend
+# tools carry, or that need multi-currency or an approval process to mean anything.
+# URN urn:postware:ext:accounting:<name>; stored at ext.accounting.<name>. An extension that names another
+# record holds its id as a string, because extension declarations carry no reference type.
+
+- model: journal_entry
+  namespace: accounting
+  name: reverses
+  type: string
+  description: "The id of the JournalEntry this entry reverses."
+  index: false

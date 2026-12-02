@@ -1,0 +1,18 @@
+# Published extension declarations of the accounting pack: attributes that only some accounting or spend
+# tools carry, or that need multi-currency or an approval process to mean anything.
+# URN urn:postware:ext:accounting:<name>; stored at ext.accounting.<name>. An extension that names another
+# record holds its id as a string, because extension declarations carry no reference type.
+
+- model: journal_entry
+  namespace: accounting
+  name: exchange_rate
+  type: decimal
+  description: "The rate from the entry's currency to the reporting currency of the books on its date, as a decimal string."
+  index: false
+
+- model: expense
+  namespace: accounting
+  name: exchange_rate
+  type: decimal
+  description: "The rate from the currency paid in to the reporting currency of the books on the expense date, as a decimal string."
+  index: false

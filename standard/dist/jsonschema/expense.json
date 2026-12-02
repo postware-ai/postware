@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:postware:accounting:expense",
+  "title": "Expense",
+  "description": "Money already spent: a card purchase, a cash payment, something a person paid out of pocket. What it was for, split across Accounts, with the receipt. A bill to be paid later is a payable Invoice.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID; generated when absent"
+    },
+    "model": {
+      "type": "string",
+      "description": "name@version",
+      "readOnly": true
+    },
+    "workspace": {
+      "type": "string",
+      "description": "the Workspace record id",
+      "readOnly": true
+    },
+    "revision": {
+      "type": "integer",
+      "description": "optimistic concurrency with If-Match",
+      "readOnly": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "created_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind: member|person|share|system, id}",
+      "readOnly": true
+    },
+    "updated_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind, id}",
+      "readOnly": true
+    },
+    "owner": {
+      "type": "string",
+      "description": "Member id, the accountable operator"
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Identifier"
+      },
+      "description": "Identifier[]: the crosswalk"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+      },
+      "description": "tag slugs, `namespace:slug` form"
+    },
+    "ext": {
+      "type": "object",
+      "description": "declared extensions only"
+    },
+    "source": {
+      "type": "object",
+      "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "soft delete",
+      "readOnly": true
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "expense",
+        "refund"
+      ],
+      "default": "expense"
+    },
+    "supplier": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "organization",
+        "person"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "contentMediaType": "text/markdown"
+    },
+    "reference": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the receipt or slip number"
+    },
+    "paid_from": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "account"
+      ],
+      "description": "the bank"
+    },
+    "incurred_by": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "person",
+        "member"
+      ],
+      "description": "who made the purchase"
+    },
+    "reimbursable": {
+      "type": "boolean",
+      "description": "true when incurred_by paid personally and is owed the money back"
+    },
+    "tax_inclusive": {
+      "type": "boolean",
+      "description": "whether lines.amount includes tax; a receipt usually does",
+      "default": true
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/$defs/Ref",
+            "x-to": [
+              "account"
+            ],
+            "description": "the expense Account; absent until the line is categorised"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "amount": {
+            "$ref": "#/$defs/Money"
+          },
+          "tax_rate": {
+            "$ref": "#/$defs/Ref",
+            "x-to": [
+              "tax_rate"
+            ]
+          },
+          "tax_amount": {
+            "$ref": "#/$defs/Money"
+          },
+          "billable": {
+            "type": "boolean",
+            "description": "true when the cost is to be charged on to a customer"
+          },
+          "customer": {
+            "$ref": "#/$defs/Ref",
+            "x-to": [
+              "organization",
+              "person"
+            ],
+            "description": "who the cost is charged on to"
+          },
+          "project": {
+            "$ref": "#/$defs/Ref",
+            "x-to": [
+              "project"
+            ]
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tax_total": {
+      "$ref": "#/$defs/Money"
+    },
+    "total": {
+      "$ref": "#/$defs/Money",
+      "description": "what was paid"
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Ref",
+        "x-to": [
+          "file"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "model",
+    "workspace",
+    "revision",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "updated_by",
+    "date",
+    "kind",
+    "lines",
+    "total"
+  ],
+  "additionalProperties": false,
+  "x-model": {
+    "name": "expense",
+    "version": 1,
+    "group": "accounting",
+    "identity": [
+      [
+        "identifiers"
+      ]
+    ],
+    "status_categories": [],
+    "sensitivity": {},
+    "events": null,
+    "agent_context": "Expense is spending that has happened; a supplier's bill you still owe is an Invoice with direction payable, and\npaying it is a Payment. paid_from is the bank or card Account the money left; each line says which expense\nAccount it belongs to, and an uncoded line (no account) is normal until someone categorises it. reimbursable\ntrue means incurred_by paid personally and is owed the money back. A supplier refunding a purchase is kind\nrefund with positive amounts. Attach the receipt as a File in receipts. Dedupe by identifier, so query by date,\ntotal and supplier before creating one. The one mistake: one Expense for a card statement; each purchase is its\nown Expense, and the statement lines are BankTransactions."
+  },
+  "$defs": {
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Principal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "member",
+            "person",
+            "share",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "primary": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "system",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace)."
+    },
+    "Money": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

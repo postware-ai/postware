@@ -1,0 +1,11 @@
+# Published extension declarations of the marketing pack: attributes that only some marketing tools carry.
+# URN urn:postware:ext:marketing:<name>; stored at ext.marketing.<name> and filtered with
+# { "ext.marketing.<name>": ... }. One entry per model the extension applies to.
+
+- model: consent
+  namespace: marketing
+  name: purpose
+  type: enum
+  description: "What kind of messages the Consent covers when a source keeps the two apart. Absent means marketing."
+  enum: [marketing, transactional]
+  index: true

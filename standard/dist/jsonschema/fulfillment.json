@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:postware:orders:fulfillment",
+  "title": "Fulfillment",
+  "description": "One delivery of some or all of an Order's lines: a shipment with a carrier and a tracking number, a pickup, a local delivery or a digital delivery.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID; generated when absent"
+    },
+    "model": {
+      "type": "string",
+      "description": "name@version",
+      "readOnly": true
+    },
+    "workspace": {
+      "type": "string",
+      "description": "the Workspace record id",
+      "readOnly": true
+    },
+    "revision": {
+      "type": "integer",
+      "description": "optimistic concurrency with If-Match",
+      "readOnly": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "created_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind: member|person|share|system, id}",
+      "readOnly": true
+    },
+    "updated_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind, id}",
+      "readOnly": true
+    },
+    "owner": {
+      "type": "string",
+      "description": "Member id, the accountable operator"
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Identifier"
+      },
+      "description": "Identifier[]: the crosswalk"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+      },
+      "description": "tag slugs, `namespace:slug` form"
+    },
+    "ext": {
+      "type": "object",
+      "description": "declared extensions only"
+    },
+    "source": {
+      "type": "object",
+      "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "soft delete",
+      "readOnly": true
+    },
+    "order": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "order"
+      ]
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "order_line": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "the key of the Order line"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          }
+        },
+        "required": [
+          "order_line",
+          "quantity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "$ref": "#/$defs/Status",
+      "x-categories": [
+        "pending",
+        "shipped",
+        "delivered",
+        "cancelled"
+      ],
+      "default": {
+        "category": "pending"
+      }
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "shipping",
+        "pickup",
+        "local_delivery",
+        "digital"
+      ],
+      "default": "shipping"
+    },
+    "carrier": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "tracking_number": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "tracking_url": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "shipped_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "required once status is shipped or delivered"
+    }
+  },
+  "required": [
+    "id",
+    "model",
+    "workspace",
+    "revision",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "updated_by",
+    "order",
+    "lines",
+    "status",
+    "method"
+  ],
+  "additionalProperties": false,
+  "x-model": {
+    "name": "fulfillment",
+    "version": 1,
+    "group": "orders",
+    "identity": [
+      [
+        "identifiers"
+      ]
+    ],
+    "status_categories": [
+      "pending",
+      "shipped",
+      "delivered",
+      "cancelled"
+    ],
+    "sensitivity": {},
+    "events": [
+      {
+        "field": "status.category",
+        "to": "shipped",
+        "name": "fulfillment.shipped"
+      },
+      {
+        "field": "status.category",
+        "to": "delivered",
+        "name": "fulfillment.delivered"
+      }
+    ],
+    "agent_context": "One Fulfillment per parcel or handover; an Order shipped in two parts has two, each listing the order line keys\nand quantities it carries. After writing one, set the Order's fulfillment_status yourself: partial while lines\nremain, fulfilled when none do. status shipped needs shipped_at; delivered emits fulfillment.delivered. Dedupe\nby identifier, so query the Order's Fulfillments before creating one. The one mistake: a quantity above what\nthe order line holds; the server does not check it."
+  },
+  "$defs": {
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Principal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "member",
+            "person",
+            "share",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "primary": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "system",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace)."
+    },
+    "Status": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "additionalProperties": false,
+      "description": "category is the standard (validated per model); state is the workspace's own label."
+    }
+  }
+}

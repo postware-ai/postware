@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:postware:marketing:campaign",
+  "title": "Campaign",
+  "description": "One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. Subject, sender, content, schedule, a status from draft to sent, and the totals the sender reported.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID; generated when absent"
+    },
+    "model": {
+      "type": "string",
+      "description": "name@version",
+      "readOnly": true
+    },
+    "workspace": {
+      "type": "string",
+      "description": "the Workspace record id",
+      "readOnly": true
+    },
+    "revision": {
+      "type": "integer",
+      "description": "optimistic concurrency with If-Match",
+      "readOnly": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "created_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind: member|person|share|system, id}",
+      "readOnly": true
+    },
+    "updated_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind, id}",
+      "readOnly": true
+    },
+    "owner": {
+      "type": "string",
+      "description": "Member id, the accountable operator"
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Identifier"
+      },
+      "description": "Identifier[]: the crosswalk"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+      },
+      "description": "tag slugs, `namespace:slug` form"
+    },
+    "ext": {
+      "type": "object",
+      "description": "declared extensions only"
+    },
+    "source": {
+      "type": "object",
+      "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "soft delete",
+      "readOnly": true
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the internal name; recipients see the subject"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "email",
+        "sms",
+        "push",
+        "whatsapp",
+        "web",
+        "other"
+      ],
+      "default": "email"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "broadcast",
+        "automated",
+        "group"
+      ],
+      "description": "broadcast = one send to its audiences; automated = sent to each Person as they reach a Sequence step; group = holds other Campaigns and is not sent itself",
+      "default": "broadcast"
+    },
+    "status": {
+      "$ref": "#/$defs/Status",
+      "x-categories": [
+        "draft",
+        "scheduled",
+        "sending",
+        "sent",
+        "paused",
+        "cancelled",
+        "archived"
+      ],
+      "default": {
+        "category": "draft"
+      }
+    },
+    "subject": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "preview_text": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the line shown after the subject in an inbox"
+    },
+    "from": {
+      "$ref": "#/$defs/Participant",
+      "description": "the sender name and address recipients see"
+    },
+    "reply_to": {
+      "$ref": "#/$defs/Participant"
+    },
+    "body": {
+      "type": "string",
+      "contentMediaType": "text/markdown",
+      "description": "plain text or Markdown; a source's design format stays in source.payload"
+    },
+    "body_html": {
+      "type": "string",
+      "contentMediaType": "text/markdown"
+    },
+    "audiences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Ref",
+        "x-to": [
+          "audience"
+        ]
+      }
+    },
+    "excluded_audiences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Ref",
+        "x-to": [
+          "audience"
+        ]
+      },
+      "description": "members of these are left out of the send"
+    },
+    "scheduled_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "required once status is sent"
+    },
+    "parent": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "campaign"
+      ],
+      "description": "the group Campaign this send belongs to"
+    },
+    "sequence": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "sequence"
+      ],
+      "description": "the Sequence this send is a step of"
+    },
+    "utm": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "medium": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "campaign": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "term": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "additionalProperties": false,
+      "description": "the tracking values added to links in the send"
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "sent": {
+          "type": "integer"
+        },
+        "delivered": {
+          "type": "integer"
+        },
+        "unique_opens": {
+          "type": "integer",
+          "description": "people who opened; sources count opens differently, so compare within one source only"
+        },
+        "unique_clicks": {
+          "type": "integer"
+        },
+        "bounces": {
+          "type": "integer"
+        },
+        "unsubscribes": {
+          "type": "integer"
+        },
+        "complaints": {
+          "type": "integer"
+        },
+        "replies": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "description": "totals as the sending tool reported them; a snapshot, not kept up to date by the server"
+    }
+  },
+  "required": [
+    "id",
+    "model",
+    "workspace",
+    "revision",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "updated_by",
+    "name",
+    "channel",
+    "kind",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-model": {
+    "name": "campaign",
+    "version": 1,
+    "group": "marketing",
+    "identity": [
+      [
+        "identifiers"
+      ]
+    ],
+    "status_categories": [
+      "draft",
+      "scheduled",
+      "sending",
+      "sent",
+      "paused",
+      "cancelled",
+      "archived"
+    ],
+    "sensitivity": {},
+    "events": [
+      {
+        "field": "status.category",
+        "to": "scheduled",
+        "name": "campaign.scheduled"
+      },
+      {
+        "field": "status.category",
+        "to": "sent",
+        "name": "campaign.sent"
+      }
+    ],
+    "agent_context": "Campaign is one send; a container of sends (a launch, a quarter's programme) is a Campaign of kind group that\nthe others point at through parent, and a step of an automation is kind automated with its sequence. This\nserver stores the record and sends nothing: the sending tool does, then writes sent_at and stats. Each\nrecipient's copy is a Message about the Campaign; a reply is an inbound Message in reply to it; an opt-out is a\nConsent that names the Campaign. stats are the sender's own totals, copied, never computed here. Dedupe by\nidentifier only, so query by name and scheduled_at before creating one. The one mistake: status sent with no\nsent_at."
+  },
+  "$defs": {
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Principal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "member",
+            "person",
+            "share",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "primary": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "system",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace)."
+    },
+    "Participant": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/Ref",
+          "x-to": [
+            "person",
+            "member"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "email address, phone number or handle, as the channel writes it"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "events: required, optional or resource (iCalendar ROLE and CUTYPE)"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "declined",
+            "tentative",
+            "needs_action"
+          ],
+          "description": "events: the participation status (iCalendar PARTSTAT)"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it."
+    },
+    "Status": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "additionalProperties": false,
+      "description": "category is the standard (validated per model); state is the workspace's own label."
+    }
+  }
+}

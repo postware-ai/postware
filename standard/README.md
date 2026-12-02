@@ -23,11 +23,14 @@ The open part of the project: business data models that any server, importer or 
 | `system` | workspace, member, identity, policy, share, tag, import_run |
 | `core` | person, organization, team, project, task, event, note, message, file, product |
 | `crm` | pipeline, deal |
+| `marketing` | audience, audience_member, consent, campaign, sequence, enrollment |
 | `billing` | price, subscription, invoice, payment, tax_rate |
+| `accounting` | account, journal_entry, expense, bank_transaction |
+| `orders` | order, fulfillment, order_return, stock_level |
 | `support` | ticket |
 | `content` | collection, document |
 
-The system and core groups are present in every workspace. The other four are packs: a pack is a set of models, contributed extensions, default policies and importer manifests that replaces one category of software. Packs reference core models; they never own them.
+The system and core groups are present in every workspace. The other seven are packs: a pack is a set of models, contributed extensions, default policies and importer manifests that replaces one category of software. Packs reference core models; they never own them.
 
 Three rules hold across every model. Every workflow state is a `Status {category, state}`: the category is the standard's, the state label is the workspace's or the source's own word. Every enum is closed on the standard side and the vendor's own value is kept beside it when imported (in `source.payload`, or in the Status `state`). Every amount of money is a `Money {amount, currency}` with the amount as a decimal string, never a float.
 
@@ -48,7 +51,7 @@ The URN is the identity; the `name` in the YAML is a label. Routes, MCP tools an
 
 ## Versioning
 
-Models are versioned by major, in the URN. The standard as a whole has a semantic version (0.1.0 today); packs are versioned with the standard. Every release is checked against the previous one by these rules:
+Models are versioned by major, in the URN. The standard as a whole has a semantic version (0.2.0 today); packs are versioned with the standard. Every release is checked against the previous one by these rules:
 
 - **Minor** (additive, compatible in both directions): adding an optional field, an enum value, an index, an event, a new model, a new extension declaration, a new default policy. Minor changes are recorded in `CHANGELOG.md` and need no RFC.
 - **Major** (a new URN version; the RFC that introduces it says how records move): making a field required, removing or renaming a field, removing an enum value, changing a type, changing identity rules. Majors start as an RFC (below).
@@ -69,6 +72,7 @@ Each model lists identity rules, tried in order; each rule is a list of paths th
 | `vat:<cc>` | a VAT registration number in the given country (`vat:eu` for the EU format) | organization |
 | `duns`, `lei` | D-U-N-S number, Legal Entity Identifier | organization |
 | `sku` | a stock-keeping unit | product |
+| `bank:fitid` | the bank's own id of a statement line (OFX FITID, ISO 20022 AcctSvcrRef) | bank_transaction |
 | `email:message-id` | the RFC 5322 Message-ID without angle brackets | message |
 | `slack:ts` | `<channel>/<ts>` | message |
 | `ical:uid` | the iCalendar UID of a series | event |

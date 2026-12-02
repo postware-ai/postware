@@ -1,0 +1,29 @@
+urn: urn:postware:accounting:bank_transaction
+name: bank_transaction
+title: Bank transaction
+version: 1
+group: accounting
+description: "One line of a bank or card statement, as the bank reported it: the date, the amount, which way the money moved, and what the bank called it. Matching it to a Payment, an Expense or a JournalEntry is reconciliation."
+agent_context: |
+  BankTransaction is the bank's record, not yours: import it, never edit its amount or date. Dedupe by the bank's
+  own id in identifiers, which is what stops a re-import doubling the statement. amount is always positive and
+  direction says whether money came in or went out of the Account. Reconciling is finding the Payment, Expense or
+  JournalEntry that explains the line, putting it in matched and setting status matched; excluded is for a line
+  that needs no match, such as a duplicate the bank later reversed. The one mistake: creating a Payment or an
+  Expense for a line without first querying for the one that already exists.
+identity:
+  - [identifiers]
+status:
+  categories: [unmatched, matched, excluded]
+fields:
+  account:           { type: ref, to: [account], required: true, description: the bank or card Account the statement belongs to }
+  date:              { type: date, required: true, index: true, description: the date the bank booked it }
+  transaction_date:  { type: date, description: "the date it happened, when the bank gives one that differs" }
+  amount:            { type: Money, required: true, description: always positive }
+  direction:         { type: enum, values: [in, out], required: true, description: "in = money arriving in the Account; out = money leaving it" }
+  description:       { type: string, description: the text on the statement }
+  counterparty_name: { type: string, description: "the payer or payee as the bank names it" }
+  status:            { type: Status, required: true, default: { category: unmatched } }
+  matched:           { type: ref, to: [payment, expense, journal_entry], list: true, description: the records that explain this line }
+events:
+  - { field: status.category, to: matched, name: bank_transaction.matched }

@@ -1,0 +1,42 @@
+urn: urn:postware:accounting:expense
+name: expense
+title: Expense
+version: 1
+group: accounting
+description: "Money already spent: a card purchase, a cash payment, something a person paid out of pocket. What it was for, split across Accounts, with the receipt. A bill to be paid later is a payable Invoice."
+agent_context: |
+  Expense is spending that has happened; a supplier's bill you still owe is an Invoice with direction payable, and
+  paying it is a Payment. paid_from is the bank or card Account the money left; each line says which expense
+  Account it belongs to, and an uncoded line (no account) is normal until someone categorises it. reimbursable
+  true means incurred_by paid personally and is owed the money back. A supplier refunding a purchase is kind
+  refund with positive amounts. Attach the receipt as a File in receipts. Dedupe by identifier, so query by date,
+  total and supplier before creating one. The one mistake: one Expense for a card statement; each purchase is its
+  own Expense, and the statement lines are BankTransactions.
+identity:
+  - [identifiers]
+fields:
+  date:          { type: date, required: true, index: true }
+  kind:          { type: enum, values: [expense, refund], required: true, default: expense }
+  supplier:      { type: ref, to: [organization, person] }
+  description:   { type: text }
+  reference:     { type: string, description: the receipt or slip number }
+  paid_from:     { type: ref, to: [account], description: the bank, card or cash Account the money left }
+  incurred_by:   { type: ref, to: [person, member], description: who made the purchase }
+  reimbursable:  { type: bool, description: "true when incurred_by paid personally and is owed the money back" }
+  tax_inclusive: { type: bool, default: true, description: "whether lines.amount includes tax; a receipt usually does" }
+  lines:
+    type: object
+    list: true
+    required: true
+    fields:
+      account:     { type: ref, to: [account], description: "the expense Account; absent until the line is categorised" }
+      description: { type: string }
+      amount:      { type: Money, required: true }
+      tax_rate:    { type: ref, to: [tax_rate] }
+      tax_amount:  { type: Money }
+      billable:    { type: bool, description: true when the cost is to be charged on to a customer }
+      customer:    { type: ref, to: [organization, person], description: who the cost is charged on to }
+      project:     { type: ref, to: [project] }
+  tax_total:     { type: Money }
+  total:         { type: Money, required: true, description: what was paid }
+  receipts:      { type: ref, to: [file], list: true }

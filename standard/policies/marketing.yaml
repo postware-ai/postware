@@ -1,0 +1,16 @@
+# Default policies of the marketing pack. See policies/core.yaml for the shape and the rules.
+#
+# An end user reads its own Consents and changes whether it is subscribed, which is what a preference
+# page or an unsubscribe link needs. It cannot change which Person, channel or Audience a Consent is
+# about, and it cannot create one. Audiences, memberships, Campaigns, Sequences and Enrollments are the
+# team's records: end users, guests and the public never read them unless a workspace adds a policy or
+# a Share.
+
+- name: end user reads and updates own consents
+  principal: { kind: end_user }
+  applies_to: consent
+  actions: [read, update]
+  where: { person: "@principal.person" }
+  fields: [status, reason, opted_in_at, opted_out_at, method]
+  enabled: true
+  origin: pack

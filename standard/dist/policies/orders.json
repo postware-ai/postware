@@ -1,0 +1,74 @@
+[
+  {
+    "actions": [
+      "read"
+    ],
+    "applies_to": "order",
+    "enabled": true,
+    "fields": null,
+    "name": "end user reads own orders",
+    "origin": "pack",
+    "principal": {
+      "kind": "end_user"
+    },
+    "where": {
+      "or": [
+        {
+          "customer": "@principal.person"
+        },
+        {
+          "customer": {
+            "in": "@principal.affiliated_organizations"
+          },
+          "customer.model": "organization"
+        }
+      ]
+    }
+  },
+  {
+    "actions": [
+      "read"
+    ],
+    "applies_to": "fulfillment",
+    "enabled": true,
+    "fields": null,
+    "name": "end user reads fulfillments of own orders",
+    "origin": "pack",
+    "principal": {
+      "kind": "end_user"
+    },
+    "where": {
+      "order": {
+        "in": {
+          "model": "order",
+          "where": {
+            "customer": "@principal.person"
+          }
+        }
+      }
+    }
+  },
+  {
+    "actions": [
+      "read"
+    ],
+    "applies_to": "order_return",
+    "enabled": true,
+    "fields": null,
+    "name": "end user reads returns of own orders",
+    "origin": "pack",
+    "principal": {
+      "kind": "end_user"
+    },
+    "where": {
+      "order": {
+        "in": {
+          "model": "order",
+          "where": {
+            "customer": "@principal.person"
+          }
+        }
+      }
+    }
+  }
+]

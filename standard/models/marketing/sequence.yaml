@@ -1,0 +1,30 @@
+urn: urn:postware:marketing:sequence
+name: sequence
+title: Sequence
+version: 1
+group: marketing
+description: "An ordered series of steps a Person goes through one at a time: an outbound cadence of emails, calls and tasks, a welcome series, a drip. Who is in it is Enrollment records."
+agent_context: |
+  Sequence is the plan; each Person going through it is an Enrollment. steps run in order, each after its delay
+  from the one before, and an email or text step may name the Campaign that holds its content and totals.
+  Branches, triggers and exit rules differ in every tool and stay in source.payload. Dedupe by name. The one
+  mistake: reordering or removing steps of an active Sequence that Enrollments are part-way through; set it to
+  paused first, or create a new Sequence.
+identity:
+  - [identifiers]
+  - [name]
+status:
+  categories: [draft, active, paused, archived]
+fields:
+  name:        { type: string, required: true }
+  description: { type: text }
+  status:      { type: Status, required: true, default: { category: draft } }
+  steps:
+    type: object
+    list: true
+    fields:
+      order:    { type: int, required: true, description: "position in the series, from 1" }
+      kind:     { type: enum, values: [email, sms, call, task, wait, other], required: true }
+      delay:    { type: duration, description: "how long after the step before it, or after enrollment for the first; ISO 8601, e.g. P3D" }
+      name:     { type: string }
+      campaign: { type: ref, to: [campaign], description: the automated Campaign holding this step's content and totals }

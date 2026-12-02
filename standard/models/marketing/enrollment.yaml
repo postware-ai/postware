@@ -1,0 +1,25 @@
+urn: urn:postware:marketing:enrollment
+name: enrollment
+title: Enrollment
+version: 1
+group: marketing
+description: "One Person's run through one Sequence: when they entered, where it stands, and when and how it ended."
+agent_context: |
+  One Enrollment per run. A Person can go through the same Sequence again later, which is a new Enrollment, so
+  these are matched by identifier only: query for an active Enrollment of the same person and sequence before
+  creating one. finished means every step ran; exited means it stopped early (a reply, an opt-out, a manual
+  removal); failed means it could not continue (a bounce). Check the Person's Consent before enrolling them. The
+  one mistake: leaving an Enrollment active after the Person replied or opted out; set exited and finished_at.
+identity:
+  - [identifiers]
+status:
+  categories: [active, paused, finished, exited, failed]
+fields:
+  sequence:    { type: ref, to: [sequence], required: true }
+  person:      { type: ref, to: [person], required: true }
+  status:      { type: Status, required: true, default: { category: active } }
+  enrolled_at: { type: datetime, required: true, index: true }
+  finished_at: { type: datetime, description: set when status leaves active and paused }
+events:
+  - { field: status.category, to: finished, name: enrollment.finished }
+  - { field: status.category, to: exited, name: enrollment.exited }

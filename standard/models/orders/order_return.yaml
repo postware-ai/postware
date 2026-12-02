@@ -1,0 +1,29 @@
+urn: urn:postware:orders:order_return
+name: order_return
+title: Return
+version: 1
+group: orders
+description: "Goods coming back from an Order: which lines, how many, why, and how far the return has got. The money going back is a Payment of kind refund."
+agent_context: |
+  Return is the goods; the refund is a separate Payment of kind refund whose about holds the Order and this
+  Return, because a refund can happen with nothing sent back and goods can come back before any refund. lines
+  name the order line keys and the quantities returned. received means the goods arrived; restocking is yours to
+  do on the StockLevel. Dedupe by identifier, so query the Order's Returns before creating one. The one mistake:
+  recording a refund here as a negative amount; create the Payment.
+identity:
+  - [identifiers]
+status:
+  categories: [requested, open, received, cancelled]
+fields:
+  order:  { type: ref, to: [order], required: true }
+  lines:
+    type: object
+    list: true
+    required: true
+    fields:
+      order_line: { type: string, required: true, description: the key of the Order line }
+      quantity:   { type: decimal, required: true }
+  status: { type: Status, required: true, default: { category: requested }, description: "requested = asked for; open = approved, goods on their way; received = goods are back; cancelled = declined or withdrawn" }
+  reason: { type: text }
+events:
+  - { field: status.category, to: received, name: order_return.received }

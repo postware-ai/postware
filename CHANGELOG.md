@@ -6,6 +6,7 @@ Changes to this repository: the SDK, the skill and the specs. The standard keeps
 
 ### Added
 
+- Standard 0.2.0: three packs, Marketing, Accounting and Orders, with fourteen models, their extensions, default policies, fixtures and test vectors. Details in `standard/CHANGELOG.md`.
 - Standard 0.1.0: twenty-seven models in six groups, the value types, eight extension packs (crm, billing, catalog, support, messaging, work, calendar, org), default policies for every pack, the CSV importer manifest, and the conformance fixtures and test vectors. Details in `standard/CHANGELOG.md`.
 - Specs in `docs/spec/`: the meta-schema, the query grammar, and policies and shares.
 - `@postware/sdk`, the typed TypeScript client.

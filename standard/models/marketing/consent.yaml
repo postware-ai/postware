@@ -1,0 +1,33 @@
+urn: urn:postware:marketing:consent
+name: consent
+title: Consent
+version: 1
+group: marketing
+description: "Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. An unsubscribe, a hard bounce and a spam complaint are all Consents."
+agent_context: |
+  One Consent per Person per channel per scope. No audience means every send on that channel; an audience means
+  sends to that Audience only, and a narrower opt-out never overrides a global one. No Consent at all means the
+  Person was never asked, which is not permission. Set opted_in_at or opted_out_at with the status; they are the
+  evidence. A hard bounce or a complaint is status suppressed with a reason, and only the Person can lift an
+  opt-out. Before creating one, query for the same person, channel and audience: only an audience-scoped Consent
+  is matched for you. The one mistake: flipping unsubscribed back to subscribed on re-import; the latest opt-out wins.
+identity:
+  - [identifiers]
+  - [person, channel, audience]
+status:
+  categories: [subscribed, unsubscribed, pending, suppressed]
+fields:
+  person:       { type: ref, to: [person], required: true }
+  channel:      { type: enum, values: [email, sms, push, whatsapp, other], required: true, default: email }
+  address:      { type: string, description: "the email address or phone number the consent covers, as given; absent means every address of the Person on this channel" }
+  audience:     { type: ref, to: [audience], description: "the scope; absent means every send on this channel" }
+  status:       { type: Status, required: true, description: "subscribed = may be sent to; pending = asked to confirm and has not yet; unsubscribed = opted out; suppressed = must not be sent to for the reason given" }
+  reason:       { type: enum, values: [user_request, hard_bounce, complaint, invalid_address, admin, other], description: why the status is unsubscribed or suppressed }
+  opted_in_at:  { type: datetime }
+  opted_out_at: { type: datetime, index: true }
+  method:       { type: enum, values: [form, import, api, manual, automation, integration, preference_page, message_link, other], description: how the current status was given }
+  campaign:     { type: ref, to: [campaign], description: the send whose unsubscribe link or bounce caused the opt-out }
+events:
+  - { field: status.category, to: subscribed, name: consent.subscribed }
+  - { field: status.category, to: unsubscribed, name: consent.unsubscribed }
+  - { field: status.category, to: suppressed, name: consent.suppressed }

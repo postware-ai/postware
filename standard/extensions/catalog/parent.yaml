@@ -1,0 +1,9 @@
+# Published extension declarations for Products beyond the core catalogue entry. URN urn:postware:ext:catalog:<name>;
+# stored at ext.catalog.<name>. parent holds a Product id as a string because extension declarations carry no reference type.
+
+- model: product
+  namespace: catalog
+  name: parent
+  type: string
+  description: "The id of the Product this one is a variant of. Each variant (a size, a colour) is a Product of its own with its own sku, Price and StockLevel; the parent groups them."
+  index: true

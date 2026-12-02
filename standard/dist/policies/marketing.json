@@ -1,0 +1,25 @@
+[
+  {
+    "actions": [
+      "read",
+      "update"
+    ],
+    "applies_to": "consent",
+    "enabled": true,
+    "fields": [
+      "status",
+      "reason",
+      "opted_in_at",
+      "opted_out_at",
+      "method"
+    ],
+    "name": "end user reads and updates own consents",
+    "origin": "pack",
+    "principal": {
+      "kind": "end_user"
+    },
+    "where": {
+      "person": "@principal.person"
+    }
+  }
+]

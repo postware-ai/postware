@@ -1,0 +1,20 @@
+# Published extension declarations of the accounting pack: attributes that only some accounting or spend
+# tools carry, or that need multi-currency or an approval process to mean anything.
+# URN urn:postware:ext:accounting:<name>; stored at ext.accounting.<name>. An extension that names another
+# record holds its id as a string, because extension declarations carry no reference type.
+
+- model: expense
+  namespace: accounting
+  name: approval_status
+  type: enum
+  description: "Where an Expense stands in an approval process, when the business has one."
+  enum: [pending, approved, rejected]
+  index: true
+
+- model: invoice
+  namespace: accounting
+  name: approval_status
+  type: enum
+  description: "Where a payable Invoice stands in an approval process before it may be paid, when the business has one."
+  enum: [pending, approved, rejected]
+  index: true

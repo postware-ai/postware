@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.1.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.2.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## The envelope, on every record
 
@@ -43,6 +43,96 @@ Reusable shapes that sit inside a field, such as a Money amount or an Address. T
 | `SEO` | `{title?: string, description?: string, canonical_url?: string, no_index?: bool}` |
 | `Participant` | `{ref?: Ref<Person \| Member>, name?: string, address?: string, role?: string, status?: enum(accepted\|declined\|tentative\|needs_action)}`; A person or address taking part in a message or an event (an RFC 5322 mailbox, a JMAP EmailAddress, an iCalendar ATTENDEE or ORGANIZER). Every field is optional; ref names the Person or Member when one is known, address carries the email, phone number or handle as the channel wrote it. |
 
+## Account
+
+`pack:Accounting` `urn:postware:accounting:account`, identity: `identifiers` or `code`
+
+One line of the chart of accounts: a bank account, receivables, sales, rent, and so on, in one of the five classes of bookkeeping. JournalEntry lines, Expense lines and Invoice lines point at Accounts.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `code` | string | no | the account number or short code of the chart, e.g. 1000 or 6100 |
+| `classification` | enum(asset\|liability\|equity\|income\|expense) | yes | revenue is income |
+| `kind` | enum(bank\|credit_card\|accounts_receivable\|accounts_payable\|current_asset\|fixed_asset\|other_asset\|current_liability\|long_term_liability\|equity\|income\|other_income\|cost_of_goods_sold\|expense\|other_expense) | no | the finer type within the classification |
+| `description` | text | no |  |
+| `parent` | Ref<Account> | no | the Account this is a sub-account of |
+| `active` | bool | yes | default `true` |
+
+## Audience
+
+`pack:Marketing` `urn:postware:marketing:audience`, identity: `identifiers` or `name`
+
+A named group of People that Campaigns are sent to: a list, a segment, or a topic people can opt in to or out of. Who is in it is AudienceMember records; whether they may be contacted is Consent.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `kind` | enum(static\|dynamic) | yes | static = members are added and removed by hand or by an importer; dynamic = computed from a rule; default `static` |
+| `description` | text | no | who belongs in it and what it is used for |
+| `opt_in` | enum(single\|double) | no | whether a new member must confirm by a second step before their Consent is subscribed |
+
+## Audience member
+
+`pack:Marketing` `urn:postware:marketing:audience_member`, identity: `identifiers` or `audience + person`
+
+One Person's place in one Audience, with the time they joined. It says who is in the group and nothing about permission to contact them, which is Consent.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `audience` | Ref<Audience> | yes |  |
+| `person` | Ref<Person> | yes |  |
+| `joined_at` | datetime | no |  |
+
+## Bank transaction
+
+`pack:Accounting` `urn:postware:accounting:bank_transaction`, identity: `identifiers`; status categories: `unmatched`, `matched`, `excluded`
+
+One line of a bank or card statement, as the bank reported it: the date, the amount, which way the money moved, and what the bank called it. Matching it to a Payment, an Expense or a JournalEntry is reconciliation.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `account` | Ref<Account> | yes | the bank or card Account the statement belongs to |
+| `date` | date | yes | the date the bank booked it |
+| `transaction_date` | date | no | the date it happened, when the bank gives one that differs |
+| `amount` | Money | yes | always positive |
+| `direction` | enum(in\|out) | yes | in = money arriving in the Account; out = money leaving it |
+| `description` | string | no | the text on the statement |
+| `counterparty_name` | string | no | the payer or payee as the bank names it |
+| `status` | Status(unmatched\|matched\|excluded) | yes | default `map[category:unmatched]` |
+| `matched` | Ref<Payment \| Expense \| Journal entry>[] | no | the records that explain this line |
+
+Events: `bank_transaction.matched` when `status.category` becomes `matched`.
+
+## Campaign
+
+`pack:Marketing` `urn:postware:marketing:campaign`, identity: `identifiers`; status categories: `draft`, `scheduled`, `sending`, `sent`, `paused`, `cancelled`, `archived`
+
+One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. Subject, sender, content, schedule, a status from draft to sent, and the totals the sender reported.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `name` | string | yes | the internal name; recipients see the subject |
+| `channel` | enum(email\|sms\|push\|whatsapp\|web\|other) | yes | default `email` |
+| `kind` | enum(broadcast\|automated\|group) | yes | broadcast = one send to its audiences; automated = sent to each Person as they reach a Sequence step; group = holds other Campaigns and is not sent itself; default `broadcast` |
+| `status` | Status(draft\|scheduled\|sending\|sent\|paused\|cancelled\|archived) | yes | default `map[category:draft]` |
+| `subject` | string | no |  |
+| `preview_text` | string | no | the line shown after the subject in an inbox |
+| `from` | Participant | no | the sender name and address recipients see |
+| `reply_to` | Participant | no |  |
+| `body` | text | no | plain text or Markdown; a source's design format stays in source.payload |
+| `body_html` | text | no |  |
+| `audiences` | Ref<Audience>[] | no |  |
+| `excluded_audiences` | Ref<Audience>[] | no | members of these are left out of the send |
+| `scheduled_at` | datetime | no |  |
+| `sent_at` | datetime | no | required once status is sent |
+| `parent` | Ref<Campaign> | no | the group Campaign this send belongs to |
+| `sequence` | Ref<Sequence> | no | the Sequence this send is a step of |
+| `utm` | object | no | the tracking values added to links in the send; `{source?: string, medium?: string, campaign?: string, term?: string, content?: string}` |
+| `stats` | object | no | totals as the sending tool reported them; a snapshot, not kept up to date by the server; `{sent?: int, delivered?: int, unique_opens?: int, unique_clicks?: int, bounces?: int, unsubscribes?: int, complaints?: int, replies?: int}` |
+
+Events: `campaign.scheduled` when `status.category` becomes `scheduled`; `campaign.sent` when `status.category` becomes `sent`.
+
 ## Collection
 
 `pack:Content` `urn:postware:content:collection`, identity: `slug`
@@ -56,6 +146,27 @@ A set of Documents published together: a site, a blog, a docs tree, a changelog 
 | `kind` | enum(site\|blog\|docs\|changelog\|help\|other) | no | default `other` |
 | `description` | text | no |  |
 | `public` | bool | yes | makes its published Documents publicly readable through the Content pack's public policy; default `false` |
+
+## Consent
+
+`pack:Marketing` `urn:postware:marketing:consent`, identity: `identifiers` or `person + channel + audience`; status categories: `subscribed`, `unsubscribed`, `pending`, `suppressed`
+
+Whether a Person may be sent marketing on one channel, for everything or for one Audience, with when and how they opted in or out. An unsubscribe, a hard bounce and a spam complaint are all Consents.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `person` | Ref<Person> | yes |  |
+| `channel` | enum(email\|sms\|push\|whatsapp\|other) | yes | default `email` |
+| `address` | string | no | the email address or phone number the consent covers, as given; absent means every address of the Person on this channel |
+| `audience` | Ref<Audience> | no | the scope; absent means every send on this channel |
+| `status` | Status(subscribed\|unsubscribed\|pending\|suppressed) | yes | subscribed = may be sent to; pending = asked to confirm and has not yet; unsubscribed = opted out; suppressed = must not be sent to for the reason given |
+| `reason` | enum(user_request\|hard_bounce\|complaint\|invalid_address\|admin\|other) | no | why the status is unsubscribed or suppressed |
+| `opted_in_at` | datetime | no |  |
+| `opted_out_at` | datetime | no |  |
+| `method` | enum(form\|import\|api\|manual\|automation\|integration\|preference_page\|message_link\|other) | no | how the current status was given |
+| `campaign` | Ref<Campaign> | no | the send whose unsubscribe link or bounce caused the opt-out |
+
+Events: `consent.subscribed` when `status.category` becomes `subscribed`; `consent.unsubscribed` when `status.category` becomes `unsubscribed`; `consent.suppressed` when `status.category` becomes `suppressed`.
 
 ## Deal
 
@@ -103,6 +214,22 @@ One piece of content in a Collection: a page, a post, a docs article, a changelo
 
 Events: `document.published` when `status.category` becomes `published`.
 
+## Enrollment
+
+`pack:Marketing` `urn:postware:marketing:enrollment`, identity: `identifiers`; status categories: `active`, `paused`, `finished`, `exited`, `failed`
+
+One Person's run through one Sequence: when they entered, where it stands, and when and how it ended.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `sequence` | Ref<Sequence> | yes |  |
+| `person` | Ref<Person> | yes |  |
+| `status` | Status(active\|paused\|finished\|exited\|failed) | yes | default `map[category:active]` |
+| `enrolled_at` | datetime | yes |  |
+| `finished_at` | datetime | no | set when status leaves active and paused |
+
+Events: `enrollment.finished` when `status.category` becomes `finished`; `enrollment.exited` when `status.category` becomes `exited`.
+
 ## Event
 
 `pack:Core` `urn:postware:core:event`, identity: `identifiers`; status categories: `confirmed`, `tentative`, `cancelled`
@@ -124,6 +251,28 @@ A scheduled block of time: a meeting, a call, an appointment, a reminder. One re
 | `recurrence` | Recurrence | no |  |
 | `about` | Ref<any>[] | no |  |
 
+## Expense
+
+`pack:Accounting` `urn:postware:accounting:expense`, identity: `identifiers`
+
+Money already spent: a card purchase, a cash payment, something a person paid out of pocket. What it was for, split across Accounts, with the receipt. A bill to be paid later is a payable Invoice.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `date` | date | yes |  |
+| `kind` | enum(expense\|refund) | yes | default `expense` |
+| `supplier` | Ref<Organization \| Person> | no |  |
+| `description` | text | no |  |
+| `reference` | string | no | the receipt or slip number |
+| `paid_from` | Ref<Account> | no | the bank |
+| `incurred_by` | Ref<Person \| Member> | no | who made the purchase |
+| `reimbursable` | bool | no | true when incurred_by paid personally and is owed the money back |
+| `tax_inclusive` | bool | no | whether lines.amount includes tax; a receipt usually does; default `true` |
+| `lines` | object[] | yes | `{account?: Ref<Account>, description?: string, amount: Money, tax_rate?: Ref<Tax rate>, tax_amount?: Money, billable?: bool, customer?: Ref<Organization \| Person>, project?: Ref<Project>}` |
+| `tax_total` | Money | no |  |
+| `total` | Money | yes | what was paid |
+| `receipts` | Ref<File>[] | no |  |
+
 ## File
 
 `pack:Core` `urn:postware:core:file`, identity: `identifiers`
@@ -137,6 +286,25 @@ Stored or referenced binary content with a name and a type. The bytes live in ob
 | `size` | int | no | bytes; absent for native cloud documents |
 | `storage` | object | yes | `{provider: string, key: string}` |
 | `about` | Ref<any>[] | no |  |
+
+## Fulfillment
+
+`pack:Orders` `urn:postware:orders:fulfillment`, identity: `identifiers`; status categories: `pending`, `shipped`, `delivered`, `cancelled`
+
+One delivery of some or all of an Order's lines: a shipment with a carrier and a tracking number, a pickup, a local delivery or a digital delivery.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `order` | Ref<Order> | yes |  |
+| `lines` | object[] | yes | `{order_line: string, quantity: decimal}` |
+| `status` | Status(pending\|shipped\|delivered\|cancelled) | yes | default `map[category:pending]` |
+| `method` | enum(shipping\|pickup\|local_delivery\|digital) | yes | default `shipping` |
+| `carrier` | string | no |  |
+| `tracking_number` | string | no |  |
+| `tracking_url` | string | no |  |
+| `shipped_at` | datetime | no | required once status is shipped or delivered |
+
+Events: `fulfillment.shipped` when `status.category` becomes `shipped`; `fulfillment.delivered` when `status.category` becomes `delivered`.
 
 ## Identity
 
@@ -191,7 +359,7 @@ A statement of money owed for goods or services: receivable when we issued it, p
 | `terms` | string | no | payment terms as text, e.g. Net 30 |
 | `currency` | string | yes | ISO 4217; every Money on the invoice uses it; pattern `^[A-Z]{3}$` |
 | `tax_inclusive` | bool | yes | default `false` |
-| `lines` | object[] | yes | `{product?: Ref<Product>, price?: Ref<Price>, description: string, quantity: decimal, unit?: string, unit_price: Money, discount?: Money, tax_rate?: Ref<Tax rate>, tax_amount?: Money, amount: Money, period?: Period}` |
+| `lines` | object[] | yes | `{product?: Ref<Product>, price?: Ref<Price>, description: string, quantity: decimal, unit?: string, unit_price: Money, discount?: Money, tax_rate?: Ref<Tax rate>, tax_amount?: Money, account?: Ref<Account>, amount: Money, period?: Period}` |
 | `subtotal` | Money | yes | the sum of lines.amount |
 | `discount_total` | Money | no | document-level discount |
 | `tax_total` | Money | yes |  |
@@ -205,6 +373,23 @@ A statement of money owed for goods or services: receivable when we issued it, p
 | `about` | Ref<any>[] | no | the Deal, the Project |
 
 Events: `invoice.paid` when `status.category` becomes `paid`; `invoice.voided` when `status.category` becomes `void`; `invoice.uncollectible` when `status.category` becomes `uncollectible`.
+
+## Journal entry
+
+`pack:Accounting` `urn:postware:accounting:journal_entry`, identity: `identifiers` or `number`; status categories: `draft`, `posted`, `void`
+
+A dated set of debits and credits to Accounts that add up to the same amount: the unit the ledger is made of. Posted entries are the books; an Account's balance is the sum of its lines.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `date` | date | yes | the day the entry takes effect in the books |
+| `number` | string | no |  |
+| `description` | text | no |  |
+| `status` | Status(draft\|posted\|void) | yes | default `map[category:draft]` |
+| `lines` | object[] | yes | `{account: Ref<Account>, side: enum(debit\|credit), amount: Money, description?: string}` |
+| `about` | Ref<any>[] | no | the Invoice, Payment or Expense this entry records |
+
+Events: `journal_entry.posted` when `status.category` becomes `posted`; `journal_entry.voided` when `status.category` becomes `void`.
 
 ## Member
 
@@ -260,6 +445,39 @@ Free text about one or more records: an internal note, a comment, a meeting summ
 | `visibility` | enum(internal\|shared) | no | default `internal` |
 | `attachments` | Ref<File>[] | no |  |
 
+## Order
+
+`pack:Orders` `urn:postware:orders:order`, identity: `identifiers` or `number`; status categories: `draft`, `open`, `completed`, `cancelled`
+
+A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `number` | string | no | the number the customer sees; unique in the workspace |
+| `customer` | Ref<Person \| Organization> | no | absent for a guest order; the snapshot fields below still say who bought |
+| `customer_name` | Name | no | the buyer's name as given at checkout |
+| `email` | string | no | the address the order confirmation went to |
+| `phone` | string | no |  |
+| `billing_address` | Address | no |  |
+| `shipping_address` | Address | no |  |
+| `placed_at` | datetime | yes |  |
+| `status` | Status(draft\|open\|completed\|cancelled) | yes | draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled; default `map[category:open]` |
+| `payment_status` | enum(unpaid\|authorized\|partially_paid\|paid\|partially_refunded\|refunded\|voided) | yes | default `unpaid` |
+| `fulfillment_status` | enum(unfulfilled\|partial\|fulfilled) | yes | default `unfulfilled` |
+| `currency` | string | yes | ISO 4217; every Money on the order uses it; pattern `^[A-Z]{3}$` |
+| `tax_inclusive` | bool | yes | default `false` |
+| `lines` | object[] | yes | `{key: string, product?: Ref<Product>, description: string, sku?: string, quantity: decimal, unit_price: Money, discount?: Money, tax_amount?: Money, amount: Money}` |
+| `subtotal` | Money | yes | the sum of lines.amount |
+| `discount_total` | Money | no | order-level discount |
+| `shipping_total` | Money | no |  |
+| `tax_total` | Money | no |  |
+| `total` | Money | yes |  |
+| `discount_codes` | string[] | no |  |
+| `shipping_method` | string | no | the delivery option chosen at checkout, as text |
+| `about` | Ref<any>[] | no | the Invoice raised for it, the Deal it came from |
+
+Events: `order.completed` when `status.category` becomes `completed`; `order.cancelled` when `status.category` becomes `cancelled`; `order.paid` when `payment_status` becomes `paid`; `order.fulfilled` when `fulfillment_status` becomes `fulfilled`.
+
 ## Organization
 
 `pack:Core` `urn:postware:core:organization`, identity: `identifiers`
@@ -294,6 +512,8 @@ Money that moved against invoices: a customer paying us (receivable), us paying 
 | `applied` | object[] | no | `{invoice: Ref<Invoice>, amount: Money}` |
 | `refund_of` | Ref<Payment> | no |  |
 | `reference` | string | no | check number, bank reference, processor id or remittance text |
+| `account` | Ref<Account> | no | the bank, card or cash Account the money arrived in or left |
+| `about` | Ref<any>[] | no | what the money was for when it is not an Invoice: the Order paid, the Return refunded |
 
 Events: `payment.succeeded` when `status.category` becomes `succeeded`; `payment.failed` when `status.category` becomes `failed`.
 
@@ -393,6 +613,34 @@ A container of work with a lifecycle: planned, active, paused, done or cancelled
 | `archived_at` | datetime | no | hidden from default views; independent of status |
 | `about` | Ref<any>[] | no | the client, the deal |
 
+## Return
+
+`pack:Orders` `urn:postware:orders:order_return`, identity: `identifiers`; status categories: `requested`, `open`, `received`, `cancelled`
+
+Goods coming back from an Order: which lines, how many, why, and how far the return has got. The money going back is a Payment of kind refund.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `order` | Ref<Order> | yes |  |
+| `lines` | object[] | yes | `{order_line: string, quantity: decimal}` |
+| `status` | Status(requested\|open\|received\|cancelled) | yes | requested = asked for; open = approved, goods on their way; received = goods are back; cancelled = declined or withdrawn; default `map[category:requested]` |
+| `reason` | text | no |  |
+
+Events: `order_return.received` when `status.category` becomes `received`.
+
+## Sequence
+
+`pack:Marketing` `urn:postware:marketing:sequence`, identity: `identifiers` or `name`; status categories: `draft`, `active`, `paused`, `archived`
+
+An ordered series of steps a Person goes through one at a time: an outbound cadence of emails, calls and tasks, a welcome series, a drip. Who is in it is Enrollment records.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `description` | text | no |  |
+| `status` | Status(draft\|active\|paused\|archived) | yes | default `map[category:draft]` |
+| `steps` | object[] | no | `{order: int, kind: enum(email\|sms\|call\|task\|wait\|other), delay?: duration, name?: string, campaign?: Ref<Campaign>}` |
+
 ## Share
 
 `pack:System` `urn:postware:system:share`, identity: id only; status categories: `active`, `revoked`
@@ -406,6 +654,18 @@ A grant of read, and optionally comment, access to records, by ids or by filter,
 | `permissions` | enum(read\|comment)[] | yes |  |
 | `expires_at` | datetime | no |  |
 | `status` | Status(active\|revoked) | yes | default `map[category:active]` |
+
+## Stock level
+
+`pack:Orders` `urn:postware:orders:stock_level`, identity: `identifiers` or `product + location`
+
+How many of one Product are on hand at one location. One record per Product per location; a Product with none is not tracked.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `product` | Ref<Product> | yes |  |
+| `location` | string | yes | a warehouse, shop or stockroom, as a short stable name; default `default` |
+| `quantity` | decimal | yes | units on hand |
 
 ## Subscription
 
@@ -533,6 +793,18 @@ The tenant: one company or one person, holding exactly one of these records, its
 
 Optional, typed fields that packs add to a model without changing the model itself. They live under the record's `ext` field and are addressed as `ext.<namespace>.<name>`, for example `ext.crm.lifecycle_stage`, and you filter on them like any other field. Each row names the model it applies to. A write that uses an extension nobody declared is refused; declare your own for a workspace with `POST /v1/schema/extensions`.
 
+### Account
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.accounting.currency` | string | The ISO 4217 currency an Account is held in, when it is not the reporting currency of the books: a euro bank account in books kept in dollars. |
+
+### Consent
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.marketing.purpose` | enum(marketing\|transactional) | What kind of messages the Consent covers when a source keeps the two apart. Absent means marketing. |
+
 ### Deal
 
 | Extension | Type | Notes |
@@ -541,6 +813,12 @@ Optional, typed fields that packs add to a model without changing the model itse
 | `ext.crm.line_items` | object | The products on the deal before a quote or invoice exists: an object { lines: [ { product (a Product id), description, quantity (decimal string), unit_price { amount, currency } } ] }. Quantities and prices belong on the Invoice once one exists. |
 | `ext.crm.lost_reason` | string | Why the deal was lost, in the team's own words or vocabulary. |
 | `ext.crm.won_reason` | string | Why the deal was won, in the team's own words or vocabulary. |
+
+### Enrollment
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.marketing.current_step` | int | The order of the Sequence step the Person is waiting on or last received. |
 
 ### Event
 
@@ -553,18 +831,52 @@ Optional, typed fields that packs add to a model without changing the model itse
 | `ext.calendar.transparency` | enum(opaque\|transparent) | RFC 5545 TRANSP: whether the event blocks time (opaque) or not (transparent). |
 | `ext.calendar.visibility` | enum(public\|private\|confidential) | RFC 5545 CLASS: who may see the details. |
 
+### Expense
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.accounting.approval_status` | enum(pending\|approved\|rejected) | Where an Expense stands in an approval process, when the business has one. |
+| `ext.accounting.exchange_rate` | decimal | The rate from the currency paid in to the reporting currency of the books on the expense date, as a decimal string. |
+| `ext.accounting.merchant` | string | The merchant name as it appears on the card statement or receipt, when no Organization exists for the supplier. |
+
+### Fulfillment
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.orders.delivered_at` | datetime | When the carrier or the customer confirmed delivery. |
+
 ### Invoice
 
 | Extension | Type | Notes |
 |---|---|---|
+| `ext.accounting.approval_status` | enum(pending\|approved\|rejected) | Where a payable Invoice stands in an approval process before it may be paid, when the business has one. |
 | `ext.billing.exchange_rate` | decimal | The rate from the invoice currency to the workspace's reporting currency at issue, as a decimal string. |
+
+### Journal entry
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.accounting.exchange_rate` | decimal | The rate from the entry's currency to the reporting currency of the books on its date, as a decimal string. |
+| `ext.accounting.reverses` | string | The id of the JournalEntry this entry reverses. |
 
 ### Message
 
 | Extension | Type | Notes |
 |---|---|---|
+| `ext.marketing.bounce` | enum(hard\|soft) | Why an outbound message was not delivered: hard = the address is permanently unreachable, which also calls for a Consent with status suppressed; soft = a temporary failure. |
+| `ext.marketing.clicked_at` | datetime | When the recipient first followed a link in an outbound message, as the sending tool reported it. |
+| `ext.marketing.opened_at` | datetime | When the recipient first opened an outbound message, as the sending tool reported it. Tools count opens differently, and a mail client's privacy proxy can record one that no person made. |
 | `ext.messaging.received_at` | datetime | When the receiving system accepted the message (the Received trace, Gmail internalDate, Graph receivedDateTime); sent_at orders the thread, this records delivery. |
 | `ext.messaging.references` | string | The RFC 5322 References header as written: the Message-IDs of the thread's ancestors, space-separated, for rebuilding threads of imported mail. |
+
+### Order
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.orders.cancel_reason` | string | Why a cancelled Order was cancelled, in the source's own words. |
+| `ext.orders.channel` | string | Where the Order was placed: the shop, marketplace or point of sale, as a short stable name (web, pos, amazon). |
+| `ext.orders.fees` | object | Charges that are neither a line nor shipping: an object { fees: [ { name, amount { amount, currency } } ] } for handling, gift wrap, duties, tips and service charges. They are part of total. |
+| `ext.orders.po_number` | string | The buyer's purchase order number on a business order. |
 
 ### Organization
 
@@ -582,6 +894,7 @@ Optional, typed fields that packs add to a model without changing the model itse
 |---|---|---|
 | `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. |
 | `ext.crm.source` | string | Where this person came from: the channel or campaign that produced the contact (organic search, referral, event, paid social). |
+| `ext.marketing.acquisition` | object | How this person first arrived, following the UTM convention: an object { source, medium, campaign, referrer } of strings. First touch only; it is set once and not overwritten by later visits. |
 
 ### Price
 
@@ -595,7 +908,19 @@ Optional, typed fields that packs add to a model without changing the model itse
 
 | Extension | Type | Notes |
 |---|---|---|
+| `ext.accounting.expense_account` | string | The id of the Account that purchases of this Product are booked to by default. |
+| `ext.accounting.income_account` | string | The id of the Account that sales of this Product are booked to by default. |
+| `ext.accounting.purchase_cost` | Money | What one unit of this Product costs to buy or make. |
 | `ext.catalog.image` | string | The id of the File holding the product image. |
+| `ext.catalog.options` | object | What sets a variant apart from the other variants of its parent: an object of option names and values, e.g. { size: M, colour: navy }. |
+| `ext.catalog.parent` | string | The id of the Product this one is a variant of. Each variant (a size, a colour) is a Product of its own with its own sku, Price and StockLevel; the parent groups them. |
+
+### Stock level
+
+| Extension | Type | Notes |
+|---|---|---|
+| `ext.orders.incoming` | decimal | Units ordered from a supplier or in transit that are not on hand yet. |
+| `ext.orders.reserved` | decimal | Units on hand that are already promised to Orders not yet shipped. Available to sell is quantity minus this. |
 
 ### Task
 

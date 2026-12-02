@@ -1,0 +1,23 @@
+urn: urn:postware:accounting:account
+name: account
+title: Account
+version: 1
+group: accounting
+description: "One line of the chart of accounts: a bank account, receivables, sales, rent, and so on, in one of the five classes of bookkeeping. JournalEntry lines, Expense lines and Invoice lines point at Accounts."
+agent_context: |
+  Account is a ledger account, not a customer and not a login. classification is the one of five every Account
+  has; kind is the finer type when the books use one. A balance is never stored: it is the sum of the posted
+  JournalEntry lines on the Account. Sub-accounts point at their parent. Dedupe by identifier, then by code, so
+  give every Account a code when the chart has them. The one mistake: deleting an Account that entries or
+  documents reference; set active to false.
+identity:
+  - [identifiers]
+  - [code]
+fields:
+  name:           { type: string, required: true }
+  code:           { type: string, index: true, description: "the account number or short code of the chart, e.g. 1000 or 6100" }
+  classification: { type: enum, values: [asset, liability, equity, income, expense], required: true, description: "revenue is income" }
+  kind:           { type: enum, values: [bank, credit_card, accounts_receivable, accounts_payable, current_asset, fixed_asset, other_asset, current_liability, long_term_liability, equity, income, other_income, cost_of_goods_sold, expense, other_expense], description: the finer type within the classification }
+  description:    { type: text }
+  parent:         { type: ref, to: [account], description: the Account this is a sub-account of }
+  active:         { type: bool, required: true, default: true }

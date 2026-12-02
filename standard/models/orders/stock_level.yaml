@@ -1,0 +1,19 @@
+urn: urn:postware:orders:stock_level
+name: stock_level
+title: Stock level
+version: 1
+group: orders
+description: "How many of one Product are on hand at one location. One record per Product per location; a Product with none is not tracked."
+agent_context: |
+  One StockLevel per Product per location; a business with one stockroom uses the location default. quantity is
+  what is physically on hand, and you keep it: subtract when a Fulfillment ships, add when a Return is received or
+  a delivery arrives. Reserved, incoming and available counts are ext.orders.*. Upsert by (product, location) and
+  pass if_match from the record you read, so two writers cannot both take the last unit. The one mistake: a count
+  on the Product itself, or one StockLevel summed across locations.
+identity:
+  - [identifiers]
+  - [product, location]
+fields:
+  product:  { type: ref, to: [product], required: true }
+  location: { type: string, required: true, default: default, index: true, description: "a warehouse, shop or stockroom, as a short stable name" }
+  quantity: { type: decimal, required: true, description: units on hand }

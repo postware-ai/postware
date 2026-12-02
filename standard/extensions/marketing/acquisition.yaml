@@ -1,0 +1,10 @@
+# Published extension declarations of the marketing pack: attributes that only some marketing tools carry.
+# URN urn:postware:ext:marketing:<name>; stored at ext.marketing.<name> and filtered with
+# { "ext.marketing.<name>": ... }. One entry per model the extension applies to.
+
+- model: person
+  namespace: marketing
+  name: acquisition
+  type: object
+  description: "How this person first arrived, following the UTM convention: an object { source, medium, campaign, referrer } of strings. First touch only; it is set once and not overwritten by later visits."
+  index: false

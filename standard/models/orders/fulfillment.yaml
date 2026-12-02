@@ -1,0 +1,34 @@
+urn: urn:postware:orders:fulfillment
+name: fulfillment
+title: Fulfillment
+version: 1
+group: orders
+description: "One delivery of some or all of an Order's lines: a shipment with a carrier and a tracking number, a pickup, a local delivery or a digital delivery."
+agent_context: |
+  One Fulfillment per parcel or handover; an Order shipped in two parts has two, each listing the order line keys
+  and quantities it carries. After writing one, set the Order's fulfillment_status yourself: partial while lines
+  remain, fulfilled when none do. status shipped needs shipped_at; delivered emits fulfillment.delivered. Dedupe
+  by identifier, so query the Order's Fulfillments before creating one. The one mistake: a quantity above what
+  the order line holds; the server does not check it.
+identity:
+  - [identifiers]
+status:
+  categories: [pending, shipped, delivered, cancelled]
+fields:
+  order:           { type: ref, to: [order], required: true }
+  lines:
+    type: object
+    list: true
+    required: true
+    fields:
+      order_line: { type: string, required: true, description: the key of the Order line }
+      quantity:   { type: decimal, required: true }
+  status:          { type: Status, required: true, default: { category: pending } }
+  method:          { type: enum, values: [shipping, pickup, local_delivery, digital], required: true, default: shipping }
+  carrier:         { type: string }
+  tracking_number: { type: string, index: true }
+  tracking_url:    { type: string }
+  shipped_at:      { type: datetime, index: true, description: required once status is shipped or delivered }
+events:
+  - { field: status.category, to: shipped, name: fulfillment.shipped }
+  - { field: status.category, to: delivered, name: fulfillment.delivered }

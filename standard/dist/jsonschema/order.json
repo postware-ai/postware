@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:postware:orders:order",
+  "title": "Order",
+  "description": "A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID; generated when absent"
+    },
+    "model": {
+      "type": "string",
+      "description": "name@version",
+      "readOnly": true
+    },
+    "workspace": {
+      "type": "string",
+      "description": "the Workspace record id",
+      "readOnly": true
+    },
+    "revision": {
+      "type": "integer",
+      "description": "optimistic concurrency with If-Match",
+      "readOnly": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "created_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind: member|person|share|system, id}",
+      "readOnly": true
+    },
+    "updated_by": {
+      "$ref": "#/$defs/Principal",
+      "description": "{kind, id}",
+      "readOnly": true
+    },
+    "owner": {
+      "type": "string",
+      "description": "Member id, the accountable operator"
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Identifier"
+      },
+      "description": "Identifier[]: the crosswalk"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+      },
+      "description": "tag slugs, `namespace:slug` form"
+    },
+    "ext": {
+      "type": "object",
+      "description": "declared extensions only"
+    },
+    "source": {
+      "type": "object",
+      "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "soft delete",
+      "readOnly": true
+    },
+    "number": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the number the customer sees; unique in the workspace"
+    },
+    "customer": {
+      "$ref": "#/$defs/Ref",
+      "x-to": [
+        "person",
+        "organization"
+      ],
+      "description": "absent for a guest order; the snapshot fields below still say who bought"
+    },
+    "customer_name": {
+      "$ref": "#/$defs/Name",
+      "description": "the buyer's name as given at checkout"
+    },
+    "email": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the address the order confirmation went to"
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "billing_address": {
+      "$ref": "#/$defs/Address"
+    },
+    "shipping_address": {
+      "$ref": "#/$defs/Address"
+    },
+    "placed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "$ref": "#/$defs/Status",
+      "x-categories": [
+        "draft",
+        "open",
+        "completed",
+        "cancelled"
+      ],
+      "description": "draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled",
+      "default": {
+        "category": "open"
+      }
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "unpaid",
+        "authorized",
+        "partially_paid",
+        "paid",
+        "partially_refunded",
+        "refunded",
+        "voided"
+      ],
+      "default": "unpaid"
+    },
+    "fulfillment_status": {
+      "type": "string",
+      "enum": [
+        "unfulfilled",
+        "partial",
+        "fulfilled"
+      ],
+      "default": "unfulfilled"
+    },
+    "currency": {
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217; every Money on the order uses it"
+    },
+    "tax_inclusive": {
+      "type": "boolean",
+      "default": false
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "stable within the order; referenced by Fulfillment and Return lines"
+          },
+          "product": {
+            "$ref": "#/$defs/Ref",
+            "x-to": [
+              "product"
+            ],
+            "description": "one Product per sku; absent for a custom line or a product since removed"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "the product name as sold"
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+            "default": "1"
+          },
+          "unit_price": {
+            "$ref": "#/$defs/Money"
+          },
+          "discount": {
+            "$ref": "#/$defs/Money",
+            "description": "line-level discount already deducted from amount"
+          },
+          "tax_amount": {
+            "$ref": "#/$defs/Money"
+          },
+          "amount": {
+            "$ref": "#/$defs/Money",
+            "description": "the line total as sold: normally quantity times unit_price minus discount, including tax only when tax_inclusive"
+          }
+        },
+        "required": [
+          "key",
+          "description",
+          "quantity",
+          "unit_price",
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "subtotal": {
+      "$ref": "#/$defs/Money",
+      "description": "the sum of lines.amount"
+    },
+    "discount_total": {
+      "$ref": "#/$defs/Money",
+      "description": "order-level discount"
+    },
+    "shipping_total": {
+      "$ref": "#/$defs/Money"
+    },
+    "tax_total": {
+      "$ref": "#/$defs/Money"
+    },
+    "total": {
+      "$ref": "#/$defs/Money"
+    },
+    "discount_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "shipping_method": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "the delivery option chosen at checkout, as text"
+    },
+    "about": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Ref"
+      },
+      "description": "the Invoice raised for it, the Deal it came from"
+    }
+  },
+  "required": [
+    "id",
+    "model",
+    "workspace",
+    "revision",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "updated_by",
+    "placed_at",
+    "status",
+    "payment_status",
+    "fulfillment_status",
+    "currency",
+    "tax_inclusive",
+    "lines",
+    "subtotal",
+    "total"
+  ],
+  "additionalProperties": false,
+  "x-model": {
+    "name": "order",
+    "version": 1,
+    "group": "orders",
+    "identity": [
+      [
+        "identifiers"
+      ],
+      [
+        "number"
+      ]
+    ],
+    "status_categories": [
+      "draft",
+      "open",
+      "completed",
+      "cancelled"
+    ],
+    "sensitivity": {},
+    "events": [
+      {
+        "field": "status.category",
+        "to": "completed",
+        "name": "order.completed"
+      },
+      {
+        "field": "status.category",
+        "to": "cancelled",
+        "name": "order.cancelled"
+      },
+      {
+        "field": "payment_status",
+        "to": "paid",
+        "name": "order.paid"
+      },
+      {
+        "field": "fulfillment_status",
+        "to": "fulfilled",
+        "name": "order.fulfilled"
+      }
+    ],
+    "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true."
+  },
+  "$defs": {
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Principal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "member",
+            "person",
+            "share",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "locality": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "postal_code": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "billing",
+            "shipping",
+            "mailing",
+            "home",
+            "work",
+            "other"
+          ]
+        },
+        "primary": {
+          "type": "boolean"
+        },
+        "geo": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "string",
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+            },
+            "lon": {
+              "type": "string",
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+            }
+          },
+          "required": [
+            "lat",
+            "lon"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "lines",
+        "country"
+      ],
+      "additionalProperties": false
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "primary": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "system",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "An external or natural key. `system` is a registered scheme (email, domain, vat:eu, sha256, stripe:customer, postware:workspace)."
+    },
+    "Money": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false
+    },
+    "Name": {
+      "type": "object",
+      "properties": {
+        "full": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "given": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "family": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "middle": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "suffix": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "full"
+      ],
+      "additionalProperties": false,
+      "description": "A human name (vCard, FHIR HumanName)."
+    },
+    "Status": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "additionalProperties": false,
+      "description": "category is the standard (validated per model); state is the workspace's own label."
+    }
+  }
+}

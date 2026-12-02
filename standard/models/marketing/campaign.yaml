@@ -1,0 +1,59 @@
+urn: urn:postware:marketing:campaign
+name: campaign
+title: Campaign
+version: 1
+group: marketing
+description: "One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. Subject, sender, content, schedule, a status from draft to sent, and the totals the sender reported."
+agent_context: |
+  Campaign is one send; a container of sends (a launch, a quarter's programme) is a Campaign of kind group that
+  the others point at through parent, and a step of an automation is kind automated with its sequence. This
+  server stores the record and sends nothing: the sending tool does, then writes sent_at and stats. Each
+  recipient's copy is a Message about the Campaign; a reply is an inbound Message in reply to it; an opt-out is a
+  Consent that names the Campaign. stats are the sender's own totals, copied, never computed here. Dedupe by
+  identifier only, so query by name and scheduled_at before creating one. The one mistake: status sent with no
+  sent_at.
+identity:
+  - [identifiers]
+status:
+  categories: [draft, scheduled, sending, sent, paused, cancelled, archived]
+fields:
+  name:               { type: string, required: true, description: "the internal name; recipients see the subject" }
+  channel:            { type: enum, values: [email, sms, push, whatsapp, web, other], required: true, default: email }
+  kind:               { type: enum, values: [broadcast, automated, group], required: true, default: broadcast, description: "broadcast = one send to its audiences; automated = sent to each Person as they reach a Sequence step; group = holds other Campaigns and is not sent itself" }
+  status:             { type: Status, required: true, default: { category: draft } }
+  subject:            { type: string }
+  preview_text:       { type: string, description: the line shown after the subject in an inbox }
+  from:               { type: Participant, description: the sender name and address recipients see }
+  reply_to:           { type: Participant }
+  body:               { type: text, description: "plain text or Markdown; a source's design format stays in source.payload" }
+  body_html:          { type: text }
+  audiences:          { type: ref, to: [audience], list: true }
+  excluded_audiences: { type: ref, to: [audience], list: true, description: members of these are left out of the send }
+  scheduled_at:       { type: datetime, index: true }
+  sent_at:            { type: datetime, index: true, description: required once status is sent }
+  parent:             { type: ref, to: [campaign], description: the group Campaign this send belongs to }
+  sequence:           { type: ref, to: [sequence], description: the Sequence this send is a step of }
+  utm:
+    type: object
+    description: the tracking values added to links in the send
+    fields:
+      source:   { type: string }
+      medium:   { type: string }
+      campaign: { type: string }
+      term:     { type: string }
+      content:  { type: string }
+  stats:
+    type: object
+    description: "totals as the sending tool reported them; a snapshot, not kept up to date by the server"
+    fields:
+      sent:          { type: int }
+      delivered:     { type: int }
+      unique_opens:  { type: int, description: "people who opened; sources count opens differently, so compare within one source only" }
+      unique_clicks: { type: int }
+      bounces:       { type: int }
+      unsubscribes:  { type: int }
+      complaints:    { type: int }
+      replies:       { type: int }
+events:
+  - { field: status.category, to: scheduled, name: campaign.scheduled }
+  - { field: status.category, to: sent, name: campaign.sent }

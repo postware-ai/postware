@@ -11,7 +11,7 @@ urn: urn:postware:core:person        # stable identity; never changes within a m
 name: person                           # API name: singular, snake_case; used in routes, tools and the SDK
 title: Person                          # display
 version: 1                             # major; minor changes are additive and tracked in CHANGELOG
-group: core                            # system | core | crm | billing | support | content
+group: core                            # system | core | crm | marketing | billing | accounting | orders | support | content
 description: "A human being: a customer, a contact, an employee, or an end user of the product."
 agent_context: |                        # read by agents through schema_describe; plain prose
   Use Person for any human. Dedupe by email. An end user of the product is a Person with an Identity.

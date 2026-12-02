@@ -352,3 +352,328 @@
     status: { category: succeeded }
   valid: false
   error: { code: invalid_enum, path: kind }
+
+# ---------------------------------------------------------------- marketing
+- name: an audience needs a name
+  model: audience
+  record: { kind: static }
+  valid: false
+  error: { code: required, path: name }
+
+- name: an audience is static unless it says otherwise
+  model: audience
+  record: { name: "Winter lay-up tips" }
+  valid: true
+
+- name: a member needs its audience
+  model: audience_member
+  record: { person: { model: person, $fixture: person-mei } }
+  valid: false
+  error: { code: required, path: audience }
+
+- name: a consent needs a status
+  model: consent
+  record: { person: { model: person, $fixture: person-mei }, channel: email }
+  valid: false
+  error: { code: required, path: status }
+
+- name: a consent channel is one of the standard's
+  model: consent
+  record: { person: { model: person, $fixture: person-mei }, channel: fax, status: { category: subscribed } }
+  valid: false
+  error: { code: invalid_enum, path: channel }
+
+- name: a global opt-out with its evidence is valid
+  model: consent
+  record:
+    person: { model: person, $fixture: person-mei }
+    channel: email
+    status: { category: unsubscribed }
+    reason: user_request
+    opted_out_at: "2026-11-02T08:15:00Z"
+    method: preference_page
+  valid: true
+
+- name: a campaign needs only a name to be drafted
+  model: campaign
+  record: { name: "Spring relaunch" }
+  valid: true
+
+- name: campaign totals are whole numbers
+  model: campaign
+  record: { name: "Spring relaunch", stats: { sent: 1200.5 } }
+  valid: false
+  error: { code: invalid_type, path: stats.sent }
+
+- name: a sequence step is one of the standard kinds
+  model: sequence
+  record: { name: "Renewal nudges", steps: [ { order: 1, kind: fax } ] }
+  valid: false
+  error: { code: invalid_enum, path: steps.0.kind }
+
+- name: an enrollment says when it began
+  model: enrollment
+  record: { sequence: { model: sequence, $fixture: seq-welcome }, person: { model: person, $fixture: person-mei } }
+  valid: false
+  error: { code: required, path: enrolled_at }
+
+- name: an enrollment cannot point at a campaign
+  model: enrollment
+  record: { sequence: { model: campaign, $fixture: camp-welcome-1 }, person: { model: person, $fixture: person-mei }, enrolled_at: "2026-11-02T08:15:00Z" }
+  valid: false
+  error: { code: ref_model_not_allowed, path: sequence }
+
+# ---------------------------------------------------------------- accounting
+- name: an account needs its classification
+  model: account
+  record: { name: "Office rent", code: "6300" }
+  valid: false
+  error: { code: required, path: classification }
+
+- name: an account kind is one of the standard's
+  model: account
+  record: { name: "Office rent", code: "6300", classification: expense, kind: overhead }
+  valid: false
+  error: { code: invalid_enum, path: kind }
+
+- name: a posted entry that balances is valid
+  model: journal_entry
+  record:
+    date: "2026-11-03"
+    number: "JE-0100"
+    status: { category: posted }
+    lines:
+      - { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "120.00", currency: USD } }
+      - { account: { model: account, $fixture: acct-travel }, side: debit, amount: { amount: "30.00", currency: USD } }
+      - { account: { model: account, $fixture: acct-bank }, side: credit, amount: { amount: "150.00", currency: USD } }
+  valid: true
+
+- name: a posted entry whose debits and credits differ is refused
+  model: journal_entry
+  record:
+    date: "2026-11-03"
+    status: { category: posted }
+    lines:
+      - { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "120.00", currency: USD } }
+      - { account: { model: account, $fixture: acct-bank }, side: credit, amount: { amount: "100.00", currency: USD } }
+  valid: false
+  error: { code: total_mismatch, path: lines }
+
+- name: a draft entry may be incomplete
+  model: journal_entry
+  record:
+    date: "2026-11-03"
+    lines:
+      - { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "120.00", currency: USD } }
+  valid: true
+
+- name: a posted entry needs two lines
+  model: journal_entry
+  record:
+    date: "2026-11-03"
+    status: { category: posted }
+    lines:
+      - { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "0.01", currency: USD } }
+  valid: false
+  error: { code: total_mismatch, path: lines }
+
+- name: a line amount is never negative
+  model: journal_entry
+  record:
+    date: "2026-11-03"
+    lines:
+      - { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "-120.00", currency: USD } }
+      - { account: { model: account, $fixture: acct-bank }, side: credit, amount: { amount: "-120.00", currency: USD } }
+  valid: false
+  error: { code: not_positive, path: lines.0.amount.amount }
+
+- name: a posted entry is in one currency
+  model: journal_entry
+  record:
+    date: "2026-11-03"
+    status: { category: posted }
+    lines:
+      - { account: { model: account, $fixture: acct-software }, side: debit, amount: { amount: "120.00", currency: USD } }
+      - { account: { model: account, $fixture: acct-bank }, side: credit, amount: { amount: "120.00", currency: EUR } }
+  valid: false
+  error: { code: currency_mismatch, path: lines.1.amount.currency }
+
+- name: a journal line needs a side
+  model: journal_entry
+  record:
+    date: "2026-11-03"
+    lines:
+      - { account: { model: account, $fixture: acct-software }, amount: { amount: "120.00", currency: USD } }
+  valid: false
+  error: { code: required, path: lines.0.side }
+
+- name: an expense needs lines
+  model: expense
+  record: { date: "2026-11-03", total: { amount: "12.00", currency: USD } }
+  valid: false
+  error: { code: required, path: lines }
+
+- name: an uncoded card purchase is a valid expense
+  model: expense
+  record:
+    date: "2026-11-03"
+    lines: [ { description: "Card purchase", amount: { amount: "12.00", currency: USD } } ]
+    total: { amount: "12.00", currency: USD }
+  valid: true
+
+- name: an expense amount is a decimal string
+  model: expense
+  record:
+    date: "2026-11-03"
+    lines: [ { amount: { amount: "12.00", currency: USD } } ]
+    total: { amount: 12.00, currency: USD }
+  valid: false
+  error: { code: invalid_type, path: total.amount }
+
+- name: a bank line says which way the money moved
+  model: bank_transaction
+  record:
+    account: { model: account, $fixture: acct-bank }
+    date: "2026-11-03"
+    amount: { amount: "88.00", currency: USD }
+  valid: false
+  error: { code: required, path: direction }
+
+- name: money moves in or out, not debit or credit
+  model: bank_transaction
+  record:
+    account: { model: account, $fixture: acct-bank }
+    date: "2026-11-03"
+    amount: { amount: "88.00", currency: USD }
+    direction: credit
+  valid: false
+  error: { code: invalid_enum, path: direction }
+
+- name: a bank line is matched to records that explain it
+  model: bank_transaction
+  record:
+    account: { model: account, $fixture: acct-bank }
+    date: "2026-11-03"
+    amount: { amount: "8.00", currency: USD }
+    direction: in
+    status: { category: matched }
+    matched: [ { model: expense, $fixture: exp-refund } ]
+  valid: true
+
+- name: a bank line is not matched to an account
+  model: bank_transaction
+  record:
+    account: { model: account, $fixture: acct-bank }
+    date: "2026-11-03"
+    amount: { amount: "8.00", currency: USD }
+    direction: in
+    matched: [ { model: account, $fixture: acct-sales } ]
+  valid: false
+  error: { code: ref_model_not_allowed, path: matched.0 }
+
+# ---------------------------------------------------------------- orders
+- name: an order needs lines
+  model: order
+  record:
+    number: "2001"
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: USD
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: false
+  error: { code: required, path: lines }
+
+- name: a guest order with a snapshot of the buyer is valid
+  model: order
+  record:
+    number: "2002"
+    customer_name: { full: "Noa Lindqvist" }
+    email: "noa.lindqvist@mailbox.example"
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", sku: "KLP-TOKEN", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: true
+
+- name: an order line needs its key
+  model: order
+  record:
+    number: "2003"
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: USD
+    lines: [ { description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: false
+  error: { code: required, path: lines.0.key }
+
+- name: a payment status is one of the standard's
+  model: order
+  record:
+    number: "2004"
+    placed_at: "2026-11-03T09:00:00Z"
+    payment_status: settled
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: false
+  error: { code: invalid_enum, path: payment_status }
+
+- name: an order currency is three capital letters
+  model: order
+  record:
+    number: "2005"
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: usd
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: false
+  error: { code: pattern, path: currency }
+
+- name: a fulfillment belongs to an order
+  model: fulfillment
+  record: { lines: [ { order_line: "1", quantity: "1" } ] }
+  valid: false
+  error: { code: required, path: order }
+
+- name: a pickup with no carrier is a valid fulfillment
+  model: fulfillment
+  record:
+    order: { model: order, $fixture: order-1001 }
+    lines: [ { order_line: "2", quantity: "1" } ]
+    method: pickup
+  valid: true
+
+- name: a return names the lines coming back
+  model: order_return
+  record: { order: { model: order, $fixture: order-1001 }, reason: "Wrong size." }
+  valid: false
+  error: { code: required, path: lines }
+
+- name: a stock level is a decimal string
+  model: stock_level
+  record: { product: { model: product, $fixture: prod-onboarding }, quantity: 12 }
+  valid: false
+  error: { code: invalid_type, path: quantity }
+
+- name: a stock level without a location is at the default one
+  model: stock_level
+  record: { product: { model: product, $fixture: prod-onboarding }, quantity: "12" }
+  valid: true
+
+# ---------------------------------------------------------------- links between packs
+- name: a payment can name the order it was for
+  model: payment
+  record:
+    direction: receivable
+    kind: payment
+    counterparty: { model: person, $fixture: person-rafael }
+    amount: { amount: "45.00", currency: GBP }
+    paid_at: "2026-10-12T10:31:40Z"
+    method: card
+    status: { category: succeeded }
+    about: [ { model: person, $fixture: person-rafael } ]
+  valid: true

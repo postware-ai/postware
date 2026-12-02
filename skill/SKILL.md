@@ -1,6 +1,6 @@
 ---
 name: postware
-description: "Read and write a company's business data in Postware, an open standard of business data models served over MCP and HTTP. Covers people, organizations, deals, invoices, payments, subscriptions, tickets, tasks, events, messages, notes, documents and files. Use whenever someone asks to add, find, update, import, export, publish or report on customers, sales, billing, support, content or any other company record, whenever tools starting with post_ are available, or when connecting or setting up a Postware workspace. Teaches which model each kind of data belongs in, how to read the schema, avoid duplicates, query, write safely, add custom fields, control access, and stay within plan limits."
+description: "Read and write a company's business data in Postware, an open standard of business data models served over MCP and HTTP. Covers people, organizations, deals, invoices, payments, subscriptions, orders, stock, campaigns, audiences, marketing consent, ledger accounts, journal entries, expenses, bank transactions, tickets, tasks, events, messages, notes, documents and files. Use whenever someone asks to add, find, update, import, export, publish or report on customers, sales, marketing, billing, bookkeeping, orders, support, content or any other company record, whenever tools starting with post_ are available, or when connecting or setting up a Postware workspace. Teaches which model each kind of data belongs in, how to read the schema, avoid duplicates, query, write safely, add custom fields, control access, and stay within plan limits."
 ---
 
 # Postware
@@ -12,8 +12,8 @@ Depth: [models](https://postware.ai/docs/models.md), [packs](https://postware.ai
 ## The model
 
 - **Workspace**: one company. It holds every record, permission and file, separate from every other workspace.
-- **Model**: a standard record type, such as `person` or `invoice`. There are 27.
-- **Pack**: the models for one part of a business. Every workspace has Core, System, CRM, Billing, Support and Content, so there is nothing to install or turn on.
+- **Model**: a standard record type, such as `person` or `invoice`. There are 41.
+- **Pack**: the models for one part of a business. Every workspace has Core, System, CRM, Marketing, Billing, Accounting, Orders, Support and Content, so there is nothing to install or turn on.
 - **Extension**: a typed field added to a model, stored under `ext.<namespace>.<name>`.
 - **Person and Member are different.** A Person is someone the company deals with: a customer, a contact, an end user of its product. A Member operates the workspace: a teammate, an agent or a service. You are a Member. Never create a Member for a customer. One human can be both (`member.person` points at their Person).
 - **Cloud hosting** gives each workspace its own HTTP API and MCP endpoint, sign-in for Members and end users, file storage, backups, a complete export at any time, and a dashboard at https://postware.ai/dashboard.
@@ -84,11 +84,16 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | `document` | `collection` + `slug` + `locale` |
 | `collection` | `slug` |
 | `pipeline` | `name` |
-| `team`, `tax_rate` | `identifiers`, then `name` |
+| `team`, `tax_rate`, `audience`, `sequence` | `identifiers`, then `name` |
 | `member` | `person`, then `invitation.email` |
-| `deal`, `payment`, `subscription`, `ticket`, `task`, `project`, `event`, `note`, `message`, `file` | `identifiers` only |
+| `order`, `journal_entry` | `identifiers`, then `number` |
+| `account` | `identifiers`, then `code` |
+| `stock_level` | `identifiers`, then `product` + `location` |
+| `audience_member` | `identifiers`, then `audience` + `person` |
+| `consent` | `identifiers`, then `person` + `channel` + `audience` |
+| `deal`, `payment`, `subscription`, `ticket`, `task`, `project`, `event`, `note`, `message`, `file`, `campaign`, `enrollment`, `expense`, `bank_transaction`, `fulfillment`, `order_return` | `identifiers` only |
 
-**A missing value never matches.** An Organization with no domain identifier, a Document with no `locale`, or an Invoice with no `number` will not be recognised, and upsert creates a new record every time. Always set `locale` on Documents. For models that match on `identifiers` only, query first (open Deals for that Organization, open Tickets from that requester, Tasks by title) unless you have an outside id to put in `identifiers`.
+**A missing value never matches.** An Organization with no domain identifier, a Document with no `locale`, an Invoice with no `number`, or a Consent with no `audience` will not be recognised, and upsert creates a new record every time. Always set `locale` on Documents. For models that match on `identifiers` only, query first (open Deals for that Organization, open Tickets from that requester, Tasks by title) unless you have an outside id to put in `identifiers`.
 
 **Status.** `status` is `{"category": ..., "state": ...}`. `category` is the standard value and is validated. `state` is the workspace's own free-text label and is optional. Filter and report on `status.category`. `status` is replaced whole, so resend `state` to keep it.
 
@@ -103,6 +108,14 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | `project` | `planned` `active` `paused` `done` `cancelled` |
 | `event` | `confirmed` `tentative` `cancelled` |
 | `document` | `draft` `review` `published` `archived` |
+| `order` | `draft` `open` `completed` `cancelled`, plus `payment_status` and `fulfillment_status` |
+| `fulfillment` | `pending` `shipped` `delivered` `cancelled` |
+| `order_return` | `requested` `open` `received` `cancelled` |
+| `journal_entry` | `draft` `posted` `void` |
+| `bank_transaction` | `unmatched` `matched` `excluded` |
+| `consent` | `subscribed` `unsubscribed` `pending` `suppressed` |
+| `campaign` | `draft` `scheduled` `sending` `sent` `paused` `cancelled` `archived` |
+| `sequence`, `enrollment` | `draft` `active` `paused` `archived`; `active` `paused` `finished` `exited` `failed` |
 | `member`, `share` | `invited` `active` `suspended`; `active` `revoked` |
 
 **Revisions.** Every record has a `revision`. An update must send the revision you read: `if_match` on the tool, the `If-Match` header on HTTP. Leaving it out is `bad_request`. A stale one is `conflict`: read again, reapply your change, retry.
@@ -122,7 +135,10 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | Core | `person` `organization` `team` `project` `task` `event` `note` `message` `file` `product` |
 | System | `workspace` `member` `identity` `policy` `share` `tag` `import_run` |
 | CRM | `pipeline` `deal` |
+| Marketing | `audience` `audience_member` `consent` `campaign` `sequence` `enrollment` |
 | Billing | `price` `subscription` `invoice` `payment` `tax_rate` |
+| Accounting | `account` `journal_entry` `expense` `bank_transaction` |
+| Orders | `order` `fulfillment` `order_return` `stock_level` |
 | Support | `ticket` |
 | Content | `collection` `document` |
 
@@ -147,6 +163,23 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | Money received or paid | `payment` | `applied[]` says which Invoices it settles |
 | A refund | `payment`, `kind: refund` | Positive amount, with `refund_of`. Never a negative amount |
 | VAT, GST, sales tax | `tax_rate` | Percent: `"20"` means 20% |
+| A purchase from your shop | `order` | Three statuses: its own, `payment_status`, `fulfillment_status`. Give each line a `key` |
+| Payment for an order | `payment` with `about: [order]` | A refund is `kind: refund`, also with `about` |
+| A shipment, pickup or digital delivery | `fulfillment` | Lists order line keys and quantities. Set the Order's `fulfillment_status` yourself |
+| Goods sent back | `order_return` | The goods only. The money is a refund Payment |
+| How many are in stock | `stock_level` | One per Product per `location`. Never a count on the Product |
+| A size or colour of a product | `product` | One Product per sku, with `ext.catalog.parent` and `options` |
+| A mailing list, segment or topic | `audience` | Who is in it is `audience_member` records |
+| An unsubscribe, bounce or opt-in | `consent` | Per Person and channel, for everything or one Audience. Being in an Audience is not permission |
+| A newsletter or one send | `campaign` | This server sends nothing. Copy the sender's totals into `stats` |
+| Each recipient's copy of a send | `message` with `about: [campaign]` | Opens and clicks are `ext.marketing.opened_at` and `clicked_at` |
+| A drip or outbound cadence | `sequence` | Each Person going through it is an `enrollment` |
+| Where a contact came from | `ext.marketing.acquisition` | On `person`: `{source, medium, campaign, referrer}`, first touch only |
+| The chart of accounts | `account` | `classification` is one of five. Never store a balance |
+| A ledger posting | `journal_entry` | Lines have an `account`, a `side` and a positive `amount`. Create as draft, then post |
+| A card purchase or receipt | `expense` | Money already spent. A bill still owed is a payable Invoice |
+| A line on a bank statement | `bank_transaction` | Import it, never edit it. Put what explains it in `matched` |
+| Which account an invoice line is booked to | `invoice.lines[].account` | |
 | A support request | `ticket` | `requester` is a Person |
 | An email, chat, SMS or call record | `message` | Link it with `about` and `thread_key` |
 | A ticket's conversation | `message` with `about: [ticket]` | |
@@ -172,7 +205,10 @@ Write extensions nested, and filter on them with a dotted path: `{"ext": {"crm":
 | `crm` | `organization` | `lifecycle_stage`, `industry`, `employees`, `annual_revenue` |
 | `crm` | `deal` | `deal_source`, `won_reason`, `lost_reason`, `line_items` |
 | `billing` | `price` / `invoice` / `tax_rate` / `organization` | `usage_based` `tiers` `trial_days` / `exchange_rate` / `tax_kind` `jurisdiction` / `legal_name` |
-| `catalog` | `product` | `image` |
+| `catalog` | `product` | `image`, `parent`, `options` |
+| `marketing` | `person` / `message` / `consent` / `enrollment` | `acquisition` / `opened_at` `clicked_at` `bounce` / `purpose` / `current_step` |
+| `accounting` | `account` / `journal_entry` / `expense` / `invoice` / `product` | `currency` / `exchange_rate` `reverses` / `exchange_rate` `merchant` `approval_status` / `approval_status` / `income_account` `expense_account` `purchase_cost` |
+| `orders` | `order` / `fulfillment` / `stock_level` | `channel` `fees` `cancel_reason` `po_number` / `delivered_at` / `reserved` `incoming` |
 | `support` | `ticket` | `kind`, `first_responded_at`, `satisfaction`, `cc`, `parent` |
 | `messaging` | `message` | `received_at`, `references` |
 | `work` | `task` | `start`, `estimate`, `rank`, `recurrence` |
@@ -241,7 +277,7 @@ Use `post_record_query` when you know the field. Use `post_record_search` (`{"se
 
 Inside a batch, `if_match` is optional, and a stale one is `conflict`: send it on any change that must not overwrite someone else's. Upsert always uses identity rules. To link records created in the same batch, set `id` yourself on the first one.
 
-The server checks an invoice's totals (`subtotal`, `total`, `amount_due`) and a deal's stage against its pipeline. It does not check each line's `amount` or update balances for you. An Invoice needs a `number` to leave draft, a Payment cannot be negative, and a Pipeline needs an open, a won and a lost stage. These rules apply when that field or status changes, so older records still save.
+The server checks an invoice's totals (`subtotal`, `total`, `amount_due`), a deal's stage against its pipeline, and that a posted journal entry balances: debits equal credits, in one currency, with at least two lines. It does not check each line's `amount`, an order's totals or a fulfillment's quantities, and it does not update balances, stock or an order's statuses for you. An Invoice needs a `number` to leave draft, a Payment cannot be negative, and a Pipeline needs an open, a won and a lost stage. These rules apply when that field or status changes, so older records still save.
 
 ## Imports, exports, files
 

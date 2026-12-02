@@ -1,0 +1,44 @@
+# Default policies of the orders pack. See policies/core.yaml for the shape and the rules.
+#
+# An end user reads the Orders it is the customer of, or whose customer is an Organization it is
+# affiliated with (@principal.affiliated_organizations is the list of organization ids from the
+# Person's affiliations[]), and the Fulfillments and Returns of those Orders, so a shop's customer can
+# see what they bought and where it is. Nothing is writable by end users, and StockLevels are the
+# team's.
+#
+# The Scope operand ("order in { model: order, where: ... }") is docs/spec/02-query.md: the reference
+# must point at a record matching the scope.
+
+- name: end user reads own orders
+  principal: { kind: end_user }
+  applies_to: order
+  actions: [read]
+  where:
+    or:
+      - { customer: "@principal.person" }
+      - { "customer.model": organization, customer: { in: "@principal.affiliated_organizations" } }
+  fields: null
+  enabled: true
+  origin: pack
+
+- name: end user reads fulfillments of own orders
+  principal: { kind: end_user }
+  applies_to: fulfillment
+  actions: [read]
+  where:
+    order:
+      in: { model: order, where: { customer: "@principal.person" } }
+  fields: null
+  enabled: true
+  origin: pack
+
+- name: end user reads returns of own orders
+  principal: { kind: end_user }
+  applies_to: order_return
+  actions: [read]
+  where:
+    order:
+      in: { model: order, where: { customer: "@principal.person" } }
+  fields: null
+  enabled: true
+  origin: pack
