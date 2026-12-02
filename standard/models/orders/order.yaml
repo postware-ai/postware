@@ -12,7 +12,7 @@ agent_context: |
   and price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which
   Fulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for
   payment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an
-  Order it names the Order in about. A quote is an Order with status draft. subtotal is the sum of lines.amount; total is subtotal minus
+  Order it names the Order in about. A quote is an Order with status draft and no placed_at; expires_at is how long it stands. A quote that has been sent is still draft (keep the source's word, such as Stripe's open, in status.state), and accepting it makes the Order open with placed_at set. subtotal is the sum of lines.amount; total is subtotal minus
   discount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three
   statuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which
   must be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting
@@ -27,7 +27,8 @@ fields:
   customer:           { type: ref, to: [customer], description: "the buyer; absent only when nobody is known, as in a walk-in sale" }
   bill_to:            { type: Address, description: "the billing address as given; defaults from the addresses of the customer's Person or Organization" }
   ship_to:            { type: Address, description: "where the goods go, as given at checkout" }
-  placed_at:          { type: datetime, required: true, index: true }
+  placed_at:          { type: datetime, index: true, description: "when the buyer committed; required once the order leaves draft" }
+  expires_at:         { type: datetime, description: "for a quote: when the offer lapses" }
   status:             { type: Status, required: true, default: { category: open }, description: "draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled" }
   payment_status:     { type: enum, values: [unpaid, authorized, partially_paid, paid, partially_refunded, refunded, voided], required: true, default: unpaid }
   fulfillment_status: { type: enum, values: [unfulfilled, partial, fulfilled], required: true, default: unfulfilled }
@@ -40,6 +41,7 @@ fields:
     fields:
       key:         { type: string, required: true, description: "stable within the order; referenced by Fulfillment and Return lines" }
       product:     { type: ref, to: [product], description: "one Product per sku; absent for a custom line or a product since removed" }
+      price:       { type: ref, to: [price], description: "the Price sold at, which keeps a recurring line's interval" }
       description: { type: string, required: true, description: the product name as sold }
       sku:         { type: string }
       quantity:    { type: decimal, required: true, default: "1" }

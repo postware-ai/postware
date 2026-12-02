@@ -22,7 +22,7 @@ fields:
   team:         { type: ref, to: [team] }
   status:       { type: Status, required: true, default: { category: new } }
   priority:     { type: enum, values: [urgent, high, normal, low] }
-  channel:      { type: enum, values: [email, chat, sms, phone, web, social, api, other] }
+  channel:      { type: enum, values: [email, chat, sms, phone, web, social, api, push, other], description: "how the request arrived; the same values as Message's channel" }
   due_at:       { type: datetime }
   resolved_at:  { type: datetime, description: first time status became solved or closed }
   about:        { type: ref, to: any, list: true }

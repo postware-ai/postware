@@ -109,8 +109,13 @@
       "description": "payment terms as text, e.g. Net 30; the default for their Invoices"
     },
     "tax_exempt": {
-      "type": "boolean",
-      "description": "true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer"
+      "type": "string",
+      "enum": [
+        "none",
+        "exempt",
+        "reverse"
+      ],
+      "description": "none = taxed as usual; exempt = no tax is charged; reverse = no tax is charged because the buyer accounts for it, which the invoice has to say. The certificate is a File about the Customer"
     }
   },
   "required": [
@@ -145,7 +150,7 @@
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it\npoints at, so never copy them here; include the ref when you need them. Set exactly one of organization and\nperson: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before\nan Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the\nresult. The people at a customer company are Persons affiliated with the Organization, not Customers of their\nown. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the\nDeal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,\nshopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the\nOrganization or Person in supplier. The one mistake: a Customer for each contact at a company; that company is\none Customer."
+    "agent_context": "Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it\npoints at, so never copy them here; include the ref when you need them. Set exactly one of organization and\nperson: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before\nan Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the\nresult. The people at a customer company are Persons affiliated with the Organization, not Customers of their\nown. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the\nDeal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,\nshopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the\nOrganization or Person in supplier. Copying a customer from Stripe: its id goes in identifiers as\nstripe:customer; business_name or a business tax id means an Organization, otherwise it is a Person matched by\nemail; tax_exempt takes Stripe's three values as they are. The one mistake: a Customer for each contact at a company; that company is\none Customer."
   },
   "$defs": {
     "Ref": {

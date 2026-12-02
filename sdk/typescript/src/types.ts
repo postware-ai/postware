@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.3.0). Do not edit.
+// Generated from the compiled standard (version 0.4.0). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -520,8 +520,8 @@ export interface Customer extends Envelope {
   organization?: Ref<"organization">;
   /** the individual, when the customer is a person */
   person?: Ref<"person">;
-  /** true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer */
-  tax_exempt?: boolean;
+  /** none = taxed as usual; exempt = no tax is charged; reverse = no tax is charged because the buyer accounts for it, which the invoice has to say. The certificate is a File about the Customer */
+  tax_exempt?: "none" | "exempt" | "reverse";
   /** payment terms as text, e.g. Net 30; the default for their Invoices */
   terms?: string;
 }
@@ -1024,7 +1024,9 @@ export type ImportRunWherePath =
 export interface Invoice extends Envelope {
   /** the Deal, the Project */
   about?: Ref[];
-  /** total minus amount_paid */
+  /** customer credit and credit notes applied to this invoice: owed less, without a Payment */
+  amount_credited?: Money;
+  /** total minus amount_credited minus amount_paid; what is still to be collected */
   amount_due: Money;
   /** maintained from applied Payments */
   amount_paid: Money;
@@ -1038,7 +1040,7 @@ export interface Invoice extends Envelope {
   direction: "receivable" | "payable";
   /** document-level discount */
   discount_total?: Money;
-  /** due_at or terms is given when amount_due is above zero */
+  /** absent when the invoice is charged automatically and has no due date */
   due_at?: string;
   issued_at: string;
   lines: { account?: Ref<"account">; amount: Money; description: string; discount?: Money; period?: Period; price?: Ref<"price">; product?: Ref<"product">; quantity: string; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; unit?: string; unit_price: Money; }[];
@@ -1068,6 +1070,9 @@ export type InvoiceWherePath =
   | "about"
   | "about.id"
   | "about.model"
+  | "amount_credited"
+  | "amount_credited.amount"
+  | "amount_credited.currency"
   | "amount_due"
   | "amount_due.amount"
   | "amount_due.currency"
@@ -1398,12 +1403,15 @@ export interface Order extends Envelope {
   discount_codes?: string[];
   /** order-level discount */
   discount_total?: Money;
+  /** for a quote: when the offer lapses */
+  expires_at?: string;
   fulfillment_status: "unfulfilled" | "partial" | "fulfilled";
-  lines: { amount: Money; description: string; discount?: Money; key: string; product?: Ref<"product">; quantity: string; sku?: string; tax_amount?: Money; unit_price: Money; }[];
+  lines: { amount: Money; description: string; discount?: Money; key: string; price?: Ref<"price">; product?: Ref<"product">; quantity: string; sku?: string; tax_amount?: Money; unit_price: Money; }[];
   /** the number the customer sees; unique in the workspace */
   number?: string;
   payment_status: "unpaid" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
-  placed_at: string;
+  /** when the buyer committed; required once the order leaves draft */
+  placed_at?: string;
   /** where the goods go, as given at checkout */
   ship_to?: Address;
   /** the delivery option chosen at checkout, as text */
@@ -1443,6 +1451,7 @@ export type OrderWherePath =
   | "discount_total"
   | "discount_total.amount"
   | "discount_total.currency"
+  | "expires_at"
   | "fulfillment_status"
   | "lines"
   | "lines.amount"
@@ -1453,6 +1462,9 @@ export type OrderWherePath =
   | "lines.discount.amount"
   | "lines.discount.currency"
   | "lines.key"
+  | "lines.price"
+  | "lines.price.id"
+  | "lines.price.model"
   | "lines.product"
   | "lines.product.id"
   | "lines.product.model"
@@ -1546,6 +1558,8 @@ export interface Organization extends Envelope {
   /** kind billing, shipping, mailing, work or other */
   addresses?: Address[];
   description?: string;
+  /** shared addresses such as billing@ or info@, labelled; a person's own address stays on the Person */
+  emails?: ContactPoint[];
   logo?: Ref<"file">;
   name: string;
   parent?: Ref<"organization">;
@@ -1569,6 +1583,11 @@ export type OrganizationWherePath =
   | "addresses.primary"
   | "addresses.region"
   | "description"
+  | "emails"
+  | "emails.label"
+  | "emails.primary"
+  | "emails.value"
+  | "emails.verified_at"
   | "logo"
   | "logo.id"
   | "logo.model"
@@ -1606,9 +1625,11 @@ export interface Payment extends Envelope {
   account?: Ref<"account">;
   amount: Money;
   applied?: { amount: Money; invoice: Ref<"invoice">; }[];
-  /** who paid, or was refunded; required on a receivable, absent on a payable */
+  /** who paid, or was refunded, on a receivable; absent only when the payer is not known */
   customer?: Ref<"customer">;
   direction: "receivable" | "payable";
+  /** what the payment processor kept; amount minus fee is the net that is paid out */
+  fee?: Money;
   kind: "payment" | "refund";
   method?: "card" | "bank_transfer" | "direct_debit" | "cash" | "check" | "wallet" | "other";
   paid_at: string;
@@ -1616,7 +1637,7 @@ export interface Payment extends Envelope {
   reference?: string;
   refund_of?: Ref<"payment">;
   status: Status<"pending" | "succeeded" | "failed" | "cancelled">;
-  /** who was paid, or refunded us; required on a payable, absent on a receivable */
+  /** who was paid, or refunded us, on a payable; absent only when the payee is not known */
   supplier?: Ref<"organization" | "person">;
 }
 
@@ -1643,6 +1664,9 @@ export type PaymentWherePath =
   | "customer.id"
   | "customer.model"
   | "direction"
+  | "fee"
+  | "fee.amount"
+  | "fee.currency"
   | "kind"
   | "method"
   | "paid_at"
@@ -1832,15 +1856,16 @@ export type PolicyWherePath =
 /** An amount at which a Product is sold, once or on a recurring interval. Subscription items and Invoice lines point at Prices. */
 export interface Price extends Envelope {
   active: boolean;
-  /** per unit, per interval; tax per tax_inclusive */
-  amount: Money;
+  /** per unit, per interval; tax per tax_inclusive. Absent only for a tiered price or one the buyer chooses */
+  amount?: Money;
   interval: "one_time" | "day" | "week" | "month" | "year";
   /** intervals between charges; 3 with month bills quarterly */
   interval_count?: number;
   /** a short label: Monthly, Annual, 2 seats */
   name?: string;
   product: Ref<"product">;
-  tax_inclusive: boolean;
+  /** whether amount includes tax; absent when the source does not say */
+  tax_inclusive?: boolean;
 }
 
 export type PriceInput = Omit<Price, EnvelopeKey> & InputEnvelope;
@@ -2050,14 +2075,18 @@ export type StockLevelWherePath =
 export interface Subscription extends Envelope {
   /** scheduled end; when set the subscription does not renew */
   cancel_at?: string;
-  /** the period being billed now; absent while pending */
+  /** when the cancellation was asked for, which is before ended_at when it runs to the end of a period */
+  cancelled_at?: string;
+  /** the period being billed now, or the period of the item that renews next when items differ; usually absent while pending */
   current_period?: Period;
   /** who subscribes; required on a receivable, absent on a payable */
   customer?: Ref<"customer">;
   /** receivable = our customer; payable = a vendor we pay */
   direction: "receivable" | "payable";
+  /** discounts in force, so what the subscriber pays can be read without their invoices */
+  discounts?: { amount?: Money; code?: string; item?: string; name: string; percent?: string; period?: Period; }[];
   ended_at?: string;
-  items: { price: Ref<"price">; quantity: string; }[];
+  items: { current_period?: Period; key?: string; price: Ref<"price">; quantity: string; }[];
   /** the customer's PO or reference, copied onto generated invoices */
   reference?: string;
   started_at?: string;
@@ -2071,6 +2100,7 @@ export type SubscriptionInput = Omit<Subscription, EnvelopeKey> & InputEnvelope;
 
 export type SubscriptionWherePath =
   | "cancel_at"
+  | "cancelled_at"
   | "current_period"
   | "current_period.end"
   | "current_period.start"
@@ -2078,8 +2108,23 @@ export type SubscriptionWherePath =
   | "customer.id"
   | "customer.model"
   | "direction"
+  | "discounts"
+  | "discounts.amount"
+  | "discounts.amount.amount"
+  | "discounts.amount.currency"
+  | "discounts.code"
+  | "discounts.item"
+  | "discounts.name"
+  | "discounts.percent"
+  | "discounts.period"
+  | "discounts.period.end"
+  | "discounts.period.start"
   | "ended_at"
   | "items"
+  | "items.current_period"
+  | "items.current_period.end"
+  | "items.current_period.start"
+  | "items.key"
   | "items.price"
   | "items.price.id"
   | "items.price.model"
@@ -2252,7 +2297,8 @@ export type TeamWherePath =
 export interface Ticket extends Envelope {
   about?: Ref[];
   assignee?: Ref<"member">;
-  channel?: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "other";
+  /** how the request arrived; the same values as Message's channel */
+  channel?: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "push" | "other";
   /** the Customer the request is for, when the requester is one or works at one */
   customer?: Ref<"customer">;
   /** the request as written; importers copy the first inbound message when the source has no description */

@@ -131,7 +131,7 @@
     "due_at": {
       "type": "string",
       "format": "date",
-      "description": "due_at or terms is given when amount_due is above zero"
+      "description": "absent when the invoice is charged automatically and has no due date"
     },
     "terms": {
       "type": "string",
@@ -234,13 +234,17 @@
     "total": {
       "$ref": "#/$defs/Money"
     },
+    "amount_credited": {
+      "$ref": "#/$defs/Money",
+      "description": "customer credit and credit notes applied to this invoice: owed less, without a Payment"
+    },
     "amount_paid": {
       "$ref": "#/$defs/Money",
       "description": "maintained from applied Payments"
     },
     "amount_due": {
       "$ref": "#/$defs/Money",
-      "description": "total minus amount_paid"
+      "description": "total minus amount_credited minus amount_paid; what is still to be collected"
     },
     "paid_at": {
       "type": "string",
@@ -334,7 +338,7 @@
         "name": "invoice.uncollectible"
       }
     ],
-    "agent_context": "Create with status draft; number may be empty until the invoice leaves draft, then it is required and unique per\nworkspace for receivable invoices and per supplier for payable ones. An invoice you send names a Customer in\ncustomer; a bill you receive has direction payable and names the Organization or Person in supplier. Never both. subtotal is the sum of lines.amount,\ntotal is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is\ntotal minus amount_paid (zero on a void invoice); overdue and partially paid are queries, not statuses. The one mistake: status paid\nwithout a Payment; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid."
+    "agent_context": "Create with status draft; number may be empty until the invoice leaves draft, then it is required and unique per\nworkspace for receivable invoices and per supplier for payable ones. An invoice you send names a Customer in\ncustomer; a bill you receive has direction payable and names the Organization or Person in supplier. Never both. subtotal is the sum of lines.amount,\ntotal is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is\ntotal minus amount_credited minus amount_paid (zero on a void invoice), which Stripe calls amount_remaining; overdue and partially paid are queries, not statuses. The one mistake: status paid\nwhile money is still owed; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid. An\ninvoice with nothing left to collect (a free trial, credit that covered it) is paid with no Payment."
   },
   "$defs": {
     "Ref": {

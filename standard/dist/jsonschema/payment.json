@@ -99,7 +99,7 @@
       "x-to": [
         "customer"
       ],
-      "description": "who paid, or was refunded; required on a receivable, absent on a payable"
+      "description": "who paid, or was refunded, on a receivable; absent only when the payer is not known"
     },
     "supplier": {
       "$ref": "#/$defs/Ref",
@@ -107,10 +107,14 @@
         "organization",
         "person"
       ],
-      "description": "who was paid, or refunded us; required on a payable, absent on a receivable"
+      "description": "who was paid, or refunded us, on a payable; absent only when the payee is not known"
     },
     "amount": {
       "$ref": "#/$defs/Money"
+    },
+    "fee": {
+      "$ref": "#/$defs/Money",
+      "description": "what the payment processor kept; amount minus fee is the net that is paid out"
     },
     "paid_at": {
       "type": "string",
@@ -232,7 +236,7 @@
         "name": "payment.failed"
       }
     ],
-    "agent_context": "direction is the ledger side: a receivable Payment names the Customer in customer, a payable one names the\nOrganization or Person in supplier, never both. kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund."
+    "agent_context": "direction is the ledger side: a receivable Payment names the Customer in customer, a payable one names the\nOrganization or Person in supplier, never both; leave it empty only when nobody is known, as in a guest\ncheckout. fee is what the processor kept, so amount minus fee is what reached the bank. kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled, with the processor's own word in status.state. From Stripe: succeeded is\nsucceeded, canceled is cancelled, a failed Charge is failed, and every requires_* or processing state is pending. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund."
   },
   "$defs": {
     "Ref": {

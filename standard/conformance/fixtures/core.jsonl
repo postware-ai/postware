@@ -66,6 +66,6 @@
 {"model": "customer", "$fixture": "cust-lumen-harbor", "organization": {"model": "organization", "$fixture": "org-lumen-harbor"}, "number": "C-1001", "currency": "GBP", "terms": "Net 30", "identifiers": [{"system": "stripe:customer", "value": "cus_QxLumenHarbor01"}]}
 {"model": "customer", "$fixture": "cust-bramblewood", "organization": {"model": "organization", "$fixture": "org-bramblewood"}, "number": "C-1002", "terms": "Net 14"}
 {"model": "customer", "$fixture": "cust-tessellate", "organization": {"model": "organization", "$fixture": "org-tessellate"}, "number": "C-1003"}
-{"model": "customer", "$fixture": "cust-periwinkle", "organization": {"model": "organization", "$fixture": "org-periwinkle"}, "number": "C-1004", "tax_exempt": true}
+{"model": "customer", "$fixture": "cust-periwinkle", "organization": {"model": "organization", "$fixture": "org-periwinkle"}, "number": "C-1004", "tax_exempt": "exempt"}
 {"model": "customer", "$fixture": "cust-rafael", "person": {"model": "person", "$fixture": "person-rafael"}, "number": "C-1005"}
 {"model": "customer", "$fixture": "cust-mei", "person": {"model": "person", "$fixture": "person-mei"}}

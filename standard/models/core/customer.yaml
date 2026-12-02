@@ -13,7 +13,9 @@ agent_context: |
   own. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the
   Deal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,
   shopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the
-  Organization or Person in supplier. The one mistake: a Customer for each contact at a company; that company is
+  Organization or Person in supplier. Copying a customer from Stripe: its id goes in identifiers as
+  stripe:customer; business_name or a business tax id means an Organization, otherwise it is a Person matched by
+  email; tax_exempt takes Stripe's three values as they are. The one mistake: a Customer for each contact at a company; that company is
   one Customer.
 identity:
   - [identifiers]
@@ -26,4 +28,4 @@ fields:
   number:       { type: string, index: true, description: your own customer or account number }
   currency:     { type: string, pattern: "^[A-Z]{3}$", description: "ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise" }
   terms:        { type: string, description: "payment terms as text, e.g. Net 30; the default for their Invoices" }
-  tax_exempt:   { type: bool, description: "true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer" }
+  tax_exempt:   { type: enum, values: [none, exempt, reverse], description: "none = taxed as usual; exempt = no tax is charged; reverse = no tax is charged because the buyer accounts for it, which the invoice has to say. The certificate is a File about the Customer" }

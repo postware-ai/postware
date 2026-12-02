@@ -7,8 +7,12 @@ description: A recurring agreement to bill (receivable) or be billed (payable) f
 agent_context: |
   Subscription is the recurring relationship; each period's charge is an Invoice that references it. One you sell
   names the Customer in customer; one you pay for has direction payable and names the vendor in supplier. status pending
-  means it exists but has not started, so current_period and started_at are absent; cancel_at set means it will
-  not renew; ended_at is when it stopped. Dedupe by identifier (the billing provider's subscription id). The one
+  means it exists but is not running yet, usually with no current_period or started_at; cancel_at set means it
+  will not renew, cancelled_at is when that was asked for, and ended_at is when it stopped. A discount in force
+  goes in discounts, or the subscriber reads as paying full price. From Stripe, keep its word in status.state:
+  incomplete is pending, incomplete_expired is cancelled, unpaid is past_due, and a subscription whose collection
+  is paused is still active. cancel_at_period_end true means cancel_at is the end of the current period. Give
+  each item the source's item id as its key. Dedupe by identifier (the billing provider's subscription id). The one
   mistake: cancelled without ended_at and cancel_at; the dates are what the status means.
 identity:
   - [identifiers]
@@ -23,13 +27,27 @@ fields:
     list: true
     required: true
     fields:
-      price:    { type: ref, to: [price], required: true }
-      quantity: { type: decimal, required: true, default: "1" }
+      key:            { type: string, description: "stable within the subscription; the billing provider's item id" }
+      price:          { type: ref, to: [price], required: true }
+      quantity:       { type: decimal, required: true, default: "1" }
+      current_period: { type: Period, description: "this item's own period, when items renew at different times" }
   status:         { type: Status, required: true }
-  current_period: { type: Period, description: "the period being billed now; absent while pending" }
+  current_period: { type: Period, description: "the period being billed now, or the period of the item that renews next when items differ; usually absent while pending" }
+  discounts:
+    type: object
+    list: true
+    description: discounts in force, so what the subscriber pays can be read without their invoices
+    fields:
+      name:    { type: string, required: true, description: "the coupon or discount as named, e.g. Launch 20% off" }
+      code:    { type: string, description: the promotion code the customer entered }
+      percent: { type: decimal, description: "percent off: 20 means 20%" }
+      amount:  { type: Money, description: a fixed amount off each period }
+      item:    { type: string, description: "the key of the item it applies to; absent when it applies to the whole subscription" }
+      period:  { type: Period, description: "when it applies; no end means for as long as the subscription runs" }
   started_at:     { type: datetime }
   trial_end:      { type: datetime }
   cancel_at:      { type: datetime, description: "scheduled end; when set the subscription does not renew" }
+  cancelled_at:   { type: datetime, description: "when the cancellation was asked for, which is before ended_at when it runs to the end of a period" }
   ended_at:       { type: datetime }
   reference:      { type: string, description: "the customer's PO or reference, copied onto generated invoices" }
 events:

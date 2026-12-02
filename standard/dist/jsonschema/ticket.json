@@ -146,8 +146,10 @@
         "web",
         "social",
         "api",
+        "push",
         "other"
-      ]
+      ],
+      "description": "how the request arrived; the same values as Message's channel"
     },
     "due_at": {
       "type": "string",

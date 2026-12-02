@@ -81,11 +81,11 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | `product` | `identifiers` only: use `{"system": "sku", ...}` |
 | `customer` | `identifiers`, then its `organization`, its `person`, or `number` |
 | `invoice` | `identifiers`, then `customer` + `number`, or `supplier` + `number` on a bill |
-| `price` | `identifiers`, then `product` + `name` |
+| `price`, `tax_rate` | `identifiers` only: a replaced Price keeps its name, and many rates are called VAT |
 | `document` | `collection` + `slug` + `locale` |
 | `collection` | `slug` |
 | `pipeline` | `name` |
-| `team`, `tax_rate`, `audience`, `sequence` | `identifiers`, then `name` |
+| `team`, `audience`, `sequence` | `identifiers`, then `name` |
 | `member` | `person`, then `invitation.email` |
 | `order`, `journal_entry` | `identifiers`, then `number` |
 | `account` | `identifiers`, then `code` |
@@ -145,7 +145,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 
 | The thing | Put it in | Note |
 |---|---|---|
-| Someone you sell to | `customer` | Points at exactly one `organization` or `person` and keeps no name, email or address of its own. Upsert it before an Order, Invoice or Subscription. Holds `number`, `currency`, `terms`, `tax_exempt` |
+| Someone you sell to | `customer` | Points at exactly one `organization` or `person` and keeps no name, email or address of its own. Upsert it before an Order, Invoice or Subscription. Holds `number`, `currency`, `terms`, `tax_exempt` (`none` `exempt` `reverse`) |
 | Contact, end user, employee | `person` | The role lives on the relationship, never on the Person |
 | A lead | `person` | `ext.crm.lifecycle_stage: "lead"`. There is no Lead model |
 | Where someone works | `person.affiliations[]` | `{organization, role, primary}`; job title is `person.job_title` |
@@ -480,6 +480,25 @@ post_record_update { "model": "invoice", "id": "INVOICE_ID", "if_match": 2, "dat
 ```
 
 Overdue is a query, not a status: `{"status.category": "open", "due_at": {"lt": "TODAY"}}`. Partly paid is `{"amount_paid.amount": {"gt": "0"}, "amount_due.amount": {"gt": "0"}}`.
+
+### Copy data in from Stripe
+
+The billing models are close to Stripe's, and most fields keep their Stripe names. Put every Stripe id in `identifiers` (`stripe:customer`, `stripe:product`, `stripe:price`, `stripe:subscription`, `stripe:invoice`, `stripe:payment_intent`, `stripe:refund`) and upsert by it. Stripe's amounts are in minor units; write decimal strings.
+
+| Stripe | Here | Watch for |
+|---|---|---|
+| Customer | `customer`, plus the `person` or `organization` it points at | `business_name` or a business tax id means an Organization; otherwise a Person matched by `email`. Put `stripe:customer` on the party as well, so a second run finds it. `tax_exempt` copies as it is |
+| Product | `product` | |
+| Price | `price` | `recurring.interval` and `interval_count` copy as they are. A tiered price has no `amount`. `tax_behavior: unspecified` means leave `tax_inclusive` out |
+| Subscription | `subscription` | `incomplete` is `pending`, `incomplete_expired` is `cancelled`, `unpaid` is `past_due`, with Stripe's word in `status.state`. Each item's id is its `key`. Coupons go in `discounts` |
+| Invoice | `invoice` | The statuses are the same five. Stripe's `amount_remaining` is `amount_due` here, and credit Stripe applied is `amount_credited` |
+| PaymentIntent, Charge | `payment` | `customer` may be empty for a guest. The Stripe fee is `fee`. Every `requires_*` or `processing` state is `pending` |
+| Refund | `payment` with `kind: refund` | `refund_of` is the Payment refunded |
+| Tax rate | `tax_rate` | Upsert by the Stripe id only: many rates are named VAT |
+| Quote | `order` with status `draft` | A sent quote (`open` in Stripe) is still `draft`; an accepted one is `open` with `placed_at` |
+| Payout | the `bank_transaction` it lands as | Put the Payments it paid out in `matched` |
+
+Credit notes and disputes have no model yet. Keep them as a Note about the Invoice or the Payment.
 
 ### Triage tickets
 

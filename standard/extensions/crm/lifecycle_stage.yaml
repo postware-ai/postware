@@ -6,7 +6,7 @@
   namespace: crm
   name: lifecycle_stage
   type: enum
-  description: "Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model."
+  description: "Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. The stage customer is a place in the funnel; what Orders and Invoices point at is the Customer record."
   enum: [subscriber, lead, marketing_qualified_lead, sales_qualified_lead, opportunity, customer, evangelist, other]
   index: true
 
@@ -14,6 +14,6 @@
   namespace: crm
   name: lifecycle_stage
   type: enum
-  description: "Where this organization stands in the marketing and sales lifecycle, from subscriber to evangelist."
+  description: "Where this organization stands in the marketing and sales lifecycle, from subscriber to evangelist. The stage customer is a place in the funnel; what Orders and Invoices point at is the Customer record."
   enum: [subscriber, lead, marketing_qualified_lead, sales_qualified_lead, opportunity, customer, evangelist, other]
   index: true

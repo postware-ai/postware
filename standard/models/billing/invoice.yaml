@@ -9,8 +9,9 @@ agent_context: |
   workspace for receivable invoices and per supplier for payable ones. An invoice you send names a Customer in
   customer; a bill you receive has direction payable and names the Organization or Person in supplier. Never both. subtotal is the sum of lines.amount,
   total is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is
-  total minus amount_paid (zero on a void invoice); overdue and partially paid are queries, not statuses. The one mistake: status paid
-  without a Payment; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid.
+  total minus amount_credited minus amount_paid (zero on a void invoice), which Stripe calls amount_remaining; overdue and partially paid are queries, not statuses. The one mistake: status paid
+  while money is still owed; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid. An
+  invoice with nothing left to collect (a free trial, credit that covered it) is paid with no Payment.
 identity:
   - [identifiers]
   - [customer, number]
@@ -25,7 +26,7 @@ fields:
   bill_to:        { type: Address, description: "the billing address as printed; defaults from the addresses of the customer's Person or Organization" }
   status:         { type: Status, required: true, default: { category: draft } }
   issued_at:      { type: date, required: true }
-  due_at:         { type: date, index: true, description: due_at or terms is given when amount_due is above zero }
+  due_at:         { type: date, index: true, description: "absent when the invoice is charged automatically and has no due date" }
   terms:          { type: string, description: "payment terms as text, e.g. Net 30" }
   currency:       { type: string, required: true, pattern: "^[A-Z]{3}$", description: "ISO 4217; every Money on the invoice uses it" }
   tax_inclusive:  { type: bool, required: true, default: false }
@@ -50,8 +51,9 @@ fields:
   discount_total: { type: Money, description: document-level discount }
   tax_total:      { type: Money, required: true }
   total:          { type: Money, required: true }
+  amount_credited: { type: Money, description: "customer credit and credit notes applied to this invoice: owed less, without a Payment" }
   amount_paid:    { type: Money, required: true, description: maintained from applied Payments }
-  amount_due:     { type: Money, required: true, description: total minus amount_paid }
+  amount_due:     { type: Money, required: true, description: "total minus amount_credited minus amount_paid; what is still to be collected" }
   paid_at:        { type: datetime }
   reference:      { type: string, description: the buyer's PO or reference }
   memo:           { type: text, description: a customer-facing note printed on the invoice }

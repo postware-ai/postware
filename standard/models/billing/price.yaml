@@ -7,16 +7,18 @@ description: An amount at which a Product is sold, once or on a recurring interv
 agent_context: |
   interval one_time is a one-off price; any other interval with interval_count makes it recurring (month with
   interval_count 3 bills quarterly). Metered usage, tiers and trials are ext.billing.*. Dedupe by an identifier
-  (the billing provider's price id) or by (product, name). The one mistake: changing the amount of a Price that
-  Subscriptions use; create a new Price and set active false on the old one.
+  only (the billing provider's price id, or a key of your own): a Price is not edited once it is in use, so the
+  Price that replaces it often has the same product and name and must stay a second record. amount is absent only
+  when there is no single amount: a tiered price (ext.billing.tiers) or one the buyer chooses. Leave tax_inclusive
+  out when the source does not say, as with Stripe's tax_behavior unspecified. The one mistake: changing the
+  amount of a Price that Subscriptions use; create a new Price and set active false on the old one.
 identity:
   - [identifiers]
-  - [product, name]
 fields:
   product:        { type: ref, to: [product], required: true }
   name:           { type: string, description: "a short label: Monthly, Annual, 2 seats" }
-  amount:         { type: Money, required: true, description: "per unit, per interval; tax per tax_inclusive" }
+  amount:         { type: Money, description: "per unit, per interval; tax per tax_inclusive. Absent only for a tiered price or one the buyer chooses" }
   interval:       { type: enum, values: [one_time, day, week, month, year], required: true, default: one_time }
   interval_count: { type: int, default: 1, description: "intervals between charges; 3 with month bills quarterly" }
-  tax_inclusive:  { type: bool, required: true, default: false }
+  tax_inclusive:  { type: bool, description: "whether amount includes tax; absent when the source does not say" }
   active:         { type: bool, required: true, default: true }

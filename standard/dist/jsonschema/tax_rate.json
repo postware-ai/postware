@@ -117,15 +117,12 @@
     "identity": [
       [
         "identifiers"
-      ],
-      [
-        "name"
       ]
     ],
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "One TaxRate per rate you charge, referenced from Invoice lines; rate is the total percentage applied to a line,\nand compound components, jurisdictions and tax kinds are ext.billing.*. Dedupe by a source identifier, then by\nname. The one mistake: editing a rate that past Invoices reference when the law changes; create a new TaxRate\nand set active false on the old one."
+    "agent_context": "One TaxRate per rate you charge, referenced from Invoice lines; rate is the total percentage applied to a line,\nand compound components, jurisdictions and tax kinds are ext.billing.*. Dedupe by a source identifier only: two\nrates often share a name such as VAT, so the name never matches. The one mistake: editing a rate that past Invoices reference when the law changes; create a new TaxRate\nand set active false on the old one."
   },
   "$defs": {
     "Ref": {

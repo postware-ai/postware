@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.3.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.4.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## The envelope, on every record
 
@@ -181,7 +181,7 @@ Someone you sell to: one Person or one Organization, with the terms you sell to 
 | `number` | string | no | your own customer or account number |
 | `currency` | string | no | ISO 4217; the currency they are billed in unless an Order or Invoice says otherwise; pattern `^[A-Z]{3}$` |
 | `terms` | string | no | payment terms as text, e.g. Net 30; the default for their Invoices |
-| `tax_exempt` | bool | no | true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer |
+| `tax_exempt` | enum(none\|exempt\|reverse) | no | none = taxed as usual; exempt = no tax is charged; reverse = no tax is charged because the buyer accounts for it, which the invoice has to say. The certificate is a File about the Customer |
 
 ## Deal
 
@@ -370,7 +370,7 @@ A statement of money owed for goods or services: receivable when we issued it, p
 | `bill_to` | Address | no | the billing address as printed; defaults from the addresses of the customer's Person or Organization |
 | `status` | Status(draft\|open\|paid\|void\|uncollectible) | yes | default `map[category:draft]` |
 | `issued_at` | date | yes |  |
-| `due_at` | date | no | due_at or terms is given when amount_due is above zero |
+| `due_at` | date | no | absent when the invoice is charged automatically and has no due date |
 | `terms` | string | no | payment terms as text, e.g. Net 30 |
 | `currency` | string | yes | ISO 4217; every Money on the invoice uses it; pattern `^[A-Z]{3}$` |
 | `tax_inclusive` | bool | yes | default `false` |
@@ -379,8 +379,9 @@ A statement of money owed for goods or services: receivable when we issued it, p
 | `discount_total` | Money | no | document-level discount |
 | `tax_total` | Money | yes |  |
 | `total` | Money | yes |  |
+| `amount_credited` | Money | no | customer credit and credit notes applied to this invoice: owed less, without a Payment |
 | `amount_paid` | Money | yes | maintained from applied Payments |
-| `amount_due` | Money | yes | total minus amount_paid |
+| `amount_due` | Money | yes | total minus amount_credited minus amount_paid; what is still to be collected |
 | `paid_at` | datetime | no |  |
 | `reference` | string | no | the buyer's PO or reference |
 | `memo` | text | no | a customer-facing note printed on the invoice |
@@ -472,13 +473,14 @@ A customer's purchase: what was bought, at what price, where it goes, and how fa
 | `customer` | Ref<Customer> | no | the buyer; absent only when nobody is known, as in a walk-in sale |
 | `bill_to` | Address | no | the billing address as given; defaults from the addresses of the customer's Person or Organization |
 | `ship_to` | Address | no | where the goods go, as given at checkout |
-| `placed_at` | datetime | yes |  |
+| `placed_at` | datetime | no | when the buyer committed; required once the order leaves draft |
+| `expires_at` | datetime | no | for a quote: when the offer lapses |
 | `status` | Status(draft\|open\|completed\|cancelled) | yes | draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled; default `map[category:open]` |
 | `payment_status` | enum(unpaid\|authorized\|partially_paid\|paid\|partially_refunded\|refunded\|voided) | yes | default `unpaid` |
 | `fulfillment_status` | enum(unfulfilled\|partial\|fulfilled) | yes | default `unfulfilled` |
 | `currency` | string | yes | ISO 4217; every Money on the order uses it; pattern `^[A-Z]{3}$` |
 | `tax_inclusive` | bool | yes | default `false` |
-| `lines` | object[] | yes | `{key: string, product?: Ref<Product>, description: string, sku?: string, quantity: decimal, unit_price: Money, discount?: Money, tax_amount?: Money, amount: Money}` |
+| `lines` | object[] | yes | `{key: string, product?: Ref<Product>, price?: Ref<Price>, description: string, sku?: string, quantity: decimal, unit_price: Money, discount?: Money, tax_amount?: Money, amount: Money}` |
 | `subtotal` | Money | yes | the sum of lines.amount |
 | `discount_total` | Money | no | order-level discount |
 | `shipping_total` | Money | no |  |
@@ -499,6 +501,7 @@ A company, nonprofit, government body or household: a customer, a vendor, a part
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `name` | string | yes |  |
+| `emails` | ContactPoint[] | no | shared addresses such as billing@ or info@, labelled; a person's own address stays on the Person |
 | `phones` | ContactPoint[] | no |  |
 | `urls` | ContactPoint[] | no | website first; social profiles after |
 | `addresses` | Address[] | no | kind billing, shipping, mailing, work or other |
@@ -516,9 +519,10 @@ Money that moved against invoices: a customer paying us (receivable), us paying 
 |---|---|---|---|
 | `direction` | enum(receivable\|payable) | yes | default `receivable` |
 | `kind` | enum(payment\|refund) | yes | default `payment` |
-| `customer` | Ref<Customer> | no | who paid, or was refunded; required on a receivable, absent on a payable |
-| `supplier` | Ref<Organization \| Person> | no | who was paid, or refunded us; required on a payable, absent on a receivable |
+| `customer` | Ref<Customer> | no | who paid, or was refunded, on a receivable; absent only when the payer is not known |
+| `supplier` | Ref<Organization \| Person> | no | who was paid, or refunded us, on a payable; absent only when the payee is not known |
 | `amount` | Money | yes |  |
+| `fee` | Money | no | what the payment processor kept; amount minus fee is the net that is paid out |
 | `paid_at` | datetime | yes |  |
 | `method` | enum(card\|bank_transfer\|direct_debit\|cash\|check\|wallet\|other) | no |  |
 | `status` | Status(pending\|succeeded\|failed\|cancelled) | yes | default `map[category:succeeded]` |
@@ -582,7 +586,7 @@ A rule: which principals may do which actions on which model, narrowed by a filt
 
 ## Price
 
-`pack:Billing` `urn:postware:billing:price`, identity: `identifiers` or `product + name`
+`pack:Billing` `urn:postware:billing:price`, identity: `identifiers`
 
 An amount at which a Product is sold, once or on a recurring interval. Subscription items and Invoice lines point at Prices.
 
@@ -590,10 +594,10 @@ An amount at which a Product is sold, once or on a recurring interval. Subscript
 |---|---|---|---|
 | `product` | Ref<Product> | yes |  |
 | `name` | string | no | a short label: Monthly, Annual, 2 seats |
-| `amount` | Money | yes | per unit, per interval; tax per tax_inclusive |
+| `amount` | Money | no | per unit, per interval; tax per tax_inclusive. Absent only for a tiered price or one the buyer chooses |
 | `interval` | enum(one_time\|day\|week\|month\|year) | yes | default `one_time` |
 | `interval_count` | int | no | intervals between charges; 3 with month bills quarterly; default `1` |
-| `tax_inclusive` | bool | yes | default `false` |
+| `tax_inclusive` | bool | no | whether amount includes tax; absent when the source does not say |
 | `active` | bool | yes | default `true` |
 
 ## Product
@@ -691,12 +695,14 @@ A recurring agreement to bill (receivable) or be billed (payable) for Prices, pe
 | `direction` | enum(receivable\|payable) | yes | receivable = our customer; payable = a vendor we pay; default `receivable` |
 | `customer` | Ref<Customer> | no | who subscribes; required on a receivable, absent on a payable |
 | `supplier` | Ref<Organization \| Person> | no | the vendor; required on a payable, absent on a receivable |
-| `items` | object[] | yes | `{price: Ref<Price>, quantity: decimal}` |
+| `items` | object[] | yes | `{key?: string, price: Ref<Price>, quantity: decimal, current_period?: Period}` |
 | `status` | Status(pending\|trialing\|active\|past_due\|paused\|cancelled) | yes |  |
-| `current_period` | Period | no | the period being billed now; absent while pending |
+| `current_period` | Period | no | the period being billed now, or the period of the item that renews next when items differ; usually absent while pending |
+| `discounts` | object[] | no | discounts in force, so what the subscriber pays can be read without their invoices; `{name: string, code?: string, percent?: decimal, amount?: Money, item?: string, period?: Period}` |
 | `started_at` | datetime | no |  |
 | `trial_end` | datetime | no |  |
 | `cancel_at` | datetime | no | scheduled end; when set the subscription does not renew |
+| `cancelled_at` | datetime | no | when the cancellation was asked for, which is before ended_at when it runs to the end of a period |
 | `ended_at` | datetime | no |  |
 | `reference` | string | no | the customer's PO or reference, copied onto generated invoices |
 
@@ -741,7 +747,7 @@ Events: `task.completed` when `status.category` becomes `done`.
 
 ## Tax rate
 
-`pack:Billing` `urn:postware:billing:tax_rate`, identity: `identifiers` or `name`
+`pack:Billing` `urn:postware:billing:tax_rate`, identity: `identifiers`
 
 A named tax percentage applied to invoice lines (VAT 20%, GST 5%, a state sales tax), referenced by Products and Invoice lines.
 
@@ -780,7 +786,7 @@ A request for help from a Person, owned by the team until it is solved. The conv
 | `team` | Ref<Team> | no |  |
 | `status` | Status(new\|open\|pending\|on_hold\|solved\|closed) | yes | default `map[category:new]` |
 | `priority` | enum(urgent\|high\|normal\|low) | no |  |
-| `channel` | enum(email\|chat\|sms\|phone\|web\|social\|api\|other) | no |  |
+| `channel` | enum(email\|chat\|sms\|phone\|web\|social\|api\|push\|other) | no | how the request arrived; the same values as Message's channel |
 | `due_at` | datetime | no |  |
 | `resolved_at` | datetime | no | first time status became solved or closed |
 | `about` | Ref<any>[] | no |  |
@@ -900,13 +906,13 @@ Optional, typed fields that packs add to a model without changing the model itse
 | `ext.crm.annual_revenue` | Money | Annual revenue as Money { amount, currency }, as reported or estimated. |
 | `ext.crm.employees` | int | Number of employees; a band from the source (1-10, 11-50) is kept in source.payload. |
 | `ext.crm.industry` | string | The organization's industry in the workspace's own vocabulary; every CRM ships a different picklist. |
-| `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this organization stands in the marketing and sales lifecycle, from subscriber to evangelist. |
+| `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this organization stands in the marketing and sales lifecycle, from subscriber to evangelist. The stage customer is a place in the funnel; what Orders and Invoices point at is the Customer record. |
 
 ### Person
 
 | Extension | Type | Notes |
 |---|---|---|
-| `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. |
+| `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. The stage customer is a place in the funnel; what Orders and Invoices point at is the Customer record. |
 | `ext.crm.source` | string | Where this person came from: the channel or campaign that produced the contact (organic search, referral, event, paid social). |
 | `ext.crm.source_detail` | object | The rest of what is known about how this person first arrived, beside ext.crm.source: an object { medium, campaign, referrer } of strings, following the UTM convention (the UTM source is ext.crm.source). First touch only; it is set once and not overwritten by later visits. |
 

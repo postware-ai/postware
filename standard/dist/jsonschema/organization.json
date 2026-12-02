@@ -82,6 +82,13 @@
       "type": "string",
       "maxLength": 4000
     },
+    "emails": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ContactPoint"
+      },
+      "description": "shared addresses such as billing@ or info@, labelled; a person's own address stays on the Person"
+    },
     "phones": {
       "type": "array",
       "items": {

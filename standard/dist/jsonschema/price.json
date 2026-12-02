@@ -91,7 +91,7 @@
     },
     "amount": {
       "$ref": "#/$defs/Money",
-      "description": "per unit, per interval; tax per tax_inclusive"
+      "description": "per unit, per interval; tax per tax_inclusive. Absent only for a tiered price or one the buyer chooses"
     },
     "interval": {
       "type": "string",
@@ -111,7 +111,7 @@
     },
     "tax_inclusive": {
       "type": "boolean",
-      "default": false
+      "description": "whether amount includes tax; absent when the source does not say"
     },
     "active": {
       "type": "boolean",
@@ -128,9 +128,7 @@
     "created_by",
     "updated_by",
     "product",
-    "amount",
     "interval",
-    "tax_inclusive",
     "active"
   ],
   "additionalProperties": false,
@@ -141,16 +139,12 @@
     "identity": [
       [
         "identifiers"
-      ],
-      [
-        "product",
-        "name"
       ]
     ],
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "interval one_time is a one-off price; any other interval with interval_count makes it recurring (month with\ninterval_count 3 bills quarterly). Metered usage, tiers and trials are ext.billing.*. Dedupe by an identifier\n(the billing provider's price id) or by (product, name). The one mistake: changing the amount of a Price that\nSubscriptions use; create a new Price and set active false on the old one."
+    "agent_context": "interval one_time is a one-off price; any other interval with interval_count makes it recurring (month with\ninterval_count 3 bills quarterly). Metered usage, tiers and trials are ext.billing.*. Dedupe by an identifier\nonly (the billing provider's price id, or a key of your own): a Price is not edited once it is in use, so the\nPrice that replaces it often has the same product and name and must stay a second record. amount is absent only\nwhen there is no single amount: a tiered price (ext.billing.tiers) or one the buyer chooses. Leave tax_inclusive\nout when the source does not say, as with Stripe's tax_behavior unspecified. The one mistake: changing the\namount of a Price that Subscriptions use; create a new Price and set active false on the old one."
   },
   "$defs": {
     "Ref": {

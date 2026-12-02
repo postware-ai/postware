@@ -2,6 +2,33 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.4.0 - 2026-12-02
+
+A review of the billing models against Stripe's API, object by object, since most businesses that use this standard already bill through Stripe. Each change below is something a real Stripe record would otherwise have been refused for, or would have had to invent a value for. The models still stay at `@1` while the standard is before 1.0.
+
+### Added
+
+- `payment.fee`: what the processor kept. Amount minus fee is what is paid out, which is how a payout is matched to its Payments.
+- `invoice.amount_credited`: customer credit and credit notes applied without a Payment. `amount_due` is now total minus amount_credited minus amount_paid, which is Stripe's `amount_remaining`.
+- `subscription.discounts[]`, `subscription.cancelled_at`, and on each item a `key` (the provider's item id) and its own `current_period`.
+- `order.expires_at` and `order.lines[].price`, so a quote can say how long it stands and a recurring line keeps its interval.
+- `organization.emails`: shared addresses such as billing@. A company's billing email had no home.
+
+### Changed
+
+- A Payment may name neither a customer nor a supplier: Stripe's `customer` is empty on a guest checkout. What it does name still has to agree with `direction`.
+- `customer.tax_exempt` is Stripe's `none`, `exempt`, `reverse`, not a yes or no: reverse charge has to be printed on the invoice.
+- `price`: identity is its identifiers only. A Price is replaced, not edited, and the replacement usually has the same product and name. `amount` is optional, for a tiered price or one the buyer chooses, and `tax_inclusive` is optional with no default, for Stripe's `unspecified`.
+- `tax_rate`: identity is its identifiers only. Two rates called VAT are two rates.
+- `order.placed_at` is required once an order leaves draft, not before: a quote has none.
+- `invoice`: paid with no Payment is right when nothing was left to collect, and `due_at` may be absent on an invoice that is charged automatically.
+- `ticket.channel` takes the same values as `message.channel`.
+- Guidance: the status words Stripe uses for subscriptions, payments and quotes, and which category each one is.
+
+### Not done
+
+- Credit notes and disputes have no model. An invoice line still takes one tax rate.
+
 ## 0.3.0 - 2026-12-02
 
 A Customer model, and every record that names who you sell to now points at it. Before this an Order named a Person or an Organization in `customer`, an Invoice named one in `counterparty`, and a Ticket named an Organization in `organization`: three names and two shapes for one idea. The standard is before 1.0 and nothing depends on it yet, so the models change in place and stay at `@1`.

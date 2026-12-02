@@ -15,6 +15,7 @@ identity:
   - [identifiers]
 fields:
   name:        { type: string, required: true }
+  emails:      { type: ContactPoint, list: true, description: "shared addresses such as billing@ or info@, labelled; a person's own address stays on the Person" }
   phones:      { type: ContactPoint, list: true }
   urls:        { type: ContactPoint, list: true, description: "website first; social profiles after" }
   addresses:   { type: Address, list: true, description: "kind billing, shipping, mailing, work or other" }

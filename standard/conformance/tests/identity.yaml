@@ -128,11 +128,11 @@
   b: { collection: { model: collection, $fixture: coll-help }, title: "Pricing", slug: pricing, locale: en, status: { category: draft }, authors: [ { model: member, $fixture: member-ingrid } ] }
   merge: false
 
-- name: two prices for the same product with the same name merge
+- name: a price that replaces another under the same name stays a second price
   model: price
   a: { product: { model: product, $fixture: prod-pro-plan }, name: "Pro monthly", amount: { amount: "20.00", currency: USD }, interval: month, tax_inclusive: false, active: true }
   b: { product: { model: product, $fixture: prod-pro-plan }, name: "Pro monthly", amount: { amount: "22.00", currency: USD }, interval: month, tax_inclusive: false, active: true }
-  merge: true
+  merge: false
 
 - name: two receivable invoices with the same number for the same customer merge
   model: invoice
@@ -350,4 +350,10 @@
   model: customer
   a: { organization: { model: organization, $fixture: org-kelpline } }
   b: { person: { model: person, $fixture: person-ada } }
+  merge: false
+
+- name: two tax rates called VAT are two tax rates
+  model: tax_rate
+  a: { name: "VAT", rate: "19", active: true }
+  b: { name: "VAT", rate: "20", active: true }
   merge: false

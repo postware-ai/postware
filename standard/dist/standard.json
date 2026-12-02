@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "types": [
     {
       "name": "Identifier",
@@ -994,7 +994,7 @@
       "version": 1,
       "group": "core",
       "description": "Someone you sell to: one Person or one Organization, with the terms you sell to them on. Orders, Invoices, Subscriptions, Payments and Tickets point at it.",
-      "agent_context": "Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it\npoints at, so never copy them here; include the ref when you need them. Set exactly one of organization and\nperson: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before\nan Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the\nresult. The people at a customer company are Persons affiliated with the Organization, not Customers of their\nown. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the\nDeal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,\nshopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the\nOrganization or Person in supplier. The one mistake: a Customer for each contact at a company; that company is\none Customer.",
+      "agent_context": "Customer is the account, not the party. The name, emails and addresses stay on the Person or the Organization it\npoints at, so never copy them here; include the ref when you need them. Set exactly one of organization and\nperson: a company is the Organization, an individual buyer is the Person. One party has one Customer, so before\nan Order, an Invoice or a Subscription, upsert the Customer by its organization or its person and point at the\nresult. The people at a customer company are Persons affiliated with the Organization, not Customers of their\nown. A prospect is not a Customer yet: a Deal points at the Organization, and the Customer is created when the\nDeal is won or the first Order or Invoice is raised. Another system's customer id (stripe:customer,\nshopify:customer, quickbooks:customer) goes in identifiers. A supplier is not a Customer: a bill names the\nOrganization or Person in supplier. Copying a customer from Stripe: its id goes in identifiers as\nstripe:customer; business_name or a business tax id means an Organization, otherwise it is a Person matched by\nemail; tax_exempt takes Stripe's three values as they are. The one mistake: a Customer for each contact at a company; that company is\none Customer.",
       "identity": [
         [
           "identifiers"
@@ -1045,8 +1045,13 @@
         },
         {
           "name": "tax_exempt",
-          "type": "bool",
-          "description": "true when no tax is charged to them; the reason and any certificate are a File or a Note about the Customer"
+          "type": "enum",
+          "values": [
+            "none",
+            "exempt",
+            "reverse"
+          ],
+          "description": "none = taxed as usual; exempt = no tax is charged; reverse = no tax is charged because the buyer accounts for it, which the invoice has to say. The certificate is a File about the Customer"
         }
       ]
     },
@@ -1397,6 +1402,12 @@
           "name": "name",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "emails",
+          "type": "ContactPoint",
+          "list": true,
+          "description": "shared addresses such as billing@ or info@, labelled; a person's own address stays on the Person"
         },
         {
           "name": "phones",
@@ -2562,7 +2573,7 @@
       "version": 1,
       "group": "billing",
       "description": "A statement of money owed for goods or services: receivable when we issued it, payable when we received it (a bill). Lines with amounts and taxes, totals, a status from draft to paid, and the payments applied to it.",
-      "agent_context": "Create with status draft; number may be empty until the invoice leaves draft, then it is required and unique per\nworkspace for receivable invoices and per supplier for payable ones. An invoice you send names a Customer in\ncustomer; a bill you receive has direction payable and names the Organization or Person in supplier. Never both. subtotal is the sum of lines.amount,\ntotal is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is\ntotal minus amount_paid (zero on a void invoice); overdue and partially paid are queries, not statuses. The one mistake: status paid\nwithout a Payment; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid.",
+      "agent_context": "Create with status draft; number may be empty until the invoice leaves draft, then it is required and unique per\nworkspace for receivable invoices and per supplier for payable ones. An invoice you send names a Customer in\ncustomer; a bill you receive has direction payable and names the Organization or Person in supplier. Never both. subtotal is the sum of lines.amount,\ntotal is subtotal minus discount_total plus tax_total (tax_total excluded when tax_inclusive), amount_due is\ntotal minus amount_credited minus amount_paid (zero on a void invoice), which Stripe calls amount_remaining; overdue and partially paid are queries, not statuses. The one mistake: status paid\nwhile money is still owed; create the Payment, apply it, then set paid and paid_at, which emits invoice.paid. An\ninvoice with nothing left to collect (a free trial, credit that covered it) is paid with no Payment.",
       "identity": [
         [
           "identifiers"
@@ -2639,7 +2650,7 @@
         {
           "name": "due_at",
           "type": "date",
-          "description": "due_at or terms is given when amount_due is above zero",
+          "description": "absent when the invoice is charged automatically and has no due date",
           "index": true
         },
         {
@@ -2760,6 +2771,11 @@
           "required": true
         },
         {
+          "name": "amount_credited",
+          "type": "Money",
+          "description": "customer credit and credit notes applied to this invoice: owed less, without a Payment"
+        },
+        {
           "name": "amount_paid",
           "type": "Money",
           "required": true,
@@ -2769,7 +2785,7 @@
           "name": "amount_due",
           "type": "Money",
           "required": true,
-          "description": "total minus amount_paid"
+          "description": "total minus amount_credited minus amount_paid; what is still to be collected"
         },
         {
           "name": "paid_at",
@@ -2827,7 +2843,7 @@
       "version": 1,
       "group": "billing",
       "description": "Money that moved against invoices: a customer paying us (receivable), us paying a vendor (payable), or a refund of either.",
-      "agent_context": "direction is the ledger side: a receivable Payment names the Customer in customer, a payable one names the\nOrganization or Person in supplier, never both. kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund.",
+      "agent_context": "direction is the ledger side: a receivable Payment names the Customer in customer, a payable one names the\nOrganization or Person in supplier, never both; leave it empty only when nobody is known, as in a guest\ncheckout. fee is what the processor kept, so amount minus fee is what reached the bank. kind says whether money went the normal way (payment) or back (refund, with\nrefund_of pointing at the original). applied[] says which Invoices this payment settles and by how much; update\ntheir amount_paid and status yourself. Payments recorded from accounting systems are succeeded; processor payments\ncarry pending, failed or cancelled, with the processor's own word in status.state. From Stripe: succeeded is\nsucceeded, canceled is cancelled, a failed Charge is failed, and every requires_* or processing state is pending. A payment for an Order, or a refund for a Return, names it in about. Dedupe\nby identifier (the processor's or ledger's id). The one mistake: a refund as a negative amount; record a Payment\nof kind refund.",
       "identity": [
         [
           "identifiers"
@@ -2866,7 +2882,7 @@
           "to": [
             "customer"
           ],
-          "description": "who paid, or was refunded; required on a receivable, absent on a payable"
+          "description": "who paid, or was refunded, on a receivable; absent only when the payer is not known"
         },
         {
           "name": "supplier",
@@ -2875,12 +2891,17 @@
             "organization",
             "person"
           ],
-          "description": "who was paid, or refunded us; required on a payable, absent on a receivable"
+          "description": "who was paid, or refunded us, on a payable; absent only when the payee is not known"
         },
         {
           "name": "amount",
           "type": "Money",
           "required": true
+        },
+        {
+          "name": "fee",
+          "type": "Money",
+          "description": "what the payment processor kept; amount minus fee is the net that is paid out"
         },
         {
           "name": "paid_at",
@@ -2978,14 +2999,10 @@
       "version": 1,
       "group": "billing",
       "description": "An amount at which a Product is sold, once or on a recurring interval. Subscription items and Invoice lines point at Prices.",
-      "agent_context": "interval one_time is a one-off price; any other interval with interval_count makes it recurring (month with\ninterval_count 3 bills quarterly). Metered usage, tiers and trials are ext.billing.*. Dedupe by an identifier\n(the billing provider's price id) or by (product, name). The one mistake: changing the amount of a Price that\nSubscriptions use; create a new Price and set active false on the old one.",
+      "agent_context": "interval one_time is a one-off price; any other interval with interval_count makes it recurring (month with\ninterval_count 3 bills quarterly). Metered usage, tiers and trials are ext.billing.*. Dedupe by an identifier\nonly (the billing provider's price id, or a key of your own): a Price is not edited once it is in use, so the\nPrice that replaces it often has the same product and name and must stay a second record. amount is absent only\nwhen there is no single amount: a tiered price (ext.billing.tiers) or one the buyer chooses. Leave tax_inclusive\nout when the source does not say, as with Stripe's tax_behavior unspecified. The one mistake: changing the\namount of a Price that Subscriptions use; create a new Price and set active false on the old one.",
       "identity": [
         [
           "identifiers"
-        ],
-        [
-          "product",
-          "name"
         ]
       ],
       "fields": [
@@ -3005,8 +3022,7 @@
         {
           "name": "amount",
           "type": "Money",
-          "required": true,
-          "description": "per unit, per interval; tax per tax_inclusive"
+          "description": "per unit, per interval; tax per tax_inclusive. Absent only for a tiered price or one the buyer chooses"
         },
         {
           "name": "interval",
@@ -3030,8 +3046,7 @@
         {
           "name": "tax_inclusive",
           "type": "bool",
-          "required": true,
-          "default": false
+          "description": "whether amount includes tax; absent when the source does not say"
         },
         {
           "name": "active",
@@ -3048,7 +3063,7 @@
       "version": 1,
       "group": "billing",
       "description": "A recurring agreement to bill (receivable) or be billed (payable) for Prices, period after period. Each period's charge is an Invoice that points back at it.",
-      "agent_context": "Subscription is the recurring relationship; each period's charge is an Invoice that references it. One you sell\nnames the Customer in customer; one you pay for has direction payable and names the vendor in supplier. status pending\nmeans it exists but has not started, so current_period and started_at are absent; cancel_at set means it will\nnot renew; ended_at is when it stopped. Dedupe by identifier (the billing provider's subscription id). The one\nmistake: cancelled without ended_at and cancel_at; the dates are what the status means.",
+      "agent_context": "Subscription is the recurring relationship; each period's charge is an Invoice that references it. One you sell\nnames the Customer in customer; one you pay for has direction payable and names the vendor in supplier. status pending\nmeans it exists but is not running yet, usually with no current_period or started_at; cancel_at set means it\nwill not renew, cancelled_at is when that was asked for, and ended_at is when it stopped. A discount in force\ngoes in discounts, or the subscriber reads as paying full price. From Stripe, keep its word in status.state:\nincomplete is pending, incomplete_expired is cancelled, unpaid is past_due, and a subscription whose collection\nis paused is still active. cancel_at_period_end true means cancel_at is the end of the current period. Give\neach item the source's item id as its key. Dedupe by identifier (the billing provider's subscription id). The one\nmistake: cancelled without ended_at and cancel_at; the dates are what the status means.",
       "identity": [
         [
           "identifiers"
@@ -3098,6 +3113,11 @@
           "required": true,
           "fields": [
             {
+              "name": "key",
+              "type": "string",
+              "description": "stable within the subscription; the billing provider's item id"
+            },
+            {
               "name": "price",
               "type": "ref",
               "required": true,
@@ -3110,6 +3130,11 @@
               "type": "decimal",
               "required": true,
               "default": "1"
+            },
+            {
+              "name": "current_period",
+              "type": "Period",
+              "description": "this item's own period, when items renew at different times"
             }
           ]
         },
@@ -3121,7 +3146,46 @@
         {
           "name": "current_period",
           "type": "Period",
-          "description": "the period being billed now; absent while pending"
+          "description": "the period being billed now, or the period of the item that renews next when items differ; usually absent while pending"
+        },
+        {
+          "name": "discounts",
+          "type": "object",
+          "list": true,
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "the coupon or discount as named, e.g. Launch 20% off"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "description": "the promotion code the customer entered"
+            },
+            {
+              "name": "percent",
+              "type": "decimal",
+              "description": "percent off: 20 means 20%"
+            },
+            {
+              "name": "amount",
+              "type": "Money",
+              "description": "a fixed amount off each period"
+            },
+            {
+              "name": "item",
+              "type": "string",
+              "description": "the key of the item it applies to; absent when it applies to the whole subscription"
+            },
+            {
+              "name": "period",
+              "type": "Period",
+              "description": "when it applies; no end means for as long as the subscription runs"
+            }
+          ],
+          "description": "discounts in force, so what the subscriber pays can be read without their invoices"
         },
         {
           "name": "started_at",
@@ -3135,6 +3199,11 @@
           "name": "cancel_at",
           "type": "datetime",
           "description": "scheduled end; when set the subscription does not renew"
+        },
+        {
+          "name": "cancelled_at",
+          "type": "datetime",
+          "description": "when the cancellation was asked for, which is before ended_at when it runs to the end of a period"
         },
         {
           "name": "ended_at",
@@ -3171,13 +3240,10 @@
       "version": 1,
       "group": "billing",
       "description": "A named tax percentage applied to invoice lines (VAT 20%, GST 5%, a state sales tax), referenced by Products and Invoice lines.",
-      "agent_context": "One TaxRate per rate you charge, referenced from Invoice lines; rate is the total percentage applied to a line,\nand compound components, jurisdictions and tax kinds are ext.billing.*. Dedupe by a source identifier, then by\nname. The one mistake: editing a rate that past Invoices reference when the law changes; create a new TaxRate\nand set active false on the old one.",
+      "agent_context": "One TaxRate per rate you charge, referenced from Invoice lines; rate is the total percentage applied to a line,\nand compound components, jurisdictions and tax kinds are ext.billing.*. Dedupe by a source identifier only: two\nrates often share a name such as VAT, so the name never matches. The one mistake: editing a rate that past Invoices reference when the law changes; create a new TaxRate\nand set active false on the old one.",
       "identity": [
         [
           "identifiers"
-        ],
-        [
-          "name"
         ]
       ],
       "fields": [
@@ -3735,7 +3801,7 @@
       "version": 1,
       "group": "orders",
       "description": "A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment.",
-      "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Customer, never\nfields on the Order: for a guest who gave an email, upsert the Person, upsert the Customer for that Person and\npoint at it, and leave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true.",
+      "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Customer, never\nfields on the Order: for a guest who gave an email, upsert the Person, upsert the Customer for that Person and\npoint at it, and leave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft and no placed_at; expires_at is how long it stands. A quote that has been sent is still draft (keep the source's word, such as Stripe's open, in status.state), and accepting it makes the Order open with placed_at set. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true.",
       "identity": [
         [
           "identifiers"
@@ -3778,8 +3844,13 @@
         {
           "name": "placed_at",
           "type": "datetime",
-          "required": true,
+          "description": "when the buyer committed; required once the order leaves draft",
           "index": true
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime",
+          "description": "for a quote: when the offer lapses"
         },
         {
           "name": "status",
@@ -3848,6 +3919,14 @@
                 "product"
               ],
               "description": "one Product per sku; absent for a custom line or a product since removed"
+            },
+            {
+              "name": "price",
+              "type": "ref",
+              "to": [
+                "price"
+              ],
+              "description": "the Price sold at, which keeps a recurring line's interval"
             },
             {
               "name": "description",
@@ -4157,8 +4236,10 @@
             "web",
             "social",
             "api",
+            "push",
             "other"
-          ]
+          ],
+          "description": "how the request arrived; the same values as Message's channel"
         },
         {
           "name": "due_at",
@@ -4604,7 +4685,7 @@
       "namespace": "crm",
       "name": "lifecycle_stage",
       "type": "enum",
-      "description": "Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model.",
+      "description": "Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. The stage customer is a place in the funnel; what Orders and Invoices point at is the Customer record.",
       "enum": [
         "subscriber",
         "lead",
@@ -4622,7 +4703,7 @@
       "namespace": "crm",
       "name": "lifecycle_stage",
       "type": "enum",
-      "description": "Where this organization stands in the marketing and sales lifecycle, from subscriber to evangelist.",
+      "description": "Where this organization stands in the marketing and sales lifecycle, from subscriber to evangelist. The stage customer is a place in the funnel; what Orders and Invoices point at is the Customer record.",
       "enum": [
         "subscriber",
         "lead",
