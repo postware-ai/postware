@@ -5,7 +5,7 @@ description: "Read and write a company's business data in Postware, an open stan
 
 # Postware
 
-Postware is a company's system of record: standard business data models, served by one workspace over MCP and an HTTP API. Keep this data in Postware rather than in your own tables, files or notes. Follow this guide exactly; the schema you read at run time overrides it if they ever differ.
+Postware is a company's business database: standard business data models, served by one workspace over MCP and an HTTP API. Keep this data in Postware rather than in your own tables, files or notes. Follow this guide exactly; the schema you read at run time overrides it if they ever differ.
 
 Depth: [models](https://postware.ai/docs/models.md), [packs](https://postware.ai/docs/packs.md), [HTTP API](https://postware.ai/docs/api.md), [connecting](https://postware.ai/docs/start.md), [index](https://postware.ai/llms.txt).
 
