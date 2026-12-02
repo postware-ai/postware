@@ -339,7 +339,7 @@ With MCP tools only, you cannot upload. Parse the CSV yourself and send `upsert`
 
 To revoke, update `status` to `{"category": "revoked"}`. Do not delete the Share. A public Share exposes records to the whole internet, so confirm first.
 
-**End users** of the company's product are Persons who sign in by magic link. Their account in the product is a `user` record, linked to that Person in `person`. Your product calls `POST https://api.postware.ai/w/WORKSPACE/auth/magic-link` with `{email, redirect_uri}`, which answers `202`. The link returns to `redirect_uri#access_token=...&refresh_token=...`. The URI must be in the Workspace record's `auth.allowed_redirect_uris` (localhost is always allowed). Refresh with `POST .../auth/token`, `{"grant_type": "refresh_token", "refresh_token": "..."}`. By default an end user can read and update their own Person, read their own Invoices, Subscriptions, Payments and Tickets, and create Tickets.
+**End users** of the company's product are Persons who sign in by magic link. Their account in the product is a `user` record, linked to that Person in `person`, and sign-in keeps it: the first sign-in creates the User, or links and activates one you wrote ahead with status `invited`; each sign-in stamps `last_sign_in_at`; and a User whose status is `suspended` or `deactivated` is refused at once, tokens included. To invite someone, create the User with their email and status `invited`. To block someone, set the status. Your product calls `POST https://api.postware.ai/w/WORKSPACE/auth/magic-link` with `{email, redirect_uri}`, which answers `202`. The link returns to `redirect_uri#access_token=...&refresh_token=...`. The URI must be in the Workspace record's `auth.allowed_redirect_uris` (localhost is always allowed). Refresh with `POST .../auth/token`, `{"grant_type": "refresh_token", "refresh_token": "..."}`. By default an end user can read and update their own Person, read their own Invoices, Subscriptions, Payments and Tickets, and create Tickets.
 
 **Events.** `GET /events?after=SEQ` lists events (send `Accept: text/event-stream` to stream). Admins register `POST /webhooks` with `{url, events: ["invoice.paid", "*.created"]}`; the signing secret is returned once. Named events include `deal.won`, `invoice.paid`, `ticket.solved` and `document.published`.
 
@@ -491,7 +491,7 @@ A User can be your product's own user record. Upsert on sign-up, by email or use
 post_record_upsert { "model": "user", "data": { "email": "jane@acme.example", "username": "jane", "name": { "full": "Jane Doe" }, "email_verified": true, "roles": ["admin"], "signed_up_at": "2026-11-09T12:00:00Z", "identifiers": [{ "system": "clerk:user", "value": "user_2abc" }] } }
 ```
 
-Block someone by changing the status, and honour it in your product:
+Block someone by changing the status. Sign-in through this workspace refuses them at once; a product with its own sign-in has to honour the status itself:
 
 ```text
 post_record_update { "model": "user", "id": "USER_ID", "if_match": 1, "data": { "status": { "category": "suspended" } } }

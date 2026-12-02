@@ -2,6 +2,12 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.7.1 - 2026-12-02
+
+### Changed
+
+- `user`: the guidance now says what a workspace's own sign-in does with the record. The first sign-in creates the User, or links and activates the one holding that email with status `invited`; each sign-in stamps `last_sign_in_at`; a `suspended` or `deactivated` User is refused, with the tokens already issued. No field changed.
+
 ## 0.7.0 - 2026-12-02
 
 Support and marketing no longer need a Person. A team that keeps Users and nothing else about people can raise Tickets for them, put them in Audiences and record their Consent.

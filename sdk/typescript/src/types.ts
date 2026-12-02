@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.7.0). Do not edit.
+// Generated from the compiled standard (version 0.7.1). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {

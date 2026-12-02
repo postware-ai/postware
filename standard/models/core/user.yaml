@@ -6,17 +6,21 @@ group: core
 description: "An account in your own product: who can use what you sell, under what username and email, in what state and with what roles. The users table of a SaaS product, ready to use and to extend."
 agent_context: |
   User is the account someone has in the product this company sells, and it stands on its own: nothing else has to
-  exist for a User to be useful, and every link from it is optional. It holds no password and signs nobody in;
+  exist for a User to be useful, and every link from it is optional. It holds no password;
   credentials stay with whatever does the sign-in (Clerk, Auth0, WorkOS, Supabase, your own code), and that
   system's id for the user goes in identifiers (clerk:user, auth0:user, app:user). username and email are each
   unique among Users and stored in lower case, so upsert by either, or by an identifier, and a sign-up never makes
-  a second User. status is what the product should honour: invited has not signed up yet, suspended is blocked by
+  a second User. status is what the product honours: invited has not signed up yet, suspended is blocked by
   you, deactivated is closed and kept for the record. Fields the product needs beyond these (a plan, a
   preference, a flag) are extension fields in ext, declared once, so the User can be the product's own user
   record. Link customer to who pays for this User, as Stripe users keep a customer id beside each user; link
   organization to the company they use the product for; link person when the same human is a contact, a lead or a
-  ticket requester. A User is not a Member: Members operate this workspace, Users use the company's product. If
-  the product signs people in through this workspace, the one who signs in is the Person, linked here in person.
+  ticket requester. A User is not a Member: Members operate this workspace, Users use the company's product. When
+  the product signs people in through this workspace's own sign-in, that sign-in keeps this record: the first
+  one creates the User, or links and activates the one waiting for the email; each one stamps last_sign_in_at;
+  and a suspended or deactivated User is refused at once, with the tokens they already hold. So an invitation
+  is a User with status invited, and blocking someone is one status change. The one signed in is still the
+  Person in person, which is what access rules are written against.
   The one mistake: a second User because the email arrived in another case or with spaces; upsert, never create.
 identity:
   - [identifiers]
