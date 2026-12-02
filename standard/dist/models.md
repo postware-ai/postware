@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.2.0. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.2.1. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## The envelope, on every record
 
@@ -113,7 +113,7 @@ One send to one or more Audiences on a channel: a newsletter, an announcement, a
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `name` | string | yes | the internal name; recipients see the subject |
-| `channel` | enum(email\|sms\|push\|whatsapp\|web\|other) | yes | default `email` |
+| `channel` | enum(email\|chat\|sms\|phone\|web\|social\|api\|push\|other) | yes | the same values as Message.channel, so a Campaign and the Messages about it agree; default `email` |
 | `kind` | enum(broadcast\|automated\|group) | yes | broadcast = one send to its audiences; automated = sent to each Person as they reach a Sequence step; group = holds other Campaigns and is not sent itself; default `broadcast` |
 | `status` | Status(draft\|scheduled\|sending\|sent\|paused\|cancelled\|archived) | yes | default `map[category:draft]` |
 | `subject` | string | no |  |
@@ -156,7 +156,7 @@ Whether a Person may be sent marketing on one channel, for everything or for one
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `person` | Ref<Person> | yes |  |
-| `channel` | enum(email\|sms\|push\|whatsapp\|other) | yes | default `email` |
+| `channel` | enum(email\|chat\|sms\|phone\|web\|social\|api\|push\|other) | yes | the same values as Message.channel; WhatsApp is chat, with the number in address; default `email` |
 | `address` | string | no | the email address or phone number the consent covers, as given; absent means every address of the Person on this channel |
 | `audience` | Ref<Audience> | no | the scope; absent means every send on this channel |
 | `status` | Status(subscribed\|unsubscribed\|pending\|suppressed) | yes | subscribed = may be sent to; pending = asked to confirm and has not yet; unsubscribed = opted out; suppressed = must not be sent to for the reason given |
@@ -271,7 +271,6 @@ Money already spent: a card purchase, a cash payment, something a person paid ou
 | `lines` | object[] | yes | `{account?: Ref<Account>, description?: string, amount: Money, tax_rate?: Ref<Tax rate>, tax_amount?: Money, billable?: bool, customer?: Ref<Organization \| Person>, project?: Ref<Project>}` |
 | `tax_total` | Money | no |  |
 | `total` | Money | yes | what was paid |
-| `receipts` | Ref<File>[] | no |  |
 
 ## File
 
@@ -414,7 +413,7 @@ One message on a channel: an email, a chat message, an SMS, a call record, with 
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
-| `channel` | enum(email\|chat\|sms\|phone\|web\|social\|api\|other) | yes |  |
+| `channel` | enum(email\|chat\|sms\|phone\|web\|social\|api\|push\|other) | yes | the vocabulary Campaign and Consent share; WhatsApp, Slack and in-app chat are all chat |
 | `direction` | enum(inbound\|outbound\|internal) | yes |  |
 | `from` | Participant | yes |  |
 | `to` | Participant[] | no |  |
@@ -454,12 +453,9 @@ A customer's purchase: what was bought, at what price, where it goes, and how fa
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `number` | string | no | the number the customer sees; unique in the workspace |
-| `customer` | Ref<Person \| Organization> | no | absent for a guest order; the snapshot fields below still say who bought |
-| `customer_name` | Name | no | the buyer's name as given at checkout |
-| `email` | string | no | the address the order confirmation went to |
-| `phone` | string | no |  |
-| `billing_address` | Address | no |  |
-| `shipping_address` | Address | no |  |
+| `customer` | Ref<Person \| Organization> | no | the buyer; absent only when nobody is known, as in a walk-in sale |
+| `bill_to` | Address | no | the billing address as given; defaults from the customer |
+| `ship_to` | Address | no | where the goods go, as given at checkout |
 | `placed_at` | datetime | yes |  |
 | `status` | Status(draft\|open\|completed\|cancelled) | yes | draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled; default `map[category:open]` |
 | `payment_status` | enum(unpaid\|authorized\|partially_paid\|paid\|partially_refunded\|refunded\|voided) | yes | default `unpaid` |
@@ -894,7 +890,7 @@ Optional, typed fields that packs add to a model without changing the model itse
 |---|---|---|
 | `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. |
 | `ext.crm.source` | string | Where this person came from: the channel or campaign that produced the contact (organic search, referral, event, paid social). |
-| `ext.marketing.acquisition` | object | How this person first arrived, following the UTM convention: an object { source, medium, campaign, referrer } of strings. First touch only; it is set once and not overwritten by later visits. |
+| `ext.crm.source_detail` | object | The rest of what is known about how this person first arrived, beside ext.crm.source: an object { medium, campaign, referrer } of strings, following the UTM convention (the UTM source is ext.crm.source). First touch only; it is set once and not overwritten by later visits. |
 
 ### Price
 

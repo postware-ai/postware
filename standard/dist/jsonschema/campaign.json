@@ -87,12 +87,16 @@
       "type": "string",
       "enum": [
         "email",
+        "chat",
         "sms",
-        "push",
-        "whatsapp",
+        "phone",
         "web",
+        "social",
+        "api",
+        "push",
         "other"
       ],
+      "description": "the same values as Message.channel, so a Campaign and the Messages about it agree",
       "default": "email"
     },
     "kind": {
@@ -293,7 +297,7 @@
         "name": "campaign.sent"
       }
     ],
-    "agent_context": "Campaign is one send; a container of sends (a launch, a quarter's programme) is a Campaign of kind group that\nthe others point at through parent, and a step of an automation is kind automated with its sequence. This\nserver stores the record and sends nothing: the sending tool does, then writes sent_at and stats. Each\nrecipient's copy is a Message about the Campaign; a reply is an inbound Message in reply to it; an opt-out is a\nConsent that names the Campaign. stats are the sender's own totals, copied, never computed here. Dedupe by\nidentifier only, so query by name and scheduled_at before creating one. The one mistake: status sent with no\nsent_at."
+    "agent_context": "Campaign is one send; a container of sends (a launch, a quarter's programme) is a Campaign of kind group that\nthe others point at through parent, and a step of an automation is kind automated with its sequence. This\nserver stores the record and sends nothing: the sending tool does, then writes sent_at and stats. Each\nrecipient's copy is a Message about the Campaign; a reply is an inbound Message in reply to it; an opt-out is a\nConsent that names the Campaign. subject, from and body here are what was written once for everyone; a Message\nholds what one recipient got, and many sources never give you those, so do not create them just to have them. stats are the sender's own totals, copied, never computed here. Dedupe by\nidentifier only, so query by name and scheduled_at before creating one. The one mistake: status sent with no\nsent_at."
   },
   "$defs": {
     "Ref": {

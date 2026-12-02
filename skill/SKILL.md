@@ -163,21 +163,23 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | Money received or paid | `payment` | `applied[]` says which Invoices it settles |
 | A refund | `payment`, `kind: refund` | Positive amount, with `refund_of`. Never a negative amount |
 | VAT, GST, sales tax | `tax_rate` | Percent: `"20"` means 20% |
-| A purchase from your shop | `order` | Three statuses: its own, `payment_status`, `fulfillment_status`. Give each line a `key` |
+| A purchase from your shop | `order` | Three statuses: its own, `payment_status`, `fulfillment_status`. Give each line a `key`. The buyer is a `person` you point at, even a guest; never fields on the Order |
+| A quote | `order` with status `draft` | `about` the Deal. An Order is the agreement to buy, an Invoice the demand for payment |
 | Payment for an order | `payment` with `about: [order]` | A refund is `kind: refund`, also with `about` |
 | A shipment, pickup or digital delivery | `fulfillment` | Lists order line keys and quantities. Set the Order's `fulfillment_status` yourself |
 | Goods sent back | `order_return` | The goods only. The money is a refund Payment |
 | How many are in stock | `stock_level` | One per Product per `location`. Never a count on the Product |
 | A size or colour of a product | `product` | One Product per sku, with `ext.catalog.parent` and `options` |
-| A mailing list, segment or topic | `audience` | Who is in it is `audience_member` records |
+| A mailing list, segment or topic | `audience` | Who is in it is `audience_member` records. Never a tag on each Person |
 | An unsubscribe, bounce or opt-in | `consent` | Per Person and channel, for everything or one Audience. Being in an Audience is not permission |
-| A newsletter or one send | `campaign` | This server sends nothing. Copy the sender's totals into `stats` |
+| A newsletter or one send | `campaign` | This server sends nothing. Copy the sender's totals into `stats`. `channel` takes the same values as a Message's |
 | Each recipient's copy of a send | `message` with `about: [campaign]` | Opens and clicks are `ext.marketing.opened_at` and `clicked_at` |
 | A drip or outbound cadence | `sequence` | Each Person going through it is an `enrollment` |
-| Where a contact came from | `ext.marketing.acquisition` | On `person`: `{source, medium, campaign, referrer}`, first touch only |
+| Where a contact came from | `ext.crm.source`, `ext.crm.source_detail` | On `person`. The detail is `{medium, campaign, referrer}`, first touch only |
 | The chart of accounts | `account` | `classification` is one of five. Never store a balance |
-| A ledger posting | `journal_entry` | Lines have an `account`, a `side` and a positive `amount`. Create as draft, then post |
-| A card purchase or receipt | `expense` | Money already spent. A bill still owed is a payable Invoice |
+| A ledger posting | `journal_entry` | Lines have an `account`, a `side` and a positive `amount`. Create as draft, then post. The ledger is these and nothing else: post one entry `about` each Invoice, Payment or Expense, and never add documents and entries together |
+| A card purchase paid on the spot | `expense` | If it was owed first and paid later it is a payable Invoice and a Payment. Never both |
+| A receipt or a supplier's PDF | `file` with `about` | About the Expense or the Invoice |
 | A line on a bank statement | `bank_transaction` | Import it, never edit it. Put what explains it in `matched` |
 | Which account an invoice line is booked to | `invoice.lines[].account` | |
 | A support request | `ticket` | `requester` is a Person |
@@ -201,12 +203,12 @@ Write extensions nested, and filter on them with a dotted path: `{"ext": {"crm":
 
 | Namespace | On | Names |
 |---|---|---|
-| `crm` | `person` | `lifecycle_stage` (`subscriber` `lead` `marketing_qualified_lead` `sales_qualified_lead` `opportunity` `customer` `evangelist` `other`), `source` |
+| `crm` | `person` | `lifecycle_stage` (`subscriber` `lead` `marketing_qualified_lead` `sales_qualified_lead` `opportunity` `customer` `evangelist` `other`), `source`, `source_detail` |
 | `crm` | `organization` | `lifecycle_stage`, `industry`, `employees`, `annual_revenue` |
 | `crm` | `deal` | `deal_source`, `won_reason`, `lost_reason`, `line_items` |
 | `billing` | `price` / `invoice` / `tax_rate` / `organization` | `usage_based` `tiers` `trial_days` / `exchange_rate` / `tax_kind` `jurisdiction` / `legal_name` |
 | `catalog` | `product` | `image`, `parent`, `options` |
-| `marketing` | `person` / `message` / `consent` / `enrollment` | `acquisition` / `opened_at` `clicked_at` `bounce` / `purpose` / `current_step` |
+| `marketing` | `message` / `consent` / `enrollment` | `opened_at` `clicked_at` `bounce` / `purpose` / `current_step` |
 | `accounting` | `account` / `journal_entry` / `expense` / `invoice` / `product` | `currency` / `exchange_rate` `reverses` / `exchange_rate` `merchant` `approval_status` / `approval_status` / `income_account` `expense_account` `purchase_cost` |
 | `orders` | `order` / `fulfillment` / `stock_level` | `channel` `fees` `cancel_reason` `po_number` / `delivered_at` / `reserved` `incoming` |
 | `support` | `ticket` | `kind`, `first_responded_at`, `satisfaction`, `cc`, `parent` |

@@ -86,7 +86,7 @@ Identifier: { fields: { system: { type: string, required: true }, value: { type:
 
 ## 2. The envelope
 
-Every record, regardless of model, carries exactly these fields; they are part of every JSON Schema. `id` (ULID), `model` (`name@version`), `workspace`, `revision`, `created_at`, `updated_at`, `created_by`, `updated_by` (both `{kind: member|person|share|system, id}`), `owner` (member id, optional), `identifiers[]`, `tags[]` (tag slugs with namespace, e.g. `customers/vip`, `hubspot:lists/newsletter`), `ext` (object), `source` (object), `deleted_at`.
+Every record, regardless of model, carries exactly these fields; they are part of every JSON Schema. `id` (ULID), `model` (`name@version`), `workspace`, `revision`, `created_at`, `updated_at`, `created_by`, `updated_by` (both `{kind: member|person|share|system, id}`), `owner` (member id, optional), `identifiers[]`, `tags[]` (tag slugs with namespace, e.g. `customers/vip`, `hubspot:regions/emea`), `ext` (object), `source` (object), `deleted_at`.
 
 On the wire, `tags` are slugs (strings), not Tag ids; the server resolves them.
 

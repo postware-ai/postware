@@ -2,7 +2,7 @@
 
 Audiences and who is in them, consent to be contacted, campaigns, and sequences with the people going through them.
 
-Packs are versioned with the standard, currently 0.2.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.2.1. Each model below has its own version.
 
 ## Models
 
@@ -38,9 +38,3 @@ Fields this pack adds to other models.
 | `ext.marketing.bounce` | enum(hard\|soft) | Why an outbound message was not delivered: hard = the address is permanently unreachable, which also calls for a Consent with status suppressed; soft = a temporary failure. |
 | `ext.marketing.clicked_at` | datetime | When the recipient first followed a link in an outbound message, as the sending tool reported it. |
 | `ext.marketing.opened_at` | datetime | When the recipient first opened an outbound message, as the sending tool reported it. Tools count opens differently, and a mail client's privacy proxy can record one that no person made. |
-
-### [Person](../models/person)
-
-| Extension | Type | Notes |
-|---|---|---|
-| `ext.marketing.acquisition` | object | How this person first arrived, following the UTM convention: an object { source, medium, campaign, referrer } of strings. First touch only; it is set once and not overwritten by later visits. |

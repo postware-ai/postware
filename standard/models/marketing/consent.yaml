@@ -18,7 +18,7 @@ status:
   categories: [subscribed, unsubscribed, pending, suppressed]
 fields:
   person:       { type: ref, to: [person], required: true }
-  channel:      { type: enum, values: [email, sms, push, whatsapp, other], required: true, default: email }
+  channel:      { type: enum, values: [email, chat, sms, phone, web, social, api, push, other], required: true, default: email, description: "the same values as Message.channel; WhatsApp is chat, with the number in address" }
   address:      { type: string, description: "the email address or phone number the consent covers, as given; absent means every address of the Person on this channel" }
   audience:     { type: ref, to: [audience], description: "the scope; absent means every send on this channel" }
   status:       { type: Status, required: true, description: "subscribed = may be sent to; pending = asked to confirm and has not yet; unsubscribed = opted out; suppressed = must not be sent to for the reason given" }

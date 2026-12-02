@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.2.0). Do not edit.
+// Generated from the compiled standard (version 0.2.1). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -132,17 +132,6 @@ export interface Address {
   region?: string;
 }
 
-/** A human name (vCard, FHIR HumanName). */
-export interface Name {
-  family?: string;
-  full: string;
-  given?: string;
-  middle?: string;
-  nickname?: string;
-  prefix?: string;
-  suffix?: string;
-}
-
 /** One email, phone or URL; used by the emails[], phones[] and urls[] arrays. */
 export interface ContactPoint {
   label?: "work" | "home" | "mobile" | "fax" | "billing" | "other";
@@ -157,6 +146,17 @@ export interface Affiliation {
   period?: Period;
   primary?: boolean;
   role?: "employee" | "contractor" | "owner" | "contact" | "member" | "other";
+}
+
+/** A human name (vCard, FHIR HumanName). */
+export interface Name {
+  family?: string;
+  full: string;
+  given?: string;
+  middle?: string;
+  nickname?: string;
+  prefix?: string;
+  suffix?: string;
 }
 
 export interface Grantee {
@@ -328,7 +328,8 @@ export interface Campaign extends Envelope {
   /** plain text or Markdown; a source's design format stays in source.payload */
   body?: string;
   body_html?: string;
-  channel: "email" | "sms" | "push" | "whatsapp" | "web" | "other";
+  /** the same values as Message.channel, so a Campaign and the Messages about it agree */
+  channel: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "push" | "other";
   /** members of these are left out of the send */
   excluded_audiences?: Ref<"audience">[];
   /** the sender name and address recipients see */
@@ -463,7 +464,8 @@ export interface Consent extends Envelope {
   audience?: Ref<"audience">;
   /** the send whose unsubscribe link or bounce caused the opt-out */
   campaign?: Ref<"campaign">;
-  channel: "email" | "sms" | "push" | "whatsapp" | "other";
+  /** the same values as Message.channel; WhatsApp is chat, with the number in address */
+  channel: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "push" | "other";
   /** how the current status was given */
   method?: "form" | "import" | "api" | "manual" | "automation" | "integration" | "preference_page" | "message_link" | "other";
   opted_in_at?: string;
@@ -742,7 +744,6 @@ export interface Expense extends Envelope {
   lines: ({ account?: Ref<"account">; amount: Money; billable?: boolean; customer?: Ref<"organization" | "person">; description?: string; project?: Ref<"project">; tax_amount?: Money; tax_rate?: Ref<"tax_rate">; })[];
   /** the bank */
   paid_from?: Ref<"account">;
-  receipts?: Ref<"file">[];
   /** the receipt or slip number */
   reference?: string;
   /** true when incurred_by paid personally and is owed the money back */
@@ -788,9 +789,6 @@ export type ExpenseWherePath =
   | "paid_from"
   | "paid_from.id"
   | "paid_from.model"
-  | "receipts"
-  | "receipts.id"
-  | "receipts.model"
   | "reference"
   | "reimbursable"
   | "supplier"
@@ -1215,7 +1213,8 @@ export interface Message extends Envelope {
   body: string;
   body_html?: string;
   cc?: Participant[];
-  channel: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "other";
+  /** the vocabulary Campaign and Consent share; WhatsApp, Slack and in-app chat are all chat */
+  channel: "email" | "chat" | "sms" | "phone" | "web" | "social" | "api" | "push" | "other";
   /** outbound only */
   delivery?: "draft" | "queued" | "sent" | "delivered" | "failed";
   direction: "inbound" | "outbound" | "internal";
@@ -1343,26 +1342,23 @@ export type NoteWherePath =
 export interface Order extends Envelope {
   /** the Invoice raised for it, the Deal it came from */
   about?: Ref[];
-  billing_address?: Address;
+  /** the billing address as given; defaults from the customer */
+  bill_to?: Address;
   /** ISO 4217; every Money on the order uses it */
   currency: string;
-  /** absent for a guest order; the snapshot fields below still say who bought */
+  /** the buyer; absent only when nobody is known, as in a walk-in sale */
   customer?: Ref<"person" | "organization">;
-  /** the buyer's name as given at checkout */
-  customer_name?: Name;
   discount_codes?: string[];
   /** order-level discount */
   discount_total?: Money;
-  /** the address the order confirmation went to */
-  email?: string;
   fulfillment_status: "unfulfilled" | "partial" | "fulfilled";
   lines: { amount: Money; description: string; discount?: Money; key: string; product?: Ref<"product">; quantity: string; sku?: string; tax_amount?: Money; unit_price: Money; }[];
   /** the number the customer sees; unique in the workspace */
   number?: string;
   payment_status: "unpaid" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
-  phone?: string;
   placed_at: string;
-  shipping_address?: Address;
+  /** where the goods go, as given at checkout */
+  ship_to?: Address;
   /** the delivery option chosen at checkout, as text */
   shipping_method?: string;
   shipping_total?: Money;
@@ -1381,34 +1377,25 @@ export type OrderWherePath =
   | "about"
   | "about.id"
   | "about.model"
-  | "billing_address"
-  | "billing_address.country"
-  | "billing_address.geo"
-  | "billing_address.geo.lat"
-  | "billing_address.geo.lon"
-  | "billing_address.kind"
-  | "billing_address.lines"
-  | "billing_address.locality"
-  | "billing_address.postal_code"
-  | "billing_address.primary"
-  | "billing_address.region"
+  | "bill_to"
+  | "bill_to.country"
+  | "bill_to.geo"
+  | "bill_to.geo.lat"
+  | "bill_to.geo.lon"
+  | "bill_to.kind"
+  | "bill_to.lines"
+  | "bill_to.locality"
+  | "bill_to.postal_code"
+  | "bill_to.primary"
+  | "bill_to.region"
   | "currency"
   | "customer"
   | "customer.id"
   | "customer.model"
-  | "customer_name"
-  | "customer_name.family"
-  | "customer_name.full"
-  | "customer_name.given"
-  | "customer_name.middle"
-  | "customer_name.nickname"
-  | "customer_name.prefix"
-  | "customer_name.suffix"
   | "discount_codes"
   | "discount_total"
   | "discount_total.amount"
   | "discount_total.currency"
-  | "email"
   | "fulfillment_status"
   | "lines"
   | "lines.amount"
@@ -1432,19 +1419,18 @@ export type OrderWherePath =
   | "lines.unit_price.currency"
   | "number"
   | "payment_status"
-  | "phone"
   | "placed_at"
-  | "shipping_address"
-  | "shipping_address.country"
-  | "shipping_address.geo"
-  | "shipping_address.geo.lat"
-  | "shipping_address.geo.lon"
-  | "shipping_address.kind"
-  | "shipping_address.lines"
-  | "shipping_address.locality"
-  | "shipping_address.postal_code"
-  | "shipping_address.primary"
-  | "shipping_address.region"
+  | "ship_to"
+  | "ship_to.country"
+  | "ship_to.geo"
+  | "ship_to.geo.lat"
+  | "ship_to.geo.lon"
+  | "ship_to.kind"
+  | "ship_to.lines"
+  | "ship_to.locality"
+  | "ship_to.postal_code"
+  | "ship_to.primary"
+  | "ship_to.region"
   | "shipping_method"
   | "shipping_total"
   | "shipping_total.amount"

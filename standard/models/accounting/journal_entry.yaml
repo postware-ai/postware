@@ -9,8 +9,10 @@ agent_context: |
   way. A posted entry must balance: debits equal credits, in one currency, with at least two lines, and the server
   refuses one that does not. Assets and expenses grow on the debit side; liabilities, equity and income on the
   credit side. Create as draft, then set posted. To correct a posted entry, post a reversing entry and a new one;
-  void is for an entry that should never have existed. Use about to name the Invoice, Payment or Expense an entry
-  records. When importing from a source with signed amounts, positive is debit. Dedupe by identifier, then by
+  void is for an entry that should never have existed. The ledger is these entries and nothing else: an Invoice,
+  a Payment or an Expense says what happened and which Accounts it belongs to, and it reaches the books when you
+  post one entry about it. Name that record in about, post exactly one entry for it, and never add documents and
+  entries together to get a balance. When importing from a source with signed amounts, positive is debit. Dedupe by identifier, then by
   number. The one mistake: editing the lines of a posted entry.
 identity:
   - [identifiers]

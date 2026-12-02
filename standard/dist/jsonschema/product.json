@@ -136,7 +136,7 @@
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "One Product per sellable thing, never one per price: the amount, currency and billing interval live on Prices\nthat reference it, and a plan billed monthly and yearly is one Product with two Prices. Dedupe by the sku\nidentifier (system sku). Inventory counts, purchase cost and ledger accounts are extensions. The one mistake:\ndeleting a Product that Invoices or Subscriptions reference; set active to false instead."
+    "agent_context": "One Product per sellable thing, never one per price: the amount, currency and billing interval live on Prices\nthat reference it, and a plan billed monthly and yearly is one Product with two Prices. Dedupe by the sku\nidentifier (system sku). How many are in stock is StockLevel records, never a field here; a size or colour is a\nProduct of its own that names its parent in ext.catalog.parent; purchase cost and ledger accounts are\next.accounting.*. The one mistake:\ndeleting a Product that Invoices or Subscriptions reference; set active to false instead."
   },
   "$defs": {
     "Ref": {

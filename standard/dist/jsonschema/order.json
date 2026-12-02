@@ -89,26 +89,15 @@
         "person",
         "organization"
       ],
-      "description": "absent for a guest order; the snapshot fields below still say who bought"
+      "description": "the buyer; absent only when nobody is known, as in a walk-in sale"
     },
-    "customer_name": {
-      "$ref": "#/$defs/Name",
-      "description": "the buyer's name as given at checkout"
+    "bill_to": {
+      "$ref": "#/$defs/Address",
+      "description": "the billing address as given; defaults from the customer"
     },
-    "email": {
-      "type": "string",
-      "maxLength": 4000,
-      "description": "the address the order confirmation went to"
-    },
-    "phone": {
-      "type": "string",
-      "maxLength": 4000
-    },
-    "billing_address": {
-      "$ref": "#/$defs/Address"
-    },
-    "shipping_address": {
-      "$ref": "#/$defs/Address"
+    "ship_to": {
+      "$ref": "#/$defs/Address",
+      "description": "where the goods go, as given at checkout"
     },
     "placed_at": {
       "type": "string",
@@ -313,7 +302,7 @@
         "name": "order.fulfilled"
       }
     ],
-    "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true."
+    "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Person or an\nOrganization, never fields on the Order: for a guest who gave an email, upsert the Person and point at it, and\nleave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true."
   },
   "$defs": {
     "Ref": {
@@ -460,44 +449,6 @@
         "currency"
       ],
       "additionalProperties": false
-    },
-    "Name": {
-      "type": "object",
-      "properties": {
-        "full": {
-          "type": "string",
-          "maxLength": 4000
-        },
-        "given": {
-          "type": "string",
-          "maxLength": 4000
-        },
-        "family": {
-          "type": "string",
-          "maxLength": 4000
-        },
-        "middle": {
-          "type": "string",
-          "maxLength": 4000
-        },
-        "prefix": {
-          "type": "string",
-          "maxLength": 4000
-        },
-        "suffix": {
-          "type": "string",
-          "maxLength": 4000
-        },
-        "nickname": {
-          "type": "string",
-          "maxLength": 4000
-        }
-      },
-      "required": [
-        "full"
-      ],
-      "additionalProperties": false,
-      "description": "A human name (vCard, FHIR HumanName)."
     },
     "Status": {
       "type": "object",

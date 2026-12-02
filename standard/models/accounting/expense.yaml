@@ -6,10 +6,11 @@ group: accounting
 description: "Money already spent: a card purchase, a cash payment, something a person paid out of pocket. What it was for, split across Accounts, with the receipt. A bill to be paid later is a payable Invoice."
 agent_context: |
   Expense is spending that has happened; a supplier's bill you still owe is an Invoice with direction payable, and
-  paying it is a Payment. paid_from is the bank or card Account the money left; each line says which expense
+  paying it is a Payment. The test is whether you ever owed it: owed first, then paid, is an Invoice and a Payment;
+  paid on the spot is an Expense. Never record the same purchase both ways. paid_from is the bank or card Account the money left; each line says which expense
   Account it belongs to, and an uncoded line (no account) is normal until someone categorises it. reimbursable
   true means incurred_by paid personally and is owed the money back. A supplier refunding a purchase is kind
-  refund with positive amounts. Attach the receipt as a File in receipts. Dedupe by identifier, so query by date,
+  refund with positive amounts. The receipt is a File whose about holds the Expense. Dedupe by identifier, so query by date,
   total and supplier before creating one. The one mistake: one Expense for a card statement; each purchase is its
   own Expense, and the statement lines are BankTransactions.
 identity:
@@ -39,4 +40,3 @@ fields:
       project:     { type: ref, to: [project] }
   tax_total:     { type: Money }
   total:         { type: Money, required: true, description: what was paid }
-  receipts:      { type: ref, to: [file], list: true }

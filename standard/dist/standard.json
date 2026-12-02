@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "types": [
     {
       "name": "Identifier",
@@ -1153,8 +1153,10 @@
             "web",
             "social",
             "api",
+            "push",
             "other"
-          ]
+          ],
+          "description": "the vocabulary Campaign and Consent share; WhatsApp, Slack and in-app chat are all chat"
         },
         {
           "name": "direction",
@@ -1461,7 +1463,7 @@
       "version": 1,
       "group": "core",
       "description": "A thing the business sells or buys: a good, a service or a digital item. What it costs lives on a Price in the Billing pack.",
-      "agent_context": "One Product per sellable thing, never one per price: the amount, currency and billing interval live on Prices\nthat reference it, and a plan billed monthly and yearly is one Product with two Prices. Dedupe by the sku\nidentifier (system sku). Inventory counts, purchase cost and ledger accounts are extensions. The one mistake:\ndeleting a Product that Invoices or Subscriptions reference; set active to false instead.",
+      "agent_context": "One Product per sellable thing, never one per price: the amount, currency and billing interval live on Prices\nthat reference it, and a plan billed monthly and yearly is one Product with two Prices. Dedupe by the sku\nidentifier (system sku). How many are in stock is StockLevel records, never a field here; a size or colour is a\nProduct of its own that names its parent in ext.catalog.parent; purchase cost and ledger accounts are\next.accounting.*. The one mistake:\ndeleting a Product that Invoices or Subscriptions reference; set active to false instead.",
       "identity": [
         [
           "identifiers"
@@ -1712,7 +1714,7 @@
       "version": 1,
       "group": "crm",
       "description": "A potential sale to an Organization or a Person, tracked through a Pipeline, with an amount, a probability and an expected close. Won or lost is the status category.",
-      "agent_context": "Deal is the opportunity, not the customer: the customer is the Organization or Person it points at. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote or the Invoice.",
+      "agent_context": "Deal is the opportunity, not the customer: the customer is the Organization or Person it points at. Set stage\nto a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost\nfrom any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by\nidentifier only, so query open Deals for the same Organization before creating one. The one mistake: products,\nquantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the\nDeal, or on the Invoice.",
       "identity": [
         [
           "identifiers"
@@ -1898,7 +1900,7 @@
       "version": 1,
       "group": "marketing",
       "description": "A named group of People that Campaigns are sent to: a list, a segment, or a topic people can opt in to or out of. Who is in it is AudienceMember records; whether they may be contacted is Consent.",
-      "agent_context": "Audience is the group; membership is AudienceMember records and permission is Consent records, so being in an\nAudience never means a Person may be contacted. kind static has members you add and remove; kind dynamic is\ncomputed by its source from a rule, which stays in source.payload, and its AudienceMembers are a snapshot. A topic\npeople subscribe to (product news, a weekly digest) is an Audience too, with Consents scoped to it. Dedupe by name.\nThe one mistake: sending to an Audience without checking each member's Consent.",
+      "agent_context": "Audience is the group; membership is AudienceMember records and permission is Consent records, so being in an\nAudience never means a Person may be contacted. kind static has members you add and remove; kind dynamic is\ncomputed by its source from a rule, which stays in source.payload, and its AudienceMembers are a snapshot. A topic\npeople subscribe to (product news, a weekly digest) is an Audience too, with Consents scoped to it. A list from\nanother tool is an Audience with AudienceMembers, never a tag on each Person: a tag has no joined_at and cannot\nbe a Consent's scope. Dedupe by name.\nThe one mistake: sending to an Audience without checking each member's Consent.",
       "identity": [
         [
           "identifiers"
@@ -1988,7 +1990,7 @@
       "version": 1,
       "group": "marketing",
       "description": "One send to one or more Audiences on a channel: a newsletter, an announcement, a text blast, or one step of a Sequence. Subject, sender, content, schedule, a status from draft to sent, and the totals the sender reported.",
-      "agent_context": "Campaign is one send; a container of sends (a launch, a quarter's programme) is a Campaign of kind group that\nthe others point at through parent, and a step of an automation is kind automated with its sequence. This\nserver stores the record and sends nothing: the sending tool does, then writes sent_at and stats. Each\nrecipient's copy is a Message about the Campaign; a reply is an inbound Message in reply to it; an opt-out is a\nConsent that names the Campaign. stats are the sender's own totals, copied, never computed here. Dedupe by\nidentifier only, so query by name and scheduled_at before creating one. The one mistake: status sent with no\nsent_at.",
+      "agent_context": "Campaign is one send; a container of sends (a launch, a quarter's programme) is a Campaign of kind group that\nthe others point at through parent, and a step of an automation is kind automated with its sequence. This\nserver stores the record and sends nothing: the sending tool does, then writes sent_at and stats. Each\nrecipient's copy is a Message about the Campaign; a reply is an inbound Message in reply to it; an opt-out is a\nConsent that names the Campaign. subject, from and body here are what was written once for everyone; a Message\nholds what one recipient got, and many sources never give you those, so do not create them just to have them. stats are the sender's own totals, copied, never computed here. Dedupe by\nidentifier only, so query by name and scheduled_at before creating one. The one mistake: status sent with no\nsent_at.",
       "identity": [
         [
           "identifiers"
@@ -2016,13 +2018,17 @@
           "required": true,
           "values": [
             "email",
+            "chat",
             "sms",
-            "push",
-            "whatsapp",
+            "phone",
             "web",
+            "social",
+            "api",
+            "push",
             "other"
           ],
-          "default": "email"
+          "default": "email",
+          "description": "the same values as Message.channel, so a Campaign and the Messages about it agree"
         },
         {
           "name": "kind",
@@ -2235,12 +2241,17 @@
           "required": true,
           "values": [
             "email",
+            "chat",
             "sms",
+            "phone",
+            "web",
+            "social",
+            "api",
             "push",
-            "whatsapp",
             "other"
           ],
-          "default": "email"
+          "default": "email",
+          "description": "the same values as Message.channel; WhatsApp is chat, with the number in address"
         },
         {
           "name": "address",
@@ -3287,7 +3298,7 @@
       "version": 1,
       "group": "accounting",
       "description": "Money already spent: a card purchase, a cash payment, something a person paid out of pocket. What it was for, split across Accounts, with the receipt. A bill to be paid later is a payable Invoice.",
-      "agent_context": "Expense is spending that has happened; a supplier's bill you still owe is an Invoice with direction payable, and\npaying it is a Payment. paid_from is the bank or card Account the money left; each line says which expense\nAccount it belongs to, and an uncoded line (no account) is normal until someone categorises it. reimbursable\ntrue means incurred_by paid personally and is owed the money back. A supplier refunding a purchase is kind\nrefund with positive amounts. Attach the receipt as a File in receipts. Dedupe by identifier, so query by date,\ntotal and supplier before creating one. The one mistake: one Expense for a card statement; each purchase is its\nown Expense, and the statement lines are BankTransactions.",
+      "agent_context": "Expense is spending that has happened; a supplier's bill you still owe is an Invoice with direction payable, and\npaying it is a Payment. The test is whether you ever owed it: owed first, then paid, is an Invoice and a Payment;\npaid on the spot is an Expense. Never record the same purchase both ways. paid_from is the bank or card Account the money left; each line says which expense\nAccount it belongs to, and an uncoded line (no account) is normal until someone categorises it. reimbursable\ntrue means incurred_by paid personally and is owed the money back. A supplier refunding a purchase is kind\nrefund with positive amounts. The receipt is a File whose about holds the Expense. Dedupe by identifier, so query by date,\ntotal and supplier before creating one. The one mistake: one Expense for a card statement; each purchase is its\nown Expense, and the statement lines are BankTransactions.",
       "identity": [
         [
           "identifiers"
@@ -3421,14 +3432,6 @@
           "type": "Money",
           "required": true,
           "description": "what was paid"
-        },
-        {
-          "name": "receipts",
-          "type": "ref",
-          "list": true,
-          "to": [
-            "file"
-          ]
         }
       ]
     },
@@ -3439,7 +3442,7 @@
       "version": 1,
       "group": "accounting",
       "description": "A dated set of debits and credits to Accounts that add up to the same amount: the unit the ledger is made of. Posted entries are the books; an Account's balance is the sum of its lines.",
-      "agent_context": "Every line has an Account, a side and a positive amount; a negative amount is never used, the side says which\nway. A posted entry must balance: debits equal credits, in one currency, with at least two lines, and the server\nrefuses one that does not. Assets and expenses grow on the debit side; liabilities, equity and income on the\ncredit side. Create as draft, then set posted. To correct a posted entry, post a reversing entry and a new one;\nvoid is for an entry that should never have existed. Use about to name the Invoice, Payment or Expense an entry\nrecords. When importing from a source with signed amounts, positive is debit. Dedupe by identifier, then by\nnumber. The one mistake: editing the lines of a posted entry.",
+      "agent_context": "Every line has an Account, a side and a positive amount; a negative amount is never used, the side says which\nway. A posted entry must balance: debits equal credits, in one currency, with at least two lines, and the server\nrefuses one that does not. Assets and expenses grow on the debit side; liabilities, equity and income on the\ncredit side. Create as draft, then set posted. To correct a posted entry, post a reversing entry and a new one;\nvoid is for an entry that should never have existed. The ledger is these entries and nothing else: an Invoice,\na Payment or an Expense says what happened and which Accounts it belongs to, and it reaches the books when you\npost one entry about it. Name that record in about, post exactly one entry for it, and never add documents and\nentries together to get a balance. When importing from a source with signed amounts, positive is debit. Dedupe by identifier, then by\nnumber. The one mistake: editing the lines of a posted entry.",
       "identity": [
         [
           "identifiers"
@@ -3643,7 +3646,7 @@
       "version": 1,
       "group": "orders",
       "description": "A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment.",
-      "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true.",
+      "agent_context": "Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is\nPayments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Person or an\nOrganization, never fields on the Order: for a guest who gave an email, upsert the Person and point at it, and\nleave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku\nand price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which\nFulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for\npayment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an\nOrder it names the Order in about. A quote is an Order with status draft. subtotal is the sum of lines.amount; total is subtotal minus\ndiscount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three\nstatuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which\nmust be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting\npayment_status paid or fulfillment_status fulfilled without the Payment or the Fulfillment that makes it true.",
       "identity": [
         [
           "identifiers"
@@ -3672,29 +3675,17 @@
             "person",
             "organization"
           ],
-          "description": "absent for a guest order; the snapshot fields below still say who bought"
+          "description": "the buyer; absent only when nobody is known, as in a walk-in sale"
         },
         {
-          "name": "customer_name",
-          "type": "Name",
-          "description": "the buyer's name as given at checkout"
+          "name": "bill_to",
+          "type": "Address",
+          "description": "the billing address as given; defaults from the customer"
         },
         {
-          "name": "email",
-          "type": "string",
-          "description": "the address the order confirmation went to"
-        },
-        {
-          "name": "phone",
-          "type": "string"
-        },
-        {
-          "name": "billing_address",
-          "type": "Address"
-        },
-        {
-          "name": "shipping_address",
-          "type": "Address"
+          "name": "ship_to",
+          "type": "Address",
+          "description": "where the goods go, as given at checkout"
         },
         {
           "name": "placed_at",
@@ -4577,18 +4568,18 @@
       "description": "Where this person came from: the channel or campaign that produced the contact (organic search, referral, event, paid social)."
     },
     {
+      "model": "person",
+      "namespace": "crm",
+      "name": "source_detail",
+      "type": "object",
+      "description": "The rest of what is known about how this person first arrived, beside ext.crm.source: an object { medium, campaign, referrer } of strings, following the UTM convention (the UTM source is ext.crm.source). First touch only; it is set once and not overwritten by later visits."
+    },
+    {
       "model": "deal",
       "namespace": "crm",
       "name": "won_reason",
       "type": "string",
       "description": "Why the deal was won, in the team's own words or vocabulary."
-    },
-    {
-      "model": "person",
-      "namespace": "marketing",
-      "name": "acquisition",
-      "type": "object",
-      "description": "How this person first arrived, following the UTM convention: an object { source, medium, campaign, referrer } of strings. First touch only; it is set once and not overwritten by later visits."
     },
     {
       "model": "message",

@@ -189,15 +189,6 @@
     "total": {
       "$ref": "#/$defs/Money",
       "description": "what was paid"
-    },
-    "receipts": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Ref",
-        "x-to": [
-          "file"
-        ]
-      }
     }
   },
   "required": [
@@ -227,7 +218,7 @@
     "status_categories": [],
     "sensitivity": {},
     "events": null,
-    "agent_context": "Expense is spending that has happened; a supplier's bill you still owe is an Invoice with direction payable, and\npaying it is a Payment. paid_from is the bank or card Account the money left; each line says which expense\nAccount it belongs to, and an uncoded line (no account) is normal until someone categorises it. reimbursable\ntrue means incurred_by paid personally and is owed the money back. A supplier refunding a purchase is kind\nrefund with positive amounts. Attach the receipt as a File in receipts. Dedupe by identifier, so query by date,\ntotal and supplier before creating one. The one mistake: one Expense for a card statement; each purchase is its\nown Expense, and the statement lines are BankTransactions."
+    "agent_context": "Expense is spending that has happened; a supplier's bill you still owe is an Invoice with direction payable, and\npaying it is a Payment. The test is whether you ever owed it: owed first, then paid, is an Invoice and a Payment;\npaid on the spot is an Expense. Never record the same purchase both ways. paid_from is the bank or card Account the money left; each line says which expense\nAccount it belongs to, and an uncoded line (no account) is normal until someone categorises it. reimbursable\ntrue means incurred_by paid personally and is owed the money back. A supplier refunding a purchase is kind\nrefund with positive amounts. The receipt is a File whose about holds the Expense. Dedupe by identifier, so query by date,\ntotal and supplier before creating one. The one mistake: one Expense for a card statement; each purchase is its\nown Expense, and the statement lines are BankTransactions."
   },
   "$defs": {
     "Ref": {

@@ -88,8 +88,10 @@
         "web",
         "social",
         "api",
+        "push",
         "other"
-      ]
+      ],
+      "description": "the vocabulary Campaign and Consent share; WhatsApp, Slack and in-app chat are all chat"
     },
     "direction": {
       "type": "string",

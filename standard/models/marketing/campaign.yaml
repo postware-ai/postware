@@ -9,7 +9,8 @@ agent_context: |
   the others point at through parent, and a step of an automation is kind automated with its sequence. This
   server stores the record and sends nothing: the sending tool does, then writes sent_at and stats. Each
   recipient's copy is a Message about the Campaign; a reply is an inbound Message in reply to it; an opt-out is a
-  Consent that names the Campaign. stats are the sender's own totals, copied, never computed here. Dedupe by
+  Consent that names the Campaign. subject, from and body here are what was written once for everyone; a Message
+  holds what one recipient got, and many sources never give you those, so do not create them just to have them. stats are the sender's own totals, copied, never computed here. Dedupe by
   identifier only, so query by name and scheduled_at before creating one. The one mistake: status sent with no
   sent_at.
 identity:
@@ -18,7 +19,7 @@ status:
   categories: [draft, scheduled, sending, sent, paused, cancelled, archived]
 fields:
   name:               { type: string, required: true, description: "the internal name; recipients see the subject" }
-  channel:            { type: enum, values: [email, sms, push, whatsapp, web, other], required: true, default: email }
+  channel:            { type: enum, values: [email, chat, sms, phone, web, social, api, push, other], required: true, default: email, description: "the same values as Message.channel, so a Campaign and the Messages about it agree" }
   kind:               { type: enum, values: [broadcast, automated, group], required: true, default: broadcast, description: "broadcast = one send to its audiences; automated = sent to each Person as they reach a Sequence step; group = holds other Campaigns and is not sent itself" }
   status:             { type: Status, required: true, default: { category: draft } }
   subject:            { type: string }

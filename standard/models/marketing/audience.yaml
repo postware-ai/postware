@@ -8,7 +8,9 @@ agent_context: |
   Audience is the group; membership is AudienceMember records and permission is Consent records, so being in an
   Audience never means a Person may be contacted. kind static has members you add and remove; kind dynamic is
   computed by its source from a rule, which stays in source.payload, and its AudienceMembers are a snapshot. A topic
-  people subscribe to (product news, a weekly digest) is an Audience too, with Consents scoped to it. Dedupe by name.
+  people subscribe to (product news, a weekly digest) is an Audience too, with Consents scoped to it. A list from
+  another tool is an Audience with AudienceMembers, never a tag on each Person: a tag has no joined_at and cannot
+  be a Consent's scope. Dedupe by name.
   The one mistake: sending to an Audience without checking each member's Consent.
 identity:
   - [identifiers]

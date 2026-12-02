@@ -25,7 +25,7 @@ A condition object. Keys are field paths or the logical operators `and`, `or`, `
 { "and": [ {...}, {...} ] }
 { "or":  [ {...}, {...} ] }
 { "not": {...} }
-{ "tags": { "any": ["customers/vip", "hubspot:lists/newsletter"] } }
+{ "tags": { "any": ["customers/vip", "hubspot:regions/emea"] } }
 { "assignees": { "any": ["01J..."] } }                // ref lists by id
 { "organization": "01J..." }                          // single ref by id (shorthand for organization.id)
 { "identifiers": { "system": "stripe:customer", "value": "cus_123" } }

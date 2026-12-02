@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.2.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.2.1. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## Models
 
@@ -194,7 +194,7 @@ Optional, typed fields that packs add to a model without changing the model itse
 |---|---|---|
 | `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. |
 | `ext.crm.source` | string | Where this person came from: the channel or campaign that produced the contact (organic search, referral, event, paid social). |
-| `ext.marketing.acquisition` | object | How this person first arrived, following the UTM convention: an object { source, medium, campaign, referrer } of strings. First touch only; it is set once and not overwritten by later visits. |
+| `ext.crm.source_detail` | object | The rest of what is known about how this person first arrived, beside ext.crm.source: an object { medium, campaign, referrer } of strings, following the UTM convention (the UTM source is ext.crm.source). First touch only; it is set once and not overwritten by later visits. |
 
 ### [Price](models/price)
 

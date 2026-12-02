@@ -569,12 +569,12 @@
   record: { $fixture: order-1002 }
   allowed: false
 
-- name: end user does not read a guest order
+- name: end user does not read an order with no customer
   pack: orders
   principal: { kind: end_user, person: { $fixture: person-rafael } }
   action: read
   model: order
-  record: { $fixture: order-guest }
+  record: { $fixture: order-walk-in }
   allowed: false
 
 - name: end user reads where its own order has got to

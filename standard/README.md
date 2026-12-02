@@ -51,7 +51,7 @@ The URN is the identity; the `name` in the YAML is a label. Routes, MCP tools an
 
 ## Versioning
 
-Models are versioned by major, in the URN. The standard as a whole has a semantic version (0.2.0 today); packs are versioned with the standard. Every release is checked against the previous one by these rules:
+Models are versioned by major, in the URN. The standard as a whole has a semantic version (0.2.1 today); packs are versioned with the standard. Every release is checked against the previous one by these rules:
 
 - **Minor** (additive, compatible in both directions): adding an optional field, an enum value, an index, an event, a new model, a new extension declaration, a new default policy. Minor changes are recorded in `CHANGELOG.md` and need no RFC.
 - **Major** (a new URN version; the RFC that introduces it says how records move): making a field required, removing or renaming a field, removing an enum value, changing a type, changing identity rules. Majors start as an RFC (below).
@@ -84,7 +84,7 @@ New systems are added here by pull request; an unknown system is accepted by the
 
 ## Tags
 
-A tag is `[namespace:]slug`. The slug is `segment(/segment)*` with each segment `[a-z0-9][a-z0-9_-]{0,63}`, the whole slug at most 255 characters, lowercase, compared case-insensitively; `/` is the only hierarchy operator (`customers/vip`, `docs/getting-started`). The namespace is `[a-z][a-z0-9-]{0,31}`; none means a workspace-local tag. Reserved namespaces: `sys` for the server (`sys:imported`, `sys:duplicate-candidate`), a pack's name for the few tags a pack ships, and each importer's source name for source labels kept losslessly (`hubspot:lists/newsletter`, `gmail:important`, `zendesk:vip_customer`), so nothing from a source is dropped and nothing from a source pollutes the workspace's own vocabulary. `name` is the display form and may carry case and spaces ("Dark Side" has slug `dark-side`); `color` is `#RRGGBB`. Anything the standard depends on is a field or a `Status`, never a tag.
+A tag is `[namespace:]slug`. The slug is `segment(/segment)*` with each segment `[a-z0-9][a-z0-9_-]{0,63}`, the whole slug at most 255 characters, lowercase, compared case-insensitively; `/` is the only hierarchy operator (`customers/vip`, `docs/getting-started`). The namespace is `[a-z][a-z0-9-]{0,31}`; none means a workspace-local tag. Reserved namespaces: `sys` for the server (`sys:imported`, `sys:duplicate-candidate`), a pack's name for the few tags a pack ships, and each importer's source name for source labels kept losslessly (`hubspot:regions/emea`, `gmail:important`, `zendesk:vip_customer`), so nothing from a source is dropped and nothing from a source pollutes the workspace's own vocabulary. `name` is the display form and may carry case and spaces ("Dark Side" has slug `dark-side`); `color` is `#RRGGBB`. Anything the standard depends on is a field or a `Status`, never a tag.
 
 ## Extensions
 

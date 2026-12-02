@@ -2,7 +2,7 @@
 
 Sales pipelines and the deals moving through them.
 
-Packs are versioned with the standard, currently 0.2.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.2.1. Each model below has its own version.
 
 ## Models
 
@@ -39,3 +39,4 @@ Fields this pack adds to other models.
 |---|---|---|
 | `ext.crm.lifecycle_stage` | enum(subscriber\|lead\|marketing_qualified_lead\|sales_qualified_lead\|opportunity\|customer\|evangelist\|other) | Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. |
 | `ext.crm.source` | string | Where this person came from: the channel or campaign that produced the contact (organic search, referral, event, paid social). |
+| `ext.crm.source_detail` | object | The rest of what is known about how this person first arrived, beside ext.crm.source: an object { medium, campaign, referrer } of strings, following the UTM convention (the UTM source is ext.crm.source). First touch only; it is set once and not overwritten by later visits. |

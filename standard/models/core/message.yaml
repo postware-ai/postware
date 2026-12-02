@@ -12,7 +12,7 @@ agent_context: |
 identity:
   - [identifiers]
 fields:
-  channel:     { type: enum, values: [email, chat, sms, phone, web, social, api, other], required: true }
+  channel:     { type: enum, values: [email, chat, sms, phone, web, social, api, push, other], required: true, description: "the vocabulary Campaign and Consent share; WhatsApp, Slack and in-app chat are all chat" }
   direction:   { type: enum, values: [inbound, outbound, internal], required: true }
   from:        { type: Participant, required: true }
   to:          { type: Participant, list: true }

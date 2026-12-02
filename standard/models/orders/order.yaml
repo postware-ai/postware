@@ -6,9 +6,13 @@ group: orders
 description: "A customer's purchase: what was bought, at what price, where it goes, and how far along it is. Lines with quantities and amounts, totals, and three statuses: the order's own, payment and fulfillment."
 agent_context: |
   Order is the purchase; what was shipped is Fulfillments about it, what came back is Returns, and the money is
-  Payments whose about holds the Order (a refund is a Payment of kind refund). Lines snapshot the description, sku
+  Payments whose about holds the Order (a refund is a Payment of kind refund). The buyer is a Person or an
+  Organization, never fields on the Order: for a guest who gave an email, upsert the Person and point at it, and
+  leave customer empty only for a sale with no known buyer, such as a walk-in. Lines snapshot the description, sku
   and price at the time of sale, so later Product changes never rewrite an Order; give each line a key, which
-  Fulfillment and Return lines point at. subtotal is the sum of lines.amount; total is subtotal minus
+  Fulfillment and Return lines point at. An Order is the agreement to buy and an Invoice is the demand for
+  payment: a shop paid at checkout has Orders and Payments and no Invoices, and when an Invoice is raised for an
+  Order it names the Order in about. A quote is an Order with status draft. subtotal is the sum of lines.amount; total is subtotal minus
   discount_total plus shipping_total plus tax_total (tax_total excluded when tax_inclusive). Keep the three
   statuses separate: open and paid and unfulfilled is a normal state. Dedupe by identifier, then by number, which
   must be unique in the workspace: prefix the channel when two shops share a numbering. The one mistake: setting
@@ -20,12 +24,9 @@ status:
   categories: [draft, open, completed, cancelled]
 fields:
   number:             { type: string, index: true, description: "the number the customer sees; unique in the workspace" }
-  customer:           { type: ref, to: [person, organization], description: "absent for a guest order; the snapshot fields below still say who bought" }
-  customer_name:      { type: Name, description: the buyer's name as given at checkout }
-  email:              { type: string, description: the address the order confirmation went to }
-  phone:              { type: string }
-  billing_address:    { type: Address }
-  shipping_address:   { type: Address }
+  customer:           { type: ref, to: [person, organization], description: "the buyer; absent only when nobody is known, as in a walk-in sale" }
+  bill_to:            { type: Address, description: "the billing address as given; defaults from the customer" }
+  ship_to:            { type: Address, description: "where the goods go, as given at checkout" }
   placed_at:          { type: datetime, required: true, index: true }
   status:             { type: Status, required: true, default: { category: open }, description: "draft = a cart or a quote not yet placed; open = placed and in progress; completed = nothing left to do; cancelled" }
   payment_status:     { type: enum, values: [unpaid, authorized, partially_paid, paid, partially_refunded, refunded, voided], required: true, default: unpaid }

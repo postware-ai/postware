@@ -2,7 +2,7 @@
 
 The everyday records of a company: people, organizations, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.
 
-Packs are versioned with the standard, currently 0.2.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.2.1. Each model below has its own version.
 
 ## Models
 

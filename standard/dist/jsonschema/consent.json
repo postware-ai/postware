@@ -88,11 +88,16 @@
       "type": "string",
       "enum": [
         "email",
+        "chat",
         "sms",
+        "phone",
+        "web",
+        "social",
+        "api",
         "push",
-        "whatsapp",
         "other"
       ],
+      "description": "the same values as Message.channel; WhatsApp is chat, with the number in address",
       "default": "email"
     },
     "address": {

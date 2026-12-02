@@ -9,7 +9,8 @@ agent_context: |
   to a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost
   from any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by
   identifier only, so query open Deals for the same Organization before creating one. The one mistake: products,
-  quantities and prices on the Deal; they belong on the quote or the Invoice.
+  quantities and prices on the Deal; they belong on the quote, which is an Order with status draft about the
+  Deal, or on the Invoice.
 identity:
   - [identifiers]
 status:

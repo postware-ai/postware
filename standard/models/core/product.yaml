@@ -7,7 +7,9 @@ description: "A thing the business sells or buys: a good, a service or a digital
 agent_context: |
   One Product per sellable thing, never one per price: the amount, currency and billing interval live on Prices
   that reference it, and a plan billed monthly and yearly is one Product with two Prices. Dedupe by the sku
-  identifier (system sku). Inventory counts, purchase cost and ledger accounts are extensions. The one mistake:
+  identifier (system sku). How many are in stock is StockLevel records, never a field here; a size or colour is a
+  Product of its own that names its parent in ext.catalog.parent; purchase cost and ledger accounts are
+  ext.accounting.*. The one mistake:
   deleting a Product that Invoices or Subscriptions reference; set active to false instead.
 identity:
   - [identifiers]

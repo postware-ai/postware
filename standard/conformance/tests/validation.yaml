@@ -583,12 +583,10 @@
   valid: false
   error: { code: required, path: lines }
 
-- name: a guest order with a snapshot of the buyer is valid
+- name: a walk-in sale with no known buyer is a valid order
   model: order
   record:
     number: "2002"
-    customer_name: { full: "Noa Lindqvist" }
-    email: "noa.lindqvist@mailbox.example"
     placed_at: "2026-11-03T09:00:00Z"
     currency: USD
     lines: [ { key: "1", description: "Dock access token", sku: "KLP-TOKEN", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
@@ -663,6 +661,59 @@
   model: stock_level
   record: { product: { model: product, $fixture: prod-onboarding }, quantity: "12" }
   valid: true
+
+- name: the buyer is a Person, not fields on the order
+  model: order
+  record:
+    number: "2006"
+    email: "noa.lindqvist@mailbox.example"
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: false
+  error: { code: unknown_field, path: email }
+
+- name: an order's addresses are named as an invoice's are
+  model: order
+  record:
+    number: "2007"
+    customer: { model: person, $fixture: person-rafael }
+    bill_to: { lines: ["14 Quay Street"], locality: "Bristol", country: GB }
+    ship_to: { lines: ["Unit 3, Harbour Yard"], locality: "Bristol", country: GB }
+    placed_at: "2026-11-03T09:00:00Z"
+    currency: USD
+    lines: [ { key: "1", description: "Dock access token", quantity: "1", unit_price: { amount: "15.00", currency: USD }, amount: { amount: "15.00", currency: USD } } ]
+    subtotal: { amount: "15.00", currency: USD }
+    total: { amount: "15.00", currency: USD }
+  valid: true
+
+- name: a campaign's channel is one of a message's
+  model: campaign
+  record: { name: "Berth reminders", channel: whatsapp }
+  valid: false
+  error: { code: invalid_enum, path: channel }
+
+- name: a push notification is a message
+  model: message
+  record:
+    channel: push
+    direction: outbound
+    from: { name: "Kelpline" }
+    body: "Your berth renews on 1 December."
+    sent_at: "2026-11-03T09:00:00Z"
+  valid: true
+
+- name: a receipt is a file about the expense, not a field on it
+  model: expense
+  record:
+    date: "2026-11-03"
+    lines: [ { amount: { amount: "12.00", currency: USD } } ]
+    total: { amount: "12.00", currency: USD }
+    receipts: []
+  valid: false
+  error: { code: unknown_field, path: receipts }
 
 # ---------------------------------------------------------------- links between packs
 - name: a payment can name the order it was for
