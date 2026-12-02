@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.5.0). Do not edit.
+// Generated from the compiled standard (version 0.6.0). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -2388,6 +2388,87 @@ export type TicketWherePath =
   | "updated_by.id"
   | `ext.${string}`;
 
+/** An account in your own product: who can use what you sell, under what username and email, in what state and with what roles. The users table of a SaaS product, ready to use and to extend. */
+export interface User extends Envelope {
+  /** who pays for this user: their own Customer, or the Customer of the account they belong to */
+  customer?: Ref<"customer">;
+  /** the address they sign in with; unique, lower case */
+  email?: string;
+  /** true once they have proved the address is theirs */
+  email_verified?: boolean;
+  /** when they last did anything in the product */
+  last_seen_at?: string;
+  /** when they last signed in */
+  last_sign_in_at?: string;
+  /** BCP 47; the OIDC locale claim */
+  locale?: string;
+  /** their name; full is what the product shows */
+  name?: Name;
+  /** the company they use the product for */
+  organization?: Ref<"organization">;
+  /** the same human as a contact, when they are known as one */
+  person?: Ref<"person">;
+  /** E.164 when known */
+  phone?: string;
+  /** the URL of their profile picture */
+  picture?: string;
+  /** what they may do in the product, in the product's own words: admin, editor, viewer */
+  roles?: string[];
+  /** when the account was made in the product, which is not when this record was written */
+  signed_up_at?: string;
+  status: Status<"invited" | "active" | "suspended" | "deactivated">;
+  /** IANA zone; the OIDC zoneinfo claim */
+  timezone?: string;
+  /** the handle they sign in or are shown as; unique, lower case */
+  username?: string;
+}
+
+export type UserInput = Omit<User, EnvelopeKey> & InputEnvelope;
+
+export type UserWherePath =
+  | "customer"
+  | "customer.id"
+  | "customer.model"
+  | "email"
+  | "email_verified"
+  | "last_seen_at"
+  | "last_sign_in_at"
+  | "locale"
+  | "name"
+  | "name.family"
+  | "name.full"
+  | "name.given"
+  | "name.middle"
+  | "name.nickname"
+  | "name.prefix"
+  | "name.suffix"
+  | "organization"
+  | "organization.id"
+  | "organization.model"
+  | "person"
+  | "person.id"
+  | "person.model"
+  | "phone"
+  | "picture"
+  | "roles"
+  | "signed_up_at"
+  | "status"
+  | "status.category"
+  | "status.state"
+  | "timezone"
+  | "username"
+  | "id"
+  | "owner"
+  | "tags"
+  | "identifiers"
+  | "identifiers.system"
+  | "identifiers.value"
+  | "created_at"
+  | "updated_at"
+  | "created_by.id"
+  | "updated_by.id"
+  | `ext.${string}`;
+
 /** The tenant: one company or one person, holding exactly one of these records, its first. Holds the installed packs and the members, identities, policies, shares, tags and records. */
 export interface Workspace extends Envelope {
   /** sign-in settings */
@@ -2489,6 +2570,7 @@ export interface ModelMap {
   tax_rate: { record: TaxRate; input: TaxRateInput; where: TaxRateWherePath };
   team: { record: Team; input: TeamInput; where: TeamWherePath };
   ticket: { record: Ticket; input: TicketInput; where: TicketWherePath };
+  user: { record: User; input: UserInput; where: UserWherePath };
   workspace: { record: Workspace; input: WorkspaceInput; where: WorkspaceWherePath };
 }
 
@@ -2534,6 +2616,7 @@ export const modelNames = [
   "tax_rate",
   "team",
   "ticket",
+  "user",
   "workspace",
 ] as const;
 

@@ -1,6 +1,6 @@
 ---
 name: postware
-description: "Read and write a company's business data in Postware, an open standard of business data models served over MCP and HTTP. Covers people, organizations, customers, deals, invoices, payments, subscriptions, orders, stock, campaigns, audiences, marketing consent, ledger accounts, journal entries, expenses, bank transactions, tickets, tasks, events, messages, notes, documents and files. Use whenever someone asks to add, find, update, import, export, publish or report on customers, sales, marketing, billing, bookkeeping, orders, support, content or any other company record, whenever tools starting with post_ are available, or when connecting or setting up a Postware workspace. Teaches which model each kind of data belongs in, how to read the schema, avoid duplicates, query, write safely, add custom fields, control access, and stay within plan limits."
+description: "Read and write a company's business data in Postware, an open standard of business data models served over MCP and HTTP. Covers people, organizations, customers, users, deals, invoices, payments, subscriptions, orders, stock, campaigns, audiences, marketing consent, ledger accounts, journal entries, expenses, bank transactions, tickets, tasks, events, messages, notes, documents and files. Use whenever someone asks to add, find, update, import, export, publish or report on customers, sales, marketing, billing, bookkeeping, orders, support, content or any other company record, whenever tools starting with post_ are available, or when connecting or setting up a Postware workspace. Teaches which model each kind of data belongs in, how to read the schema, avoid duplicates, query, write safely, add custom fields, control access, and stay within plan limits."
 ---
 
 # Postware
@@ -12,10 +12,10 @@ Depth: [models](https://postware.ai/docs/models.md), [packs](https://postware.ai
 ## The model
 
 - **Workspace**: one company. It holds every record, permission and file, separate from every other workspace.
-- **Model**: a standard record type, such as `person` or `invoice`. There are 42.
+- **Model**: a standard record type, such as `person` or `invoice`. There are 43. Use only the ones the task needs; a workspace never has to fill in the rest.
 - **Pack**: the models for one part of a business. Every workspace has Core, System, CRM, Marketing, Billing, Accounting, Orders, Support and Content, so there is nothing to install or turn on.
 - **Extension**: a typed field added to a model, stored under `ext.<namespace>.<name>`.
-- **Person and Member are different.** A Person is someone the company deals with: a customer, a contact, an end user of its product. A Member operates the workspace: a teammate, an agent or a service. You are a Member. Never create a Member for a customer. One human can be both (`member.person` points at their Person).
+- **Person, User and Member are different.** A Person is someone the company deals with: a contact, a lead, someone who wrote in. A User is an account in the product the company sells. A Member operates the workspace: a teammate, an agent or a service. You are a Member. Never create a Member for a customer or a user. One human can be all three (`user.person` and `member.person` point at their Person).
 - **Cloud hosting** gives each workspace its own HTTP API and MCP endpoint, sign-in for Members and end users, file storage, backups, a complete export at any time, and a dashboard at https://postware.ai/dashboard.
 
 There is no SQL and no client library to install. MCP tools and HTTP are the only way in.
@@ -79,6 +79,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | `person` | any email (`emails.value`), then `identifiers` |
 | `organization` | `identifiers` only: use `{"system": "domain", "value": "acme.com"}` |
 | `product` | `identifiers` only: use `{"system": "sku", ...}` |
+| `user` | `identifiers`, then `username`, then `email`. Both are stored in lower case |
 | `customer` | `identifiers`, then `number`. Never by name or email: query by `email` before creating one |
 | `invoice` | `identifiers`, then `customer` + `number`, or `supplier` + `number` on a bill |
 | `price`, `tax_rate` | `identifiers` only: a replaced Price keeps its name, and many rates are called VAT |
@@ -133,7 +134,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 
 | Pack | Models |
 |---|---|
-| Core | `person` `organization` `team` `project` `task` `event` `note` `message` `file` `product` |
+| Core | `person` `organization` `customer` `user` `team` `project` `task` `event` `note` `message` `file` `product` |
 | System | `workspace` `member` `identity` `policy` `share` `tag` `import_run` |
 | CRM | `pipeline` `deal` |
 | Marketing | `audience` `audience_member` `consent` `campaign` `sequence` `enrollment` |
@@ -146,7 +147,8 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | The thing | Put it in | Note |
 |---|---|---|
 | Who you bill | `customer` | Shaped like a Stripe customer: its own `name`, `email`, `phone`, `bill_to` and `ship_to`, plus `number`, `currency`, `terms` and `tax_exempt` (`none` `exempt` `reverse`). Link `person` or `organization` when you know who it is; neither is needed. Billing reads the Customer, everything else reads the Person or Organization |
-| Contact, end user, employee | `person` | The role lives on the relationship, never on the Person |
+| An account in your product | `user` | Its own `username`, `email`, `name`, `status` (`invited` `active` `suspended` `deactivated`) and `roles`. Needs no other record. Upsert on sign-up; never store a password. Link `customer` to who pays, and `person` when they are also a contact |
+| Contact, lead, employee | `person` | The role lives on the relationship, never on the Person |
 | A lead | `person` | `ext.crm.lifecycle_stage: "lead"`. There is no Lead model |
 | Where someone works | `person.affiliations[]` | `{organization, role, primary}`; job title is `person.job_title` |
 | Company, vendor, partner, account | `organization` | A company you bill also has a `customer` record that links to it; partner or vendor is a tag. Derive the domain before creating |
@@ -337,7 +339,7 @@ With MCP tools only, you cannot upload. Parse the CSV yourself and send `upsert`
 
 To revoke, update `status` to `{"category": "revoked"}`. Do not delete the Share. A public Share exposes records to the whole internet, so confirm first.
 
-**End users** of the company's product are Persons who sign in by magic link. Your product calls `POST https://api.postware.ai/w/WORKSPACE/auth/magic-link` with `{email, redirect_uri}`, which answers `202`. The link returns to `redirect_uri#access_token=...&refresh_token=...`. The URI must be in the Workspace record's `auth.allowed_redirect_uris` (localhost is always allowed). Refresh with `POST .../auth/token`, `{"grant_type": "refresh_token", "refresh_token": "..."}`. By default an end user can read and update their own Person, read their own Invoices, Subscriptions, Payments and Tickets, and create Tickets.
+**End users** of the company's product are Persons who sign in by magic link. Their account in the product is a `user` record, linked to that Person in `person`. Your product calls `POST https://api.postware.ai/w/WORKSPACE/auth/magic-link` with `{email, redirect_uri}`, which answers `202`. The link returns to `redirect_uri#access_token=...&refresh_token=...`. The URI must be in the Workspace record's `auth.allowed_redirect_uris` (localhost is always allowed). Refresh with `POST .../auth/token`, `{"grant_type": "refresh_token", "refresh_token": "..."}`. By default an end user can read and update their own Person, read their own Invoices, Subscriptions, Payments and Tickets, and create Tickets.
 
 **Events.** `GET /events?after=SEQ` lists events (send `Accept: text/event-stream` to stream). Admins register `POST /webhooks` with `{url, events: ["invoice.paid", "*.created"]}`; the signing secret is returned once. Named events include `deal.won`, `invoice.paid`, `ticket.solved` and `document.published`.
 
@@ -480,6 +482,22 @@ post_record_update { "model": "invoice", "id": "INVOICE_ID", "if_match": 2, "dat
 ```
 
 Overdue is a query, not a status: `{"status.category": "open", "due_at": {"lt": "TODAY"}}`. Partly paid is `{"amount_paid.amount": {"gt": "0"}, "amount_due.amount": {"gt": "0"}}`.
+
+### Keep your product's users
+
+A User can be your product's own user record. Upsert on sign-up, by email or username, so a second sign-up never makes a second User. Put your sign-in provider's id in `identifiers`:
+
+```text
+post_record_upsert { "model": "user", "data": { "email": "jane@acme.example", "username": "jane", "name": { "full": "Jane Doe" }, "email_verified": true, "roles": ["admin"], "signed_up_at": "2026-11-09T12:00:00Z", "identifiers": [{ "system": "clerk:user", "value": "user_2abc" }] } }
+```
+
+Block someone by changing the status, and honour it in your product:
+
+```text
+post_record_update { "model": "user", "id": "USER_ID", "if_match": 1, "data": { "status": { "category": "suspended" } } }
+```
+
+Anything else your product keeps on a user is a custom field: declare it once (see "Add a custom field") and write it under `ext`. Link `customer` to the Customer who pays for the User, which is where the Stripe customer id lives.
 
 ### Copy data in from Stripe
 

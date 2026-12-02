@@ -101,5 +101,21 @@
         }
       ]
     }
+  },
+  {
+    "actions": [
+      "read"
+    ],
+    "applies_to": "user",
+    "enabled": true,
+    "fields": null,
+    "name": "end user reads own user record",
+    "origin": "pack",
+    "principal": {
+      "kind": "end_user"
+    },
+    "where": {
+      "person": "@principal.person"
+    }
   }
 ]

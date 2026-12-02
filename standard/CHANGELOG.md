@@ -2,6 +2,21 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.6.0 - 2026-12-02
+
+### Added
+
+- `user`, in core: an account in the product a company sells, so the record can be that product's own users table. It has `username`, `email`, `email_verified`, `phone`, `name`, `picture`, a `status` (`invited`, `active`, `suspended`, `deactivated`), `roles`, `signed_up_at`, `last_sign_in_at`, `last_seen_at`, `locale` and `timezone`. The field set follows what the sign-in providers a SaaS team already uses keep on a user (Clerk, Auth0, WorkOS, Supabase, Firebase), the SCIM core User schema and the OpenID Connect standard claims.
+- A User stands on its own. It needs only a username, an email, a phone or an identifier, and its links to a Customer (who pays), an Organization (the company they use the product for) and a Person (the same human as a contact) are all optional.
+- `username` and `email` are each unique among Users and stored in lower case; the identity rules are `[identifiers]`, `[username]` and `[email]`, so an upsert on sign-up never makes a second User.
+- A User holds no password or other credential. Those stay with whatever signs people in, and that system's id for the user goes in `identifiers`.
+- A default policy: an end user reads the User linked to its own Person.
+
+### Not done
+
+- Belonging to several accounts with a role in each is one `customer` link and one list of `roles` for now; there is no membership record.
+- A Ticket's requester and a Consent's, AudienceMember's and Enrollment's person are still a Person, so those models cannot yet be used with Users alone.
+
 ## 0.5.0 - 2026-12-02
 
 The Customer takes Stripe's shape. In 0.3.0 it held no name and had to point at exactly one Person or Organization, which Stripe's customer does not: a Stripe customer is a name and an email with nothing saying whether it is a person or a company, so every copy was a guess, a customer with only an email needed an invented name, and two customers for one company (one per currency, say) collapsed into one.

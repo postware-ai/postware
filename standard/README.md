@@ -21,7 +21,7 @@ The open part of the project: business data models that any server, importer or 
 | Group | Models |
 |---|---|
 | `system` | workspace, member, identity, policy, share, tag, import_run |
-| `core` | person, organization, customer, team, project, task, event, note, message, file, product |
+| `core` | person, organization, customer, user, team, project, task, event, note, message, file, product |
 | `crm` | pipeline, deal |
 | `marketing` | audience, audience_member, consent, campaign, sequence, enrollment |
 | `billing` | price, subscription, invoice, payment, tax_rate |
@@ -51,7 +51,7 @@ The URN is the identity; the `name` in the YAML is a label. Routes, MCP tools an
 
 ## Versioning
 
-Models are versioned by major, in the URN. The standard as a whole has a semantic version (0.5.0 today); packs are versioned with the standard. Every release is checked against the previous one by these rules:
+Models are versioned by major, in the URN. The standard as a whole has a semantic version (0.6.0 today); packs are versioned with the standard. Every release is checked against the previous one by these rules:
 
 - **Minor** (additive, compatible in both directions): adding an optional field, an enum value, an index, an event, a new model, a new extension declaration, a new default policy. Minor changes are recorded in `CHANGELOG.md` and need no RFC.
 - **Major** (a new URN version; the RFC that introduces it says how records move): making a field required, removing or renaming a field, removing an enum value, changing a type, changing identity rules. Majors start as an RFC (below).

@@ -1,0 +1,47 @@
+urn: urn:postware:core:user
+name: user
+title: User
+version: 1
+group: core
+description: "An account in your own product: who can use what you sell, under what username and email, in what state and with what roles. The users table of a SaaS product, ready to use and to extend."
+agent_context: |
+  User is the account someone has in the product this company sells, and it stands on its own: nothing else has to
+  exist for a User to be useful, and every link from it is optional. It holds no password and signs nobody in;
+  credentials stay with whatever does the sign-in (Clerk, Auth0, WorkOS, Supabase, your own code), and that
+  system's id for the user goes in identifiers (clerk:user, auth0:user, app:user). username and email are each
+  unique among Users and stored in lower case, so upsert by either, or by an identifier, and a sign-up never makes
+  a second User. status is what the product should honour: invited has not signed up yet, suspended is blocked by
+  you, deactivated is closed and kept for the record. Fields the product needs beyond these (a plan, a
+  preference, a flag) are extension fields in ext, declared once, so the User can be the product's own user
+  record. Link customer to who pays for this User, as Stripe users keep a customer id beside each user; link
+  organization to the company they use the product for; link person when the same human is a contact, a lead or a
+  ticket requester. A User is not a Member: Members operate this workspace, Users use the company's product. If
+  the product signs people in through this workspace, the one who signs in is the Person, linked here in person.
+  The one mistake: a second User because the email arrived in another case or with spaces; upsert, never create.
+identity:
+  - [identifiers]
+  - [username]
+  - [email]
+status:
+  categories: [invited, active, suspended, deactivated]
+fields:
+  username:        { type: string, index: true, description: "the handle they sign in or are shown as; unique, lower case" }
+  email:           { type: string, index: true, description: "the address they sign in with; unique, lower case" }
+  email_verified:  { type: bool, description: "true once they have proved the address is theirs" }
+  phone:           { type: string, description: E.164 when known }
+  name:            { type: Name, description: "their name; full is what the product shows" }
+  picture:         { type: string, description: the URL of their profile picture }
+  status:          { type: Status, required: true, default: { category: active } }
+  roles:           { type: string, list: true, description: "what they may do in the product, in the product's own words: admin, editor, viewer" }
+  signed_up_at:    { type: datetime, index: true, description: "when the account was made in the product, which is not when this record was written" }
+  last_sign_in_at: { type: datetime, description: when they last signed in }
+  last_seen_at:    { type: datetime, index: true, description: when they last did anything in the product }
+  locale:          { type: string, description: "BCP 47; the OIDC locale claim" }
+  timezone:        { type: string, description: "IANA zone; the OIDC zoneinfo claim" }
+  customer:        { type: ref, to: [customer], description: "who pays for this user: their own Customer, or the Customer of the account they belong to" }
+  organization:    { type: ref, to: [organization], description: the company they use the product for }
+  person:          { type: ref, to: [person], description: "the same human as a contact, when they are known as one" }
+events:
+  - { field: status.category, to: active, name: user.activated }
+  - { field: status.category, to: suspended, name: user.suspended }
+  - { field: status.category, to: deactivated, name: user.deactivated }

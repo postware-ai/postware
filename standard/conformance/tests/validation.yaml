@@ -1008,3 +1008,55 @@
     name: "Kelpline Billing Test"
     emails: [ { value: "billing@kelpline.example", label: "billing" } ]
   valid: true
+
+# ---------------------------------------------------------------- user
+- name: a user is a username alone
+  model: user
+  record: { username: "quaywalker" }
+  valid: true
+
+- name: a user is an email alone, as a sign-up gives it
+  model: user
+  record: { email: "new.signup@mailbox.example", email_verified: false, signed_up_at: "2026-11-06T10:00:00Z" }
+  valid: true
+
+- name: a user carries what the product needs to know about the account
+  model: user
+  record:
+    username: "kelp.admin"
+    email: "admin@kelpline.example"
+    email_verified: true
+    name: { full: "Kelp Admin" }
+    picture: "https://cdn.kelpline.example/avatars/kelp-admin.png"
+    status: { category: suspended, state: banned }
+    roles: [admin, billing]
+    last_sign_in_at: "2026-11-01T08:00:00Z"
+    last_seen_at: "2026-11-01T09:30:00Z"
+    locale: en-GB
+    timezone: Europe/London
+    identifiers: [ { system: "clerk:user", value: "user_2xKelpAdmin" } ]
+  valid: true
+
+- name: a user with nothing to sign in or be found by is rejected
+  model: user
+  record: { name: { full: "Nobody Yet" }, roles: [viewer] }
+  valid: false
+  error: { code: required, path: username }
+
+- name: a user's email is an address
+  model: user
+  record: { email: "not an address" }
+  valid: false
+  error: { code: invalid_email, path: email }
+
+- name: a user's status is one of four
+  model: user
+  record: { username: "quaywalker", status: { category: banned } }
+  valid: false
+  error: { code: invalid_status_category, path: status.category }
+
+- name: a user keeps no password
+  model: user
+  record: { username: "quaywalker", password: "hunter2" }
+  valid: false
+  error: { code: unknown_field, path: password }

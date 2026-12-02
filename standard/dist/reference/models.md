@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.5.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.6.0. Every model has its own page and its own version. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## Models
 
@@ -47,6 +47,7 @@ Standard 0.5.0. Every model has its own page and its own version. `Req` marks re
 | [Tax rate](models/tax_rate) | [Billing](packs/billing) | v1 | A named tax percentage applied to invoice lines (VAT 20%, GST 5%, a state sales tax), referenced by Products and Invoice lines. |
 | [Team](models/team) | [Core](packs/core) | v1 | A named group of Members that work is assigned to. |
 | [Ticket](models/ticket) | [Support](packs/support) | v1 | A request for help from a Person, owned by the team until it is solved. |
+| [User](models/user) | [Core](packs/core) | v1 | An account in your own product: who can use what you sell, under what username and email, in what state and with what roles. |
 | [Workspace](models/workspace) | [System](packs/system) | v1 | The tenant: one company or one person, holding exactly one of these records, its first. |
 
 ## The envelope, on every record

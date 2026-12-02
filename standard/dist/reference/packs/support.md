@@ -2,7 +2,7 @@
 
 Support tickets; the conversation is Messages about the ticket and internal notes are Notes.
 
-Packs are versioned with the standard, currently 0.5.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.6.0. Each model below has its own version.
 
 ## Models
 

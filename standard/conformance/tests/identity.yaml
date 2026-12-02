@@ -363,3 +363,21 @@
   a: { name: "VAT", rate: "19", active: true }
   b: { name: "VAT", rate: "20", active: true }
   merge: false
+
+- name: one username is one user
+  model: user
+  a: { username: "quaywalker", email: "first@mailbox.example" }
+  b: { username: "quaywalker", name: { full: "Quay Walker" } }
+  merge: true
+
+- name: one email is one user
+  model: user
+  a: { email: "quay.walker@mailbox.example" }
+  b: { email: "quay.walker@mailbox.example", username: "quaywalker2" }
+  merge: true
+
+- name: two users may share a name
+  model: user
+  a: { username: "sam.one", name: { full: "Sam Reyes" } }
+  b: { username: "sam.two", name: { full: "Sam Reyes" } }
+  merge: false

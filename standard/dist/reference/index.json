@@ -329,6 +329,14 @@
       "description": "A request for help from a Person, owned by the team until it is solved."
     },
     {
+      "name": "user",
+      "title": "User",
+      "pack": "core",
+      "version": 1,
+      "urn": "urn:postware:core:user",
+      "description": "An account in your own product: who can use what you sell, under what username and email, in what state and with what roles."
+    },
+    {
       "name": "workspace",
       "title": "Workspace",
       "pack": "system",
@@ -341,7 +349,7 @@
     {
       "name": "core",
       "label": "Core",
-      "description": "The everyday records of a company: people, organizations, customers, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.",
+      "description": "The everyday records of a company: people, organizations, customers, users, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.",
       "models": [
         "customer",
         "event",
@@ -353,7 +361,8 @@
         "product",
         "project",
         "task",
-        "team"
+        "team",
+        "user"
       ]
     },
     {
@@ -444,5 +453,5 @@
       ]
     }
   ],
-  "version": "0.5.0"
+  "version": "0.6.0"
 }

@@ -1,8 +1,8 @@
 # Core
 
-The everyday records of a company: people, organizations, customers, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.
+The everyday records of a company: people, organizations, customers, users, teams, projects, tasks, events, notes, messages, files and products. Included in every workspace.
 
-Packs are versioned with the standard, currently 0.5.0. Each model below has its own version.
+Packs are versioned with the standard, currently 0.6.0. Each model below has its own version.
 
 ## Models
 
@@ -19,3 +19,4 @@ Packs are versioned with the standard, currently 0.5.0. Each model below has its
 | [Project](../models/project) | v1 | A container of work with a lifecycle: planned, active, paused, done or cancelled. |
 | [Task](../models/task) | v1 | A unit of work with a status, a priority, assignees and a due date. |
 | [Team](../models/team) | v1 | A named group of Members that work is assigned to. |
+| [User](../models/user) | v1 | An account in your own product: who can use what you sell, under what username and email, in what state and with what roles. |

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "description": "One workspace holds standard records; every route is scoped by /w/{ws}. Authorization: Bearer \u003ctoken\u003e on everything under /v1."
   },
   "servers": [
@@ -10274,6 +10274,577 @@
         "summary": "Revisions of a Team from the audit log",
         "tags": [
           "Team"
+        ],
+        "responses": {
+          "200": {
+            "description": "audit entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditEntry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/user": {
+      "get": {
+        "operationId": "list_user",
+        "summary": "List User records",
+        "tags": [
+          "User"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "page size, default 50, max 500",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "keyset cursor from next_cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated paths, - prefix for descending",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated ref fields to include",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated top-level fields to return",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "JSON-encoded where object",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "a page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "included": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "create_user",
+        "summary": "Create an User",
+        "tags": [
+          "User"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "honoured for 24 hours",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/user/query": {
+      "post": {
+        "operationId": "query_user",
+        "summary": "Query User records",
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "a page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "included": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/user/upsert": {
+      "post": {
+        "operationId": "upsert_user",
+        "summary": "Create or update an User by identity rules",
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/User"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "match": {
+                        "description": "\"identity\" (default) or {identifiers: [...]}"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/user/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "record id (ULID)",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_user",
+        "summary": "Get an User",
+        "tags": [
+          "User"
+        ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated ref fields to include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "update_user",
+        "summary": "Update an User",
+        "tags": [
+          "User"
+        ],
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "the revision read; required unless ?force=true",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "description": "admins only",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_user",
+        "summary": "Delete an User (soft)",
+        "tags": [
+          "User"
+        ],
+        "parameters": [
+          {
+            "name": "hard",
+            "in": "query",
+            "required": false,
+            "description": "hard delete, admins only; default soft (deleted_at is set)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "deleted": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/user/{id}/history": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "record id (ULID)",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "history_user",
+        "summary": "Revisions of an User from the audit log",
+        "tags": [
+          "User"
         ],
         "responses": {
           "200": {
@@ -28301,6 +28872,233 @@
           "sensitivity": {},
           "events": null,
           "agent_context": "Team groups Members of this workspace (operators), not Persons; a customer's departments are Organizations with a\nparent. Dedupe by a source identifier, then by name. Hierarchy, group type and a lead are ext.org.*; the\naccountable operator is the envelope's owner. The one mistake: adding a Person to members; only Members belong."
+        }
+      },
+      "User": {
+        "title": "User",
+        "description": "An account in your own product: who can use what you sell, under what username and email, in what state and with what roles. The users table of a SaaS product, ready to use and to extend.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "ULID; generated when absent"
+          },
+          "model": {
+            "type": "string",
+            "description": "name@version",
+            "readOnly": true
+          },
+          "workspace": {
+            "type": "string",
+            "description": "the Workspace record id",
+            "readOnly": true
+          },
+          "revision": {
+            "type": "integer",
+            "description": "optimistic concurrency with If-Match",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Principal",
+            "description": "{kind: member|person|share|system, id}",
+            "readOnly": true
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Principal",
+            "description": "{kind, id}",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "string",
+            "description": "Member id, the accountable operator"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            },
+            "description": "Identifier[]: the crosswalk"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([a-z0-9][a-z0-9_-]{0,63}:)?[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$"
+            },
+            "description": "tag slugs, `namespace:slug` form"
+          },
+          "ext": {
+            "type": "object",
+            "description": "declared extensions only"
+          },
+          "source": {
+            "type": "object",
+            "description": "{system, external_id, created_at, updated_at, deleted_at?, import_run, imported_at, payload}"
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "soft delete",
+            "readOnly": true
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "the handle they sign in or are shown as; unique, lower case"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "the address they sign in with; unique, lower case"
+          },
+          "email_verified": {
+            "type": "boolean",
+            "description": "true once they have proved the address is theirs"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "E.164 when known"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "their name; full is what the product shows"
+          },
+          "picture": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "the URL of their profile picture"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status",
+            "x-categories": [
+              "invited",
+              "active",
+              "suspended",
+              "deactivated"
+            ],
+            "default": {
+              "category": "active"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "description": "what they may do in the product, in the product's own words: admin, editor, viewer"
+          },
+          "signed_up_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "when the account was made in the product, which is not when this record was written"
+          },
+          "last_sign_in_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "when they last signed in"
+          },
+          "last_seen_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "when they last did anything in the product"
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "BCP 47; the OIDC locale claim"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "IANA zone; the OIDC zoneinfo claim"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "customer"
+            ],
+            "description": "who pays for this user: their own Customer, or the Customer of the account they belong to"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "organization"
+            ],
+            "description": "the company they use the product for"
+          },
+          "person": {
+            "$ref": "#/components/schemas/Ref",
+            "x-to": [
+              "person"
+            ],
+            "description": "the same human as a contact, when they are known as one"
+          }
+        },
+        "required": [
+          "id",
+          "model",
+          "workspace",
+          "revision",
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
+          "status"
+        ],
+        "additionalProperties": false,
+        "x-model": {
+          "name": "user",
+          "version": 1,
+          "group": "core",
+          "identity": [
+            [
+              "identifiers"
+            ],
+            [
+              "username"
+            ],
+            [
+              "email"
+            ]
+          ],
+          "status_categories": [
+            "invited",
+            "active",
+            "suspended",
+            "deactivated"
+          ],
+          "sensitivity": {},
+          "events": [
+            {
+              "field": "status.category",
+              "to": "active",
+              "name": "user.activated"
+            },
+            {
+              "field": "status.category",
+              "to": "suspended",
+              "name": "user.suspended"
+            },
+            {
+              "field": "status.category",
+              "to": "deactivated",
+              "name": "user.deactivated"
+            }
+          ],
+          "agent_context": "User is the account someone has in the product this company sells, and it stands on its own: nothing else has to\nexist for a User to be useful, and every link from it is optional. It holds no password and signs nobody in;\ncredentials stay with whatever does the sign-in (Clerk, Auth0, WorkOS, Supabase, your own code), and that\nsystem's id for the user goes in identifiers (clerk:user, auth0:user, app:user). username and email are each\nunique among Users and stored in lower case, so upsert by either, or by an identifier, and a sign-up never makes\na second User. status is what the product should honour: invited has not signed up yet, suspended is blocked by\nyou, deactivated is closed and kept for the record. Fields the product needs beyond these (a plan, a\npreference, a flag) are extension fields in ext, declared once, so the User can be the product's own user\nrecord. Link customer to who pays for this User, as Stripe users keep a customer id beside each user; link\norganization to the company they use the product for; link person when the same human is a contact, a lead or a\nticket requester. A User is not a Member: Members operate this workspace, Users use the company's product. If\nthe product signs people in through this workspace, the one who signs in is the Person, linked here in person.\nThe one mistake: a second User because the email arrived in another case or with spaces; upsert, never create."
         }
       },
       "Deal": {

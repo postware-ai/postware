@@ -55,3 +55,12 @@
   fields: null
   enabled: true
   origin: pack
+
+- name: end user reads own user record
+  principal: { kind: end_user }
+  applies_to: user
+  actions: [read]
+  where: { person: "@principal.person" }
+  fields: null
+  enabled: true
+  origin: pack

@@ -237,6 +237,19 @@ Base: `{API_BASE_URL}/w/{ws}`. JSON everywhere; `Authorization: Bearer <token>` 
 | `DELETE` | `/v1/team/{id}` | Delete a Team (soft) |
 | `GET` | `/v1/team/{id}/history` | Revisions of a Team from the audit log |
 
+## User
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/v1/user` | List User records |
+| `POST` | `/v1/user` | Create an User |
+| `POST` | `/v1/user/query` | Query User records |
+| `POST` | `/v1/user/upsert` | Create or update an User by identity rules |
+| `GET` | `/v1/user/{id}` | Get an User |
+| `PATCH` | `/v1/user/{id}` | Update an User |
+| `DELETE` | `/v1/user/{id}` | Delete an User (soft) |
+| `GET` | `/v1/user/{id}/history` | Revisions of an User from the audit log |
+
 ## Deal
 
 | Method | Path | Does |
