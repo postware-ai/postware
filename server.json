@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.postware-ai/postware",
   "title": "Postware",
-  "description": "Business data for AI agents: CRM, billing, support, and content in private workspaces.",
-  "version": "0.5.5",
+  "description": "Business data for AI agents: CRM, billing, support, and content. Sign in, no key needed.",
+  "version": "0.5.8",
   "websiteUrl": "https://postware.ai",
   "repository": {
     "url": "https://github.com/postware-ai/postware",
@@ -12,15 +12,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://api.postware.ai/mcp",
-      "headers": [
-        {
-          "name": "Authorization",
-          "description": "Optional. \"Bearer \" followed by a Postware API key, for a client that cannot open a sign-in page. Without it the client signs in and chooses a workspace.",
-          "isRequired": false,
-          "isSecret": true
-        }
-      ]
+      "url": "https://api.postware.ai/mcp"
     }
   ]
 }
