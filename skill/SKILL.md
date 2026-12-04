@@ -51,7 +51,9 @@ curl -sS "$POSTWARE_API_URL/me" -H "Authorization: Bearer $POSTWARE_API_KEY"
 
 MCP resources `schema://index` and `schema://{model}` hold the model reference as Markdown.
 
-**No workspace yet?** If the person wants one and you can run commands, create it, then see [Cloud](#cloud) for the claim. Otherwise send them to the dashboard. Keep the response for this session and never show `api_key` or `claim_code`.
+**Not connected yet?** Add `https://api.postware.ai/mcp` to the assistant as a remote MCP server, with no header and no key, and have the person sign in: they enter their email, open the link, choose a workspace or name a new one, and press Allow. https://postware.ai/docs/start has the step for each tool. Never ask the person for a key.
+
+**Nobody to sign in at all?** Only then, and only if you can run commands, create a workspace with no account, then see [Cloud](#cloud) for the claim. Keep the response for this session and never show `api_key` or `claim_code`.
 
 ```bash
 curl -fsS -X POST https://api.postware.ai/platform/agent/workspaces -H 'Content-Type: application/json' -d '{"name":"Company name"}'
