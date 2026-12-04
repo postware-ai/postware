@@ -2,7 +2,7 @@
   {
     "name": "schema_describe",
     "title": "Describe the schema",
-    "description": "Describe the data model. Without `model`: every model with name, title, group, a one-line description and the record count. With one: its fields with types and descriptions, identity rules, status categories, declared extensions, agent context, an example record, the JSON Schema and the policies that apply to you. Read this before the first write to a model: identity rules decide what counts as a duplicate.",
+    "description": "Describe the data model. Without `model`: every model with name, title, group, a one-line description and the record count, and a short guide to working with this data. With one: its fields with types and descriptions, identity rules, status categories, declared extensions, agent context, an example record, the JSON Schema and the policies that apply to you. Read this before the first write to a model: identity rules decide what counts as a duplicate.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -63,6 +63,11 @@
           ],
           "default": "full",
           "description": "`summary` omits the JSON Schema and keeps the example record; default `full`"
+        },
+        "guide": {
+          "type": "boolean",
+          "default": false,
+          "description": "true returns the complete agent guide as Markdown in place of the schema: which model each kind of data belongs in, queries, imports, access and worked examples. Read it once and save it if you can"
         }
       }
     },

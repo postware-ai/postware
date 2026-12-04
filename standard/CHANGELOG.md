@@ -2,6 +2,12 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.7.3 - 2026-12-04
+
+### Changed
+
+- `schema_describe` in the generated tool definitions takes `guide: true`, which returns the complete agent guide as Markdown, and its answer with no arguments carries a short guide beside the list of models. An assistant that has only the connection can now get the guide without the skill being installed. No model changed.
+
 ## 0.7.2 - 2026-12-03
 
 ### Changed

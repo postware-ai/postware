@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API",
-    "version": "0.7.2",
+    "version": "0.7.3",
     "description": "One workspace holds standard records; every route is scoped by /w/{ws}. Authorization: Bearer \u003ctoken\u003e on everything under /v1."
   },
   "servers": [

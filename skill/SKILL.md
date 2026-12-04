@@ -36,7 +36,7 @@ curl -sS "$POSTWARE_API_URL/me" -H "Authorization: Bearer $POSTWARE_API_KEY"
 
 | MCP tool | HTTP under `$POSTWARE_API_URL` | Does |
 |---|---|---|
-| `post_schema_describe` | `GET /schema`, `GET /schema/{model}` | Lists models, or describes one |
+| `post_schema_describe` | `GET /schema`, `GET /schema/{model}` | Lists models, or describes one. With `guide: true` it returns this guide, for an assistant that has the connection and no skill |
 | `post_record_query` | `POST /{model}/query`, or `GET /{model}?limit=&order=&fields=&include=&search=&q=` | Finds records of one model (`q` is a JSON-encoded `where`) |
 | `post_record_get` | `GET /{model}/{id}?include=` | Reads one record |
 | `post_record_create` | `POST /{model}` | Creates; `duplicate` if identity matches |
@@ -64,7 +64,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 ## Start every task
 
 1. Call `post_schema_describe` with no arguments for the models and their record counts.
-2. Call it with `model` for each model you will write. `"detail": "summary"` leaves out the JSON Schema and example. Read `fields` (names, types, `required`, enum `values`, what refs may point `to`), `identity` (what makes a duplicate), `status.categories`, `agent_context` (how to use the model and its one common mistake), `extensions` (the `ext.*` fields you may set) and `policies` (what you may do; a `where` limits which rows).
+2. Call it with `model` for each model you will write. `"detail": "summary"` leaves out the long JSON Schema and keeps the example. Read `fields` (names, types, `required`, enum `values`, what refs may point `to`), `identity` (what makes a duplicate), `status.categories`, `agent_context` (how to use the model and its one common mistake), `extensions` (the `ext.*` fields you may set) and `policies` (what you may do; a `where` limits which rows).
 3. Query for what already exists before you create anything.
 4. Ask the person only for what only they know.
 
