@@ -2,6 +2,12 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.7.2 - 2026-12-03
+
+### Changed
+
+- The generated tool definitions (`dist/mcp-tools.json`) say what field names do not: `record_create` names the shapes of a reference, money, a status, a person's name and an external id, and tells the caller to copy the model's example record. `schema_describe` with `detail: "summary"` now keeps the example and leaves out only the JSON Schema. No model changed.
+
 ## 0.7.1 - 2026-12-02
 
 ### Changed

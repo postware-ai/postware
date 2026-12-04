@@ -158,8 +158,8 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 | A customer's department | `organization` with `parent` | |
 | Your own team | `team` | Holds Members only |
 | A teammate, agent or service | `member` | Admins only |
-| A sale in progress | `deal` | Needs a `pipeline` and one of its `stage` keys |
-| Sales stages | `pipeline` | A new workspace has none: create one with `default: true` |
+| A sale in progress | `deal` | Leave out `pipeline` and `stage` to use the default pipeline and its first stage, or give a `stage` key |
+| Sales stages | `pipeline` | A new workspace has none until its first Deal, which makes a Sales pipeline (Lead, Qualified, Proposal, Won, Lost). Create your own with `default: true` to use different stages |
 | Products on a deal before invoicing | `ext.crm.line_items` | Never as fields on the Deal |
 | Something you sell | `product` | One per thing, with no price on it |
 | What it costs | `price` | A plan billed monthly and yearly is one Product with two Prices |

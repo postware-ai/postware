@@ -62,7 +62,7 @@
             "full"
           ],
           "default": "full",
-          "description": "`summary` omits the JSON Schema and the example record; default `full`"
+          "description": "`summary` omits the JSON Schema and keeps the example record; default `full`"
         }
       }
     },
@@ -268,7 +268,7 @@
   {
     "name": "record_create",
     "title": "Create a record",
-    "description": "Create a record. `data` holds the model's fields plus optional identifiers, tags (slugs), ext and owner. Fails with `duplicate` when an identity rule matches an existing record: use record_upsert when the record may already exist.",
+    "description": "Create a record. `data` holds the model's fields plus optional identifiers, tags (slugs), ext and owner. Call schema_describe for the model first and copy the shapes of its example record: a reference is {model, id}, money is {amount: \"12.50\", currency: \"USD\"}, a status is {category}, a person's name is {full}, an external id is identifiers: [{system, value}]. Fails with `duplicate` when an identity rule matches an existing record: use record_upsert when the record may already exist.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -323,7 +323,7 @@
         },
         "data": {
           "type": "object",
-          "description": "the record's fields"
+          "description": "the record's fields, shaped as in the model's example record from schema_describe"
         },
         "idempotency_key": {
           "type": "string",
