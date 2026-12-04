@@ -3,8 +3,49 @@
   "name": "io.github.postware-ai/postware",
   "title": "Postware",
   "description": "Business data for AI agents: CRM, billing, support, and content. Sign in, no key needed.",
-  "version": "0.5.9",
+  "version": "0.5.10",
   "websiteUrl": "https://postware.ai",
+  "icons": [
+    {
+      "src": "https://api.postware.ai/icons/tile.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    },
+    {
+      "src": "https://api.postware.ai/icons/light.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ],
+      "theme": "light"
+    },
+    {
+      "src": "https://api.postware.ai/icons/dark.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ],
+      "theme": "dark"
+    },
+    {
+      "src": "https://api.postware.ai/icons/light.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ],
+      "theme": "light"
+    },
+    {
+      "src": "https://api.postware.ai/icons/dark.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ],
+      "theme": "dark"
+    }
+  ],
   "repository": {
     "url": "https://github.com/postware-ai/postware",
     "source": "github"
