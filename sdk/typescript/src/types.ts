@@ -1,4 +1,4 @@
-// Generated from the compiled standard (version 0.7.3). Do not edit.
+// Generated from the compiled standard (version 0.7.4). Do not edit.
 
 /** A principal reference on the envelope. */
 export interface PrincipalRef {
@@ -598,10 +598,11 @@ export interface Deal extends Envelope {
   name: string;
   organization?: Ref<"organization">;
   people?: { person: Ref<"person">; primary?: boolean; role?: string; }[];
+  /** left out on create, the workspace's default pipeline is used; one named Sales is made if there is none */
   pipeline: Ref<"pipeline">;
   /** 0 to 1; defaults from the stage */
   probability?: string;
-  /** a stage key of the pipeline */
+  /** a stage key of the pipeline; left out on create, its first open stage */
   stage: string;
   /** category defaults from the stage's category */
   status: Status<"open" | "won" | "lost">;

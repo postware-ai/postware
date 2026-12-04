@@ -2,7 +2,7 @@
 
 Audiences and who is in them, consent to be contacted, campaigns, and sequences with the people going through them.
 
-Packs are versioned with the standard, currently 0.7.3. Each model below has its own version.
+Packs are versioned with the standard, currently 0.7.4. Each model below has its own version.
 
 ## Models
 

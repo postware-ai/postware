@@ -2,7 +2,7 @@
   {
     "name": "schema_describe",
     "title": "Describe the schema",
-    "description": "Describe the data model. Without `model`: every model with name, title, group, a one-line description and the record count, and a short guide to working with this data. With one: its fields with types and descriptions, identity rules, status categories, declared extensions, agent context, an example record, the JSON Schema and the policies that apply to you. Read this before the first write to a model: identity rules decide what counts as a duplicate.",
+    "description": "Describe the data model. Without `model`: every model with name, title, group, a one-line description and the record count, and a short guide to working with this data. With `model`: its fields with types and descriptions, identity rules, status categories, declared extensions, agent context, an example record, the JSON Schema and the policies that apply to you. With `models`: the same for several models in one call, as {schemas: [...]}; use this before a task that writes more than one kind of record. Read a model before the first write to it: its example record shows the shapes to copy, and identity rules decide what counts as a duplicate.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -55,6 +55,60 @@
             "document"
           ]
         },
+        "models": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "description": "model name",
+            "enum": [
+              "identity",
+              "import_run",
+              "member",
+              "policy",
+              "share",
+              "tag",
+              "workspace",
+              "customer",
+              "event",
+              "file",
+              "message",
+              "note",
+              "organization",
+              "person",
+              "product",
+              "project",
+              "task",
+              "team",
+              "user",
+              "deal",
+              "pipeline",
+              "audience",
+              "audience_member",
+              "campaign",
+              "consent",
+              "enrollment",
+              "sequence",
+              "invoice",
+              "payment",
+              "price",
+              "subscription",
+              "tax_rate",
+              "account",
+              "bank_transaction",
+              "expense",
+              "journal_entry",
+              "fulfillment",
+              "order",
+              "order_return",
+              "stock_level",
+              "ticket",
+              "collection",
+              "document"
+            ]
+          },
+          "description": "several model names to describe in one call; returns {schemas: [...]} without the JSON Schema unless detail is `full`"
+        },
         "detail": {
           "type": "string",
           "enum": [
@@ -62,7 +116,7 @@
             "full"
           ],
           "default": "full",
-          "description": "`summary` omits the JSON Schema and keeps the example record; default `full`"
+          "description": "`summary` omits the JSON Schema and keeps the example record; default `full` for one model, `summary` for several"
         },
         "guide": {
           "type": "boolean",
@@ -193,7 +247,7 @@
   {
     "name": "record_get",
     "title": "Get a record",
-    "description": "Read one record by id, optionally including referenced records (depth 1). Returns the full record with its revision. Keep the revision: updates need it as if_match.",
+    "description": "Read one record by id, optionally including referenced records (depth 1). Returns {data, id, revision}: the record is under `data`, with its id and revision repeated beside it, and `included` when asked for. Keep the revision: updates need it as if_match. A deleted record answers `not_found`.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -255,7 +309,7 @@
           "items": {
             "type": "string"
           },
-          "description": "ref fields to include"
+          "description": "reference fields to resolve into `included`: fields of type ref in schema_describe, or a ref inside an object as a path (people.person)"
         }
       },
       "required": [
@@ -273,7 +327,7 @@
   {
     "name": "record_create",
     "title": "Create a record",
-    "description": "Create a record. `data` holds the model's fields plus optional identifiers, tags (slugs), ext and owner. Call schema_describe for the model first and copy the shapes of its example record: a reference is {model, id}, money is {amount: \"12.50\", currency: \"USD\"}, a status is {category}, a person's name is {full}, an external id is identifiers: [{system, value}]. Fails with `duplicate` when an identity rule matches an existing record: use record_upsert when the record may already exist.",
+    "description": "Create a record. `data` holds the model's fields plus optional identifiers, tags (slugs), ext and owner. Call schema_describe for the model first and copy the shapes of its example record: a reference is {model, id}, money is {amount: \"12.50\", currency: \"USD\"}, a status is {category}, a person's name is {full}, an external id is identifiers: [{system, value}]. Returns {data, id, revision}: the new record is under `data`, and its id is also at the top, ready for the next record that refers to it as {model, id}. Fails with `duplicate` when an identity rule matches an existing record: use record_upsert when the record may already exist.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -332,7 +386,7 @@
         },
         "idempotency_key": {
           "type": "string",
-          "description": "repeatable key; the same key returns the first result for 24 hours"
+          "description": "repeatable key; the same key returns the first result for 24 hours. A call that was refused does not use the key up: correct it and send it again with the same key"
         }
       },
       "required": [
@@ -350,7 +404,7 @@
   {
     "name": "record_update",
     "title": "Update a record",
-    "description": "Update fields of a record. Arrays and nested objects are replaced whole; ext keys merge; tags are replaced whole. Pass `if_match` from the record you read; a `conflict` means someone changed it, read again.",
+    "description": "Update fields of a record. Arrays and nested objects are replaced whole; ext keys merge; tags are replaced whole. Pass `if_match` from the record you read; a `conflict` means someone changed it, read again. Returns {data, id, revision} with the record as it now is.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -432,7 +486,7 @@
   {
     "name": "record_upsert",
     "title": "Upsert a record",
-    "description": "Create or update a record by its identity rules (default) or by explicit identifiers (`match: {identifiers: [{system, value}]}`). Returns the record and `created`. Use this for imports and syncs; identifiers are unioned, other arrays replaced whole.",
+    "description": "Create or update a record by its identity rules (default) or by explicit identifiers (`match: {identifiers: [{system, value}]}`). Returns {data, id, revision, created}: the record under `data`, and whether it was created. Use this for imports and syncs; identifiers are unioned, other arrays replaced whole.",
     "inputSchema": {
       "type": "object",
       "properties": {

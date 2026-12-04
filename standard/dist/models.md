@@ -1,6 +1,6 @@
 # Model reference
 
-Standard 0.7.3. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
+Standard 0.7.4. Every attribute of every model in one place. `Req` marks required fields. Types: `string`, `text` (Markdown), `bool`, `int`, `decimal` (string), `date`, `datetime` (with zone), `duration`, `enum(...)`, `Status(...)` (`{category, state?}`), value types, `Ref<X>` (`{model, id}`), `Ref<X>[]`, `object`.
 
 ## The envelope, on every record
 
@@ -199,8 +199,8 @@ A potential sale to an Organization or a Person, tracked through a Pipeline, wit
 | `name` | string | yes |  |
 | `organization` | Ref<Organization> | no |  |
 | `people` | object[] | no | `{person: Ref<Person>, primary?: bool, role?: string}` |
-| `pipeline` | Ref<Pipeline> | yes |  |
-| `stage` | string | yes | a stage key of the pipeline |
+| `pipeline` | Ref<Pipeline> | yes | left out on create, the workspace's default pipeline is used; one named Sales is made if there is none |
+| `stage` | string | yes | a stage key of the pipeline; left out on create, its first open stage |
 | `status` | Status(open\|won\|lost) | yes | category defaults from the stage's category; default `map[category:open]` |
 | `amount` | Money | no |  |
 | `probability` | decimal | no | 0 to 1; defaults from the stage |

@@ -78,7 +78,7 @@ Single records: `{ "data": {record} }`. Writes return the stored record (full en
 | 401 | `unauthorized` (missing or invalid token) |
 | 403 | `forbidden` (policy denies), `scope_missing` |
 | 404 | `not_found` (also returned instead of 403 when the principal may not know the record exists) |
-| 409 | `conflict` (revision mismatch on `If-Match`; an `Idempotency-Key` reused with a different body), `duplicate` (identity rule), `already_exists` |
+| 409 | `conflict` (revision mismatch on `If-Match`; an `Idempotency-Key` reused with a different body after a request under it succeeded; a refused request does not use the key up), `duplicate` (identity rule), `already_exists` |
 | 413 | `too_large` |
 | 405 | `unsupported` (the operation is not offered, for example uploading file content through the API instead of a presigned URL) |
 | 499 | `cancelled` (the client went away) |

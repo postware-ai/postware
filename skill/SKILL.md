@@ -64,7 +64,7 @@ It returns `api_url`, `mcp_url`, `api_key`, `claim_code`, `claim_url` and `expir
 ## Start every task
 
 1. Call `post_schema_describe` with no arguments for the models and their record counts.
-2. Call it with `model` for each model you will write. `"detail": "summary"` leaves out the long JSON Schema and keeps the example. Read `fields` (names, types, `required`, enum `values`, what refs may point `to`), `identity` (what makes a duplicate), `status.categories`, `agent_context` (how to use the model and its one common mistake), `extensions` (the `ext.*` fields you may set) and `policies` (what you may do; a `where` limits which rows).
+2. Call it with `models` for every model you will write, all in one call: `{"models": ["customer", "person", "invoice"]}` answers `{schemas: [...]}`, each with its example record and without the long JSON Schema. (`model` describes one; `"detail": "summary"` leaves the JSON Schema out of that too.) Read `fields` (names, types, `required`, enum `values`, what refs may point `to`), `identity` (what makes a duplicate), `status.categories`, `agent_context` (how to use the model and its one common mistake), `extensions` (the `ext.*` fields you may set) and `policies` (what you may do; a `where` limits which rows).
 3. Query for what already exists before you create anything.
 4. Ask the person only for what only they know.
 
@@ -268,7 +268,8 @@ Use `post_record_query` when you know the field. Use `post_record_search` (`{"se
 
 ## Writes
 
-- **Create** (`post_record_create`): `{model, data, idempotency_key?}`. On HTTP use an `Idempotency-Key` header. The same key returns the first result for 24 hours; reused with a different body it is `conflict`.
+- **Create** (`post_record_create`): `{model, data, idempotency_key?}`. On HTTP use an `Idempotency-Key` header. The same key returns the first result for 24 hours; reused with a different body it is `conflict`. A call that was refused wrote nothing and does not use the key up: correct it and send it again with the same key.
+- **What comes back.** A tool that returns one record (`post_record_get`, `post_record_create`, `post_record_update`, `post_record_upsert`) answers `{data, id, revision}`: the record is under `data`, and its `id` and `revision` are repeated at the top. Read the id from either place for the next record that refers to it. The HTTP API answers `{data}`.
 - **Upsert** (`post_record_upsert`): `{model, data, match?}`. Returns the record and `created`. `match` defaults to the identity rules; `{"identifiers": [{"system": ..., "value": ...}]}` matches on those instead. On HTTP, put `match` beside the fields.
 - **Update** (`post_record_update`): `{model, id, data, if_match}`. Send only the fields you change.
 - **Delete** (`post_record_delete`): `{model, id}`. Only on an explicit instruction. A Member can delete only records it created; others answer `not_found`.
@@ -398,7 +399,7 @@ Errors are `{"error": {"code", "message", "details": [{"path", "code", "message"
 | 403 | `plan_limit` | Plan or allowance reached. The person decides |
 | 404 | `not_found` | Wrong id, deleted, or hidden from you. Query for it |
 | 405 | `unsupported`, `method_not_allowed` | That operation or method is not offered. Use the documented route |
-| 409 | `conflict` | Read the record again, reapply, retry. Also an `Idempotency-Key` reused with a different body, or an extension declared again differently |
+| 409 | `conflict` | Read the record again, reapply, retry. Also an `Idempotency-Key` reused with a different body after it succeeded, or an extension declared again differently |
 | 409 | `duplicate` | `details[0].message` is the existing id. Update that record instead |
 | 409 | `already_exists` | That `id` is taken, or the file is already uploaded |
 | 409 | `already_claimed` | Use the workspace normally |

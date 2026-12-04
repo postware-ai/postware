@@ -2,6 +2,15 @@
 
 Every change to `standard/`, by standard version. Each model carries its own major in its URN (`@1`); the standard's version covers the whole set and the packs are versioned with it. Minor versions are additive; a major is a new URN version introduced by an RFC that states how records move (there is no migrations folder).
 
+## 0.7.4 - 2026-12-04
+
+### Changed
+
+- Deal says that `pipeline` and `stage` may be left out on create, in its agent context and in the two fields' descriptions: the workspace's default pipeline and its first open stage are used, and a workspace with no pipeline is given one named Sales. An assistant reading only the schema saw two required fields and set up a pipeline it did not need. The fields are still required of a stored Deal.
+- The generated tool definitions say what each record tool returns: `record_get`, `record_create`, `record_update` and `record_upsert` answer `{data, id, revision}`, the record under `data` with its id and revision repeated beside it. `include` says which fields it takes.
+- `schema_describe` takes `models`, a list of model names, and describes them in one call as `{schemas: [...]}`.
+- `idempotency_key` says that a call that was refused does not use the key up. No model changed shape.
+
 ## 0.7.3 - 2026-12-04
 
 ### Changed

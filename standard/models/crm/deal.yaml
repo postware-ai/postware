@@ -6,7 +6,10 @@ group: crm
 description: A potential sale to an Organization or a Person, tracked through a Pipeline, with an amount, a probability and an expected close. Won or lost is the status category.
 agent_context: |
   Deal is the opportunity with a prospect, so it points at the Organization and the people involved, not at a
-  Customer. When it is won, create the Customer, linked to that Organization, and raise the Order or Invoice for it. Set stage
+  Customer. When it is won, create the Customer, linked to that Organization, and raise the Order or Invoice for it. On
+  create you may leave pipeline and stage out: the workspace's default pipeline and its first open stage are used, and
+  a workspace with no pipeline yet is given one named Sales (lead, qualified, proposal, won, lost), so do not create a
+  pipeline just to record a deal. Otherwise set stage
   to a key of its Pipeline; status.category follows that stage's category unless you set it (a deal can be lost
   from any stage), and won emits deal.won. people[] holds the contacts on the deal, one marked primary. Dedupe by
   identifier only, so query open Deals for the same Organization before creating one. The one mistake: products,
@@ -26,8 +29,8 @@ fields:
       person:  { type: ref, to: [person], required: true }
       primary: { type: bool }
       role:    { type: string, description: "e.g. decision maker, billing contact" }
-  pipeline:       { type: ref, to: [pipeline], required: true }
-  stage:          { type: string, required: true, index: true, description: a stage key of the pipeline }
+  pipeline:       { type: ref, to: [pipeline], required: true, description: "left out on create, the workspace's default pipeline is used; one named Sales is made if there is none" }
+  stage:          { type: string, required: true, index: true, description: "a stage key of the pipeline; left out on create, its first open stage" }
   status:         { type: Status, required: true, default: { category: open }, description: category defaults from the stage's category }
   amount:         { type: Money }
   probability:    { type: decimal, description: "0 to 1; defaults from the stage" }
